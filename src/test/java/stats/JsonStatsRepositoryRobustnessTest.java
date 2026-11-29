@@ -1,10 +1,17 @@
 package stats;
 
-import support.RecordingLogger;
-
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import model.Difficulty;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import support.RecordingLogger;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -14,10 +21,20 @@ import java.util.OptionalInt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Failure paths of {@link JsonStatsRepository}: what is logged and
- * that the repository never crashes the game.
+/** Unit tests for failure handling in {@link JsonStatsRepository}.
+ *
+ * <p>Verifies error reporting, corrupted file recovery,
+ * persistence behavior and repository stability when
+ * filesystem operations fail.
+ *
+ * <p>Ensures that storage failures do not cause the game
+ * to crash and that valid statistics remain accessible
+ * whenever possible.
  */
+@Epic("Game")
+@Feature("Statistics")
+@Severity(SeverityLevel.NORMAL)
+@Tag("Unit")
 class JsonStatsRepositoryRobustnessTest {
 
     @TempDir
@@ -25,11 +42,24 @@ class JsonStatsRepositoryRobustnessTest {
 
     private final RecordingLogger recorder = new RecordingLogger();
 
+    /**
+     * Returns the path to the statistics file in the temporary directory.
+     *
+     * @return statistics file path
+     */
     private Path file() {
         return dir.resolve("statistics.json");
     }
 
     @Test
+    @DisplayName("Should locate default statistics file inside user home")
+    @Story("Statistics file configuration")
+    @Description(
+            "Verifies that the default statistics file is located "
+                    + "inside the user's home directory, in the "
+                    + ".minesweeper-qa-lab directory, with the expected "
+                    + "file name."
+    )
     void defaultFileIsInsideUserHome() {
 
         Path path = JsonStatsRepository.defaultFile();
@@ -43,6 +73,13 @@ class JsonStatsRepositoryRobustnessTest {
     }
 
     @Test
+    @DisplayName("Should reject path without parent directory")
+    @Story("Statistics file configuration")
+    @Description(
+            "Verifies that creating a repository with a filesystem "
+                    + "root path, which has no parent directory, "
+                    + "throws IllegalArgumentException."
+    )
     void pathWithoutParentIsRejected() {
 
         Path root = dir.toAbsolutePath().getRoot();
@@ -52,6 +89,13 @@ class JsonStatsRepositoryRobustnessTest {
     }
 
     @Test
+    @DisplayName("Should report damaged statistics file as warning")
+    @Story("Statistics error handling")
+    @Description(
+            "Verifies that opening a repository containing invalid "
+                    + "JSON reports a warning through the logger "
+                    + "instead of terminating the application."
+    )
     void damagedFileIsReportedAsWarning() throws IOException {
 
         Files.writeString(file(), "{not json");
@@ -64,6 +108,13 @@ class JsonStatsRepositoryRobustnessTest {
     }
 
     @Test
+    @DisplayName("Should not log errors when reading a valid file")
+    @Story("Statistics persistence")
+    @Description(
+            "Verifies that a valid statistics file can be written "
+                    + "and subsequently reopened without producing "
+                    + "warning or error log messages."
+    )
     void validFileLogsNothing() {
 
         new JsonStatsRepository(file(), recorder).recordLoss(Difficulty.EASY);
@@ -73,6 +124,13 @@ class JsonStatsRepositoryRobustnessTest {
     }
 
     @Test
+    @DisplayName("Should discard partially loaded statistics after read failure")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that when one difficulty entry contains invalid "
+                    + "data, previously parsed entries are not retained "
+                    + "as partially loaded statistics."
+    )
     void partiallyReadFileDoesNotLeaveHalfLoadedStats() throws IOException {
 
         // EASY is valid, MEDIUM is damaged: nothing must be kept
@@ -90,6 +148,13 @@ class JsonStatsRepositoryRobustnessTest {
     }
 
     @Test
+    @DisplayName("Should preserve valid statistics for other difficulties")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that valid statistics stored for a difficulty "
+                    + "are correctly restored, including win count, "
+                    + "loss count and best completion time."
+    )
     void validEntriesOfAnotherDifficultyAreKept() throws IOException {
 
         Files.writeString(file(), """
@@ -106,6 +171,14 @@ class JsonStatsRepositoryRobustnessTest {
     }
 
     @Test
+    @DisplayName("Should log failed save without throwing exception")
+    @Story("Statistics error handling")
+    @Description(
+            "Verifies that a filesystem failure during statistics "
+                    + "saving is logged without throwing an exception "
+                    + "and that the recorded result remains available "
+                    + "in memory for the current session."
+    )
     void failedSaveIsLoggedAndDoesNotThrow() throws IOException {
 
         // "blocker" is a regular file, so its "directory" cannot be created
@@ -125,6 +198,15 @@ class JsonStatsRepositoryRobustnessTest {
     }
 
     @Test
+    @DisplayName("Should log failure to move damaged file without throwing exception")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that when a damaged statistics file cannot "
+                    + "be moved to its backup location, the repository "
+                    + "logs both the read and backup failures, "
+                    + "does not throw an exception and returns empty "
+                    + "statistics."
+    )
     void failureToMoveDamagedFileAsideIsLoggedAndDoesNotThrow()
             throws IOException {
 
@@ -147,3 +229,4 @@ class JsonStatsRepositoryRobustnessTest {
                 .startsWith("WARNING Cannot move the damaged file aside");
     }
 }
+

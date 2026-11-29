@@ -1,7 +1,14 @@
 package core;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import model.Coord;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -14,11 +21,29 @@ import static core.TestBoards.at;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Unit tests for {@link RandomBombPlacement}.
+ *
+ * <p>Verifies bomb count, random distribution, safe area exclusion,
+ * deterministic placement and validation of available board cells.
+ */
+@Epic("Game")
+@Feature("Core Engine")
+@Severity(SeverityLevel.CRITICAL)
+@Tag("Unit")
 class RandomBombPlacementTest {
 
     private final BoardGeometry geometry = new BoardGeometry(8, 8);
 
+    /** Verifies that bomb placement accepts the maximum number
+     * of bombs that fit outside the safe area.
+     */
     @Test
+    @Story("Bomb placement boundaries")
+    @Description(
+            "Verifies that the maximum allowed number of bombs "
+                    + "can be placed when all cells outside the "
+                    + "safe area are available."
+    )
     void acceptsExactlyAsManyBombsAsFitOutsideSafeArea() {
         // 64 - 9 = 55: the boundary value must be accepted
         Set<Coord> bombs = new RandomBombPlacement(new Random(3))
@@ -27,7 +52,16 @@ class RandomBombPlacementTest {
         assertThat(bombs).hasSize(55);
     }
 
+    /** Verifies that bomb placement uses a shuffled layout
+     * instead of selecting only the first available cells.
+     */
     @Test
+    @Story("Bomb distribution")
+    @Description(
+            "Verifies that generated bomb coordinates are not "
+                    + "simply the first available cells in board order, "
+                    + "confirming that placement uses random distribution."
+    )
     void layoutIsShuffledNotJustFirstFreeCells() {
         Coord click = at(4, 4);
 
@@ -41,7 +75,17 @@ class RandomBombPlacementTest {
         assertThat(bombs).isNotEqualTo(firstTen);
     }
 
+    /** Verifies that placement generates exactly the requested
+     * number of bombs within the board.
+     */
     @Test
+    @Story("Bomb placement")
+    @Description(
+            "Verifies that the placement algorithm generates "
+                    + "exactly the requested number of bombs "
+                    + "and that all generated coordinates belong "
+                    + "to the board."
+    )
     void placesExactlyRequestedNumberOfBombs() {
 
         Set<Coord> bombs = new RandomBombPlacement(new Random(1))
@@ -51,7 +95,14 @@ class RandomBombPlacementTest {
         assertThat(geometry.getAllCoords()).containsAll(bombs);
     }
 
+    /** Verifies that no bombs are placed inside the safe area.
+     */
     @Test
+    @Story("Safe area protection")
+    @Description(
+            "Verifies that bomb placement excludes every coordinate "
+                    + "belonging to the safe area around the first click."
+    )
     void keepsSafeAreaFree() {
 
         Coord click = at(0, 0);
@@ -64,7 +115,16 @@ class RandomBombPlacementTest {
         );
     }
 
+    /** Verifies that identical random seeds produce identical
+     * bomb layouts for the same board and first click.
+     */
     @Test
+    @Story("Deterministic bomb placement")
+    @Description(
+            "Verifies that two placement operations using identical "
+                    + "random seeds, board dimensions and safe coordinates "
+                    + "produce exactly the same bomb layout."
+    )
     void sameSeedGivesSameLayout() {
 
         Set<Coord> first = new RandomBombPlacement(new Random(7))
@@ -76,7 +136,16 @@ class RandomBombPlacementTest {
         assertThat(first).isEqualTo(second);
     }
 
+    /** Verifies that placement rejects a bomb count exceeding
+     * the number of cells available outside the safe area.
+     */
     @Test
+    @Story("Bomb placement validation")
+    @Description(
+            "Verifies that attempting to place more bombs than "
+                    + "the available cells outside the safe area "
+                    + "throws IllegalArgumentException."
+    )
     void failsWhenBombsDoNotFitOutsideSafeArea() {
 
         // 64 cells minus 9 in the safe zone = 55
@@ -87,3 +156,4 @@ class RandomBombPlacementTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }
+

@@ -1,19 +1,41 @@
 package stats;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import model.Difficulty;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Tests {@link InMemoryStatsRepository#reset()}.
+/** Unit tests for {@link InMemoryStatsRepository#reset()}.
+ *
+ * <p>Verifies that resetting the in-memory statistics repository
+ * clears statistics for all difficulty levels and allows
+ * subsequent statistics recording.
  */
+@Epic("Game")
+@Feature("Statistics")
+@Severity(SeverityLevel.NORMAL)
+@Tag("Unit")
 class InMemoryStatsRepositoryResetTest {
 
     private final InMemoryStatsRepository repository =
             new InMemoryStatsRepository();
 
     @Test
+    @DisplayName("Should clear statistics for every difficulty")
+    @Story("Statistics reset")
+    @Description(
+            "Verifies that resetting the repository clears "
+                    + "all recorded wins and losses for every "
+                    + "available difficulty level."
+    )
     void resetClearsEveryDifficulty() {
 
         repository.recordWin(Difficulty.EASY, 30);
@@ -29,6 +51,13 @@ class InMemoryStatsRepositoryResetTest {
     }
 
     @Test
+    @DisplayName("Should allow recording statistics after reset")
+    @Story("Statistics reset")
+    @Description(
+            "Verifies that the repository continues to work "
+                    + "after reset and correctly records new wins "
+                    + "and completion times."
+    )
     void repositoryWorksAfterReset() {
 
         repository.recordWin(Difficulty.EASY, 10);
@@ -42,6 +71,12 @@ class InMemoryStatsRepositoryResetTest {
     }
 
     @Test
+    @DisplayName("Should not change an empty repository when reset")
+    @Story("Statistics reset")
+    @Description(
+            "Verifies that resetting an empty repository "
+                    + "does not introduce or modify any statistics."
+    )
     void resetOfAnEmptyRepositoryChangesNothing() {
 
         repository.reset();

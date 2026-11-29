@@ -1,6 +1,14 @@
 package stats;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import model.Difficulty;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.OptionalInt;
@@ -8,12 +16,29 @@ import java.util.OptionalInt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Unit tests for {@link InMemoryStatsRepository}.
+ *
+ * <p>Verifies statistics retrieval, recording wins and losses,
+ * the best completion time tracking, difficulty independence
+ * and input validation.
+ */
+@Epic("Game")
+@Feature("Statistics")
+@Severity(SeverityLevel.NORMAL)
+@Tag("Unit")
 class InMemoryStatsRepositoryTest {
 
     private final InMemoryStatsRepository repository =
             new InMemoryStatsRepository();
 
     @Test
+    @DisplayName("Should return empty statistics for a new repository")
+    @Story("Statistics initialization")
+    @Description(
+            "Verifies that a newly created repository returns "
+                    + "empty statistics for a difficulty level "
+                    + "without previously recorded results."
+    )
     void emptyRepositoryReturnsEmptyStats() {
 
         assertThat(repository.get(Difficulty.EASY))
@@ -21,6 +46,13 @@ class InMemoryStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should set best time when recording the first win")
+    @Story("Win statistics")
+    @Description(
+            "Verifies that recording the first win increments "
+                    + "the win count, leaves losses unchanged "
+                    + "and sets the best completion time."
+    )
     void firstWinSetsBestTime() {
 
         repository.recordWin(Difficulty.EASY, 50);
@@ -33,6 +65,13 @@ class InMemoryStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should update best time only when improved")
+    @Story("Best completion time")
+    @Description(
+            "Verifies that a slower completion time does not replace "
+                    + "the current best time, while a faster completion "
+                    + "time updates it. All wins are counted."
+    )
     void bestTimeUpdatesOnlyWhenImproved() {
 
         repository.recordWin(Difficulty.EASY, 50);
@@ -49,6 +88,12 @@ class InMemoryStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should preserve best time when completion times are equal")
+    @Story("Best completion time")
+    @Description(
+            "Verifies that recording another win with the same "
+                    + "completion time preserves the existing best time."
+    )
     void equalTimeKeepsBestTime() {
 
         repository.recordWin(Difficulty.EASY, 40);
@@ -59,6 +104,12 @@ class InMemoryStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should increment only losses when recording a loss")
+    @Story("Loss statistics")
+    @Description(
+            "Verifies that recording losses increments the loss count "
+                    + "without changing the win count or best completion time."
+    )
     void lossIncrementsLossesOnly() {
 
         repository.recordWin(Difficulty.EASY, 40);
@@ -73,6 +124,12 @@ class InMemoryStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should leave best time empty when no wins are recorded")
+    @Story("Loss statistics")
+    @Description(
+            "Verifies that recording a loss without any previous wins "
+                    + "does not set a best completion time."
+    )
     void lossWithoutWinsLeavesBestTimeEmpty() {
 
         repository.recordLoss(Difficulty.MEDIUM);
@@ -82,6 +139,12 @@ class InMemoryStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should maintain independent statistics for each difficulty")
+    @Story("Difficulty statistics")
+    @Description(
+            "Verifies that wins and losses recorded for one difficulty "
+                    + "do not affect statistics for other difficulty levels."
+    )
     void difficultiesAreIndependent() {
 
         repository.recordWin(Difficulty.EASY, 20);
@@ -96,6 +159,12 @@ class InMemoryStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should reject null difficulty")
+    @Story("Statistics validation")
+    @Description(
+            "Verifies that requesting statistics with a null "
+                    + "difficulty throws NullPointerException."
+    )
     void nullDifficultyIsRejected() {
 
         assertThatThrownBy(() -> repository.get(null))
@@ -103,6 +172,12 @@ class InMemoryStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should reject negative completion time")
+    @Story("Statistics validation")
+    @Description(
+            "Verifies that recording a win with a negative "
+                    + "completion time throws IllegalArgumentException."
+    )
     void negativeSecondsAreRejected() {
 
         assertThatThrownBy(() -> repository.recordWin(Difficulty.EASY, -1))
@@ -110,6 +185,13 @@ class InMemoryStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should not change statistics after rejected win")
+    @Story("Statistics validation")
+    @Description(
+            "Verifies that attempting to record a win with an invalid "
+                    + "negative completion time throws an exception "
+                    + "without modifying previously recorded statistics."
+    )
     void rejectedWinDoesNotChangeStats() {
 
         repository.recordWin(Difficulty.EASY, 40);
@@ -124,6 +206,12 @@ class InMemoryStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should accept zero completion time")
+    @Story("Statistics validation")
+    @Description(
+            "Verifies that zero is accepted as a valid completion time "
+                    + "and stored as the best completion time."
+    )
     void zeroSecondsIsAccepted() {
 
         repository.recordWin(Difficulty.EASY, 0);
@@ -132,3 +220,4 @@ class InMemoryStatsRepositoryTest {
                 .isEqualTo(OptionalInt.of(0));
     }
 }
+

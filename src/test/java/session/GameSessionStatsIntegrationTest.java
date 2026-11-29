@@ -1,9 +1,16 @@
 package session;
 
 import core.FixedLayoutGameFactory;
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import model.Coord;
 import model.Difficulty;
 import model.GameState;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import stats.DifficultyStats;
@@ -15,16 +22,23 @@ import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * End-to-end scenarios without a user interface: a real game with a fixed
- * bomb layout is played through a {@link GameSession}, the result goes to a
- * real {@link JsonStatsRepository} on a temporary file, and a second
- * repository instance opened on the same file (as after an application
- * restart) must show the stored result.
+/** Integration tests for {@link GameSession} and
+ * {@link JsonStatsRepository}.
+ *
+ * <p>Verifies end-to-end game session scenarios without a user interface.
+ * A real game with a fixed bomb layout is played through a GameSession,
+ * and its results are stored in a real JsonStatsRepository.
+ *
+ * <p>A second repository instance opened on the same file simulates
+ * an application restart and verifies that stored results persist.
  *
  * <p>The 2x2 board has one bomb at (0,0); the other three cells show 1.
  * A first click on (1,1) opens only that cell, so the game goes on.
  */
+@Epic("Game")
+@Feature("Session Management")
+@Severity(SeverityLevel.NORMAL)
+@Tag("Integration")
 class GameSessionStatsIntegrationTest {
 
     private static final String[] BOARD_2X2 = {"*.", ".."};
@@ -34,19 +48,40 @@ class GameSessionStatsIntegrationTest {
 
     private final ManualTicker ticker = new ManualTicker();
 
+    /** Returns the path to the temporary statistics file.
+     *
+     * @return statistics file path
+     */
     private Path file() {
         return dir.resolve("statistics.json");
     }
 
-    // A new instance reads the file again: the "restart of the application".
+    /** Opens a new repository instance using the statistics file.
+     *
+     * <p>Creating a new instance simulates reading persisted data
+     * after an application restart.
+     *
+     * @return newly opened statistics repository
+     */
     private JsonStatsRepository open() {
         return new JsonStatsRepository(file());
     }
 
+    /** Creates a game session with the default time limit.
+     *
+     * @param repository statistics repository
+     * @return configured game session
+     */
     private GameSession newSession(JsonStatsRepository repository) {
         return newSession(repository, 600);
     }
 
+    /** Creates a game session with a specified time limit.
+     *
+     * @param repository statistics repository
+     * @param timeLimitSeconds game time limit in seconds
+     * @return configured game session
+     */
     private GameSession newSession(
             JsonStatsRepository repository,
             int timeLimitSeconds
@@ -60,10 +95,23 @@ class GameSessionStatsIntegrationTest {
         );
     }
 
+    /** Creates a board coordinate.
+     *
+     * @param x column
+     * @param y row
+     * @return coordinate
+     */
     private static Coord at(int x, int y) {
         return new Coord(x, y);
     }
 
+    /** Creates expected difficulty statistics.
+     *
+     * @param wins number of wins
+     * @param losses number of losses
+     * @param best best completion time
+     * @return expected difficulty statistics
+     */
     private static DifficultyStats stats(
             int wins,
             int losses,
@@ -72,11 +120,20 @@ class GameSessionStatsIntegrationTest {
         return new DifficultyStats(wins, losses, best);
     }
 
+    /** Plays a game that ends with a bomb explosion.
+     *
+     * @param session game session to play
+     */
     private static void loseGame(GameSession session) {
         session.leftClick(at(1, 1));
         session.leftClick(at(0, 0));
     }
 
+    /** Plays a game that ends with a victory.
+     *
+     * @param session game session to play
+     * @param seconds elapsed time before completing the game
+     */
     private void winGame(GameSession session, int seconds) {
         session.leftClick(at(1, 1));
         ticker.tick(seconds);
@@ -86,7 +143,17 @@ class GameSessionStatsIntegrationTest {
 
     // The main scenario of the project
 
+    /** Verifies that a lost game is stored and survives
+     * reopening the statistics repository.
+     */
     @Test
+    @Story("Result persistence")
+    @Description(
+            "Verifies that losing a game stores one loss in the "
+                    + "JSON statistics repository and that the result "
+                    + "remains available after opening a new repository "
+                    + "instance using the same file."
+    )
     void lostGameIsStoredAndSurvivesRestart() {
 
         GameSession session = newSession(open());
@@ -101,7 +168,16 @@ class GameSessionStatsIntegrationTest {
                 .isEqualTo(stats(0, 1, OptionalInt.empty()));
     }
 
+    /** Verifies that playing on EASY does not modify statistics
+     * for other difficulty levels.
+     */
     @Test
+    @Story("Difficulty statistics isolation")
+    @Description(
+            "Verifies that completing a game on EASY updates only "
+                    + "EASY statistics and leaves all other difficulty "
+                    + "statistics empty after reopening the repository."
+    )
     void otherDifficultiesStayEmpty() {
 
         loseGame(newSession(open()));
@@ -116,7 +192,15 @@ class GameSessionStatsIntegrationTest {
         }
     }
 
+    /** Verifies that a won game is stored with its elapsed time.
+     */
     @Test
+    @Story("Victory statistics")
+    @Description(
+            "Verifies that winning a game stores one victory "
+                    + "and correctly records the elapsed time "
+                    + "as the best completion time."
+    )
     void wonGameIsStoredWithItsTime() {
 
         GameSession session = newSession(open());
@@ -128,7 +212,15 @@ class GameSessionStatsIntegrationTest {
                 .isEqualTo(stats(1, 0, OptionalInt.of(42)));
     }
 
+    /** Verifies that a timeout is stored as a loss.
+     */
     @Test
+    @Story("Timeout statistics")
+    @Description(
+            "Verifies that reaching the time limit changes the "
+                    + "game state to TIMEOUT and records the result "
+                    + "as a loss in the statistics repository."
+    )
     void timeoutIsStoredAsLoss() {
 
         GameSession session = newSession(open(), 3);
@@ -141,7 +233,16 @@ class GameSessionStatsIntegrationTest {
                 .isEqualTo(stats(0, 1, OptionalInt.empty()));
     }
 
+    /** Verifies that actions performed after game completion
+     * do not modify the stored result.
+     */
     @Test
+    @Story("Finished session protection")
+    @Description(
+            "Verifies that additional clicks, flag operations "
+                    + "and timer ticks after a game has ended "
+                    + "do not change the previously stored result."
+    )
     void clicksAfterTheGameEndedDoNotChangeStoredResult() {
 
         GameSession session = newSession(open());
@@ -157,7 +258,16 @@ class GameSessionStatsIntegrationTest {
 
     // Several games and several restarts
 
+    /** Verifies that statistics accumulate across multiple
+     * game sessions and repository reopenings.
+     */
     @Test
+    @Story("Statistics accumulation")
+    @Description(
+            "Verifies that results from multiple game sessions "
+                    + "are accumulated correctly and persist "
+                    + "across repository reopenings."
+    )
     void resultsAccumulateAcrossRestarts() {
 
         loseGame(newSession(open()));
@@ -167,7 +277,16 @@ class GameSessionStatsIntegrationTest {
                 .isEqualTo(stats(1, 1, OptionalInt.of(30)));
     }
 
+    /** Verifies that the best completion time is updated
+     * only when a new victory is faster.
+     */
     @Test
+    @Story("Best time tracking")
+    @Description(
+            "Verifies that a slower victory does not replace "
+                    + "the existing best time, while a faster "
+                    + "victory updates the stored best completion time."
+    )
     void bestTimeImprovesOnlyWhenTheNewTimeIsBetter() {
 
         winGame(newSession(open()), 30);
@@ -182,7 +301,16 @@ class GameSessionStatsIntegrationTest {
                 .isEqualTo(stats(3, 0, OptionalInt.of(20)));
     }
 
+    /** Verifies that restarting an existing session allows
+     * multiple finished games to be stored.
+     */
     @Test
+    @Story("Session restart")
+    @Description(
+            "Verifies that completing a lost game, restarting "
+                    + "the same GameSession and winning another game "
+                    + "stores both results correctly."
+    )
     void restartInsideOneSessionStoresEveryFinishedGame() {
 
         GameSession session = newSession(open());
@@ -197,7 +325,16 @@ class GameSessionStatsIntegrationTest {
 
     // Games that are not finished are not counted
 
+    /** Verifies that abandoning an unfinished game does not
+     * create a statistics file or store a result.
+     */
     @Test
+    @Story("Unfinished game handling")
+    @Description(
+            "Verifies that disposing an unfinished game session "
+                    + "does not persist any result and does not "
+                    + "create the statistics file."
+    )
     void abandonedGameWritesNothing() {
 
         GameSession session = newSession(open());
@@ -211,7 +348,16 @@ class GameSessionStatsIntegrationTest {
                 .isEqualTo(DifficultyStats.EMPTY);
     }
 
+    /** Verifies that restarting an unfinished game does not
+     * persist a result.
+     */
     @Test
+    @Story("Unfinished game handling")
+    @Description(
+            "Verifies that restarting a game before it finishes "
+                    + "does not create a statistics file or "
+                    + "persist an unfinished result."
+    )
     void restartOfAnUnfinishedGameWritesNothing() {
 
         GameSession session = newSession(open());
@@ -224,7 +370,17 @@ class GameSessionStatsIntegrationTest {
 
     // Reset
 
+    /** Verifies that resetting the repository removes
+     * previously stored results from the file.
+     */
     @Test
+    @Story("Statistics reset")
+    @Description(
+            "Verifies that resetting the statistics repository "
+                    + "removes previously stored wins and losses "
+                    + "and that the cleared statistics remain empty "
+                    + "after reopening the repository."
+    )
     void resetRemovesStoredResultsFromTheFile() {
 
         JsonStatsRepository repository = open();
@@ -239,7 +395,17 @@ class GameSessionStatsIntegrationTest {
 
     // Production factory: random layout
 
+    /** Verifies that a game created with the production random
+     * layout factory is stored exactly once.
+     */
     @Test
+    @Story("Random game statistics")
+    @Description(
+            "Verifies that a game using RandomGameFactory is "
+                    + "persisted exactly once after completion, "
+                    + "with the stored win or loss matching "
+                    + "the actual game result."
+    )
     void randomGameIsStoredExactlyOnce() {
 
         JsonStatsRepository repository = open();

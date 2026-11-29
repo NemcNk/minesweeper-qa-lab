@@ -1,5 +1,12 @@
 package model;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -9,9 +16,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Unit tests for {@link GameConfig}.
+ *
+ * <p>Verifies configuration initialization, dimension validation,
+ * bomb count constraints, large board dimensions and compatibility
+ * with all available difficulty levels.
+ */
+@Epic("Game")
+@Feature("Game Model")
+@Severity(SeverityLevel.NORMAL)
+@Tag("Unit")
 class GameConfigTest {
 
+    /** Verifies that the configuration preserves the supplied values.
+     */
     @Test
+    @Story("Configuration initialization")
+    @Description(
+            "Verifies that GameConfig correctly stores and returns "
+                    + "the specified number of columns, rows and bombs."
+    )
     void keepsValues() {
 
         GameConfig config = new GameConfig(8, 6, 10);
@@ -21,6 +45,11 @@ class GameConfigTest {
         assertThat(config.getTotalBombs()).isEqualTo(10);
     }
 
+    /** Verifies that zero and negative board dimensions are rejected.
+     *
+     * @param columns number of columns
+     * @param rows number of rows
+     */
     @ParameterizedTest
     @CsvSource({
             "0, 5",
@@ -28,18 +57,37 @@ class GameConfigTest {
             "-1, 5",
             "5, -1"
     })
+    @Story("Dimension validation")
+    @Description(
+            "Verifies that GameConfig rejects zero or negative "
+                    + "column and row dimensions with "
+                    + "IllegalArgumentException."
+    )
     void rejectsInvalidDimensions(int columns, int rows) {
         assertThatThrownBy(() ->
                 new GameConfig(columns, rows, 0)
         ).isInstanceOf(IllegalArgumentException.class);
     }
 
+    /** Verifies that a bomb count equal to the total number
+     * of board cells is rejected.
+     *
+     * @param columns number of columns
+     * @param rows number of rows
+     * @param bombs number of bombs
+     */
     @ParameterizedTest
     @CsvSource({
             "3, 3, 9",
             "2, 2, 4",
             "1, 1, 1"
     })
+    @Story("Bomb count validation")
+    @Description(
+            "Verifies that GameConfig rejects configurations "
+                    + "where the bomb count equals the total "
+                    + "number of board cells."
+    )
     void rejectsBombCountEqualToCellCount(
             int columns,
             int rows,
@@ -50,43 +98,95 @@ class GameConfigTest {
         ).isInstanceOf(IllegalArgumentException.class);
     }
 
+    /** Verifies that negative bomb counts are rejected.
+     */
     @Test
+    @Story("Bomb count validation")
+    @Description(
+            "Verifies that GameConfig throws "
+                    + "IllegalArgumentException when a negative "
+                    + "bomb count is provided."
+    )
     void rejectsNegativeBombCount() {
         assertThatThrownBy(() ->
                 new GameConfig(3, 3, -1)
         ).isInstanceOf(IllegalArgumentException.class);
     }
 
+    /** Verifies that a configuration with zero bombs is accepted.
+     */
     @Test
+    @Story("Bomb count boundaries")
+    @Description(
+            "Verifies that GameConfig accepts a valid board "
+                    + "configuration containing zero bombs."
+    )
     void acceptsZeroBombs() {
         assertThatCode(() ->
                 new GameConfig(3, 3, 0)
         ).doesNotThrowAnyException();
     }
 
+    /** Verifies that the maximum bomb count allowed by
+     * the configuration is accepted.
+     */
     @Test
+    @Story("Bomb count boundaries")
+    @Description(
+            "Verifies that GameConfig accepts a configuration "
+                    + "where the bomb count is one less than "
+                    + "the total number of board cells."
+    )
     void acceptsMaximumBombCountAllowedByConfig() {
         assertThatCode(() ->
                 new GameConfig(3, 3, 8)
         ).doesNotThrowAnyException();
     }
 
+    /** Verifies that a bomb count one less than the total
+     * number of cells is accepted.
+     */
     @Test
+    @Story("Bomb count boundaries")
+    @Description(
+            "Verifies that GameConfig accepts a configuration "
+                    + "with exactly one cell remaining without a bomb."
+    )
     void acceptsOneLessBombThanCellCount() {
         assertThatCode(() ->
                 new GameConfig(3, 3, 8)
         ).doesNotThrowAnyException();
     }
 
+    /** Verifies that large board dimensions are handled
+     * without integer overflow.
+     */
     @Test
+    @Story("Large board configuration")
+    @Description(
+            "Verifies that GameConfig correctly handles "
+                    + "large board dimensions without integer "
+                    + "overflow during validation."
+    )
     void handlesLargeCellCountWithoutIntegerOverflow() {
         assertThatCode(() ->
                 new GameConfig(50_000, 50_000, Integer.MAX_VALUE)
         ).doesNotThrowAnyException();
     }
 
+    /** Verifies that every difficulty level produces
+     * a valid game configuration.
+     *
+     * @param difficulty difficulty level to test
+     */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
+    @Story("Difficulty configuration")
+    @Description(
+            "Verifies that configurations created for every "
+                    + "difficulty level have the expected board "
+                    + "dimensions and total bomb count."
+    )
     void createsValidConfigForEveryDifficulty(Difficulty difficulty) {
         GameConfig config = difficulty.createConfig();
 

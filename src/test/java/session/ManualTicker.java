@@ -1,7 +1,11 @@
 package session;
 
-/**
- * Test double: time moves only when the test calls {@link #tick()}.
+/** Test double for {@link Ticker} that provides manual control
+ * over time progression.
+ *
+ * <p>Time advances only when the test explicitly invokes
+ * {@link #tick()} or {@link #tick(int)}. This allows deterministic
+ * testing of timer-dependent session behavior without real delays.
  */
 final class ManualTicker implements Ticker {
 
@@ -29,11 +33,19 @@ final class ManualTicker implements Ticker {
         running = false;
     }
 
+    /** Returns whether the ticker is currently running.
+     *
+     * @return true if the ticker is running, false otherwise
+     */
     boolean isRunning() {
         return running;
     }
 
-    /** Simulates one second; does nothing while not running. */
+    /** Simulates one second of elapsed time.
+     *
+     * <p>Executes the registered callback only when the ticker
+     * is running.
+     */
     void tick() {
 
         if (running) {
@@ -41,6 +53,12 @@ final class ManualTicker implements Ticker {
         }
     }
 
+    /** Simulates the specified number of seconds.
+     *
+     * <p>Each simulated second invokes {@link #tick()}.
+     *
+     * @param seconds number of seconds to simulate
+     */
     void tick(int seconds) {
 
         for (int i = 0; i < seconds; i++) {
@@ -48,3 +66,4 @@ final class ManualTicker implements Ticker {
         }
     }
 }
+

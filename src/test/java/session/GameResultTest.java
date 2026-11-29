@@ -1,13 +1,37 @@
 package session;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import model.GameState;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Unit tests for {@link GameResult}.
+ *
+ * <p>Verifies game result initialization, validation of finished
+ * game states, elapsed time constraints and support for all
+ * possible finished game outcomes.
+ */
+@Epic("Game")
+@Feature("Session Management")
+@Severity(SeverityLevel.CRITICAL)
+@Tag("Unit")
 class GameResultTest {
 
+    /** Verifies that a null game state is rejected.
+     */
     @Test
+    @Story("Result validation")
+    @Description(
+            "Verifies that creating a GameResult with a null "
+                    + "game state throws NullPointerException."
+    )
     void shouldThrowExceptionWhenStateIsNull() {
         assertThrows(
                 NullPointerException.class,
@@ -15,7 +39,16 @@ class GameResultTest {
         );
     }
 
+    /** Verifies that a result cannot be created for
+     * a game that is still in progress.
+     */
     @Test
+    @Story("Result validation")
+    @Description(
+            "Verifies that creating a GameResult with the PLAYING "
+                    + "state throws IllegalArgumentException because "
+                    + "the game has not finished."
+    )
     void shouldThrowExceptionWhenGameIsPlaying() {
         assertThrows(
                 IllegalArgumentException.class,
@@ -23,7 +56,14 @@ class GameResultTest {
         );
     }
 
+    /** Verifies that negative elapsed time is rejected.
+     */
     @Test
+    @Story("Elapsed time validation")
+    @Description(
+            "Verifies that creating a GameResult with negative "
+                    + "elapsed seconds throws IllegalArgumentException."
+    )
     void shouldThrowExceptionWhenElapsedSecondsIsNegative() {
         assertThrows(
                 IllegalArgumentException.class,
@@ -31,7 +71,15 @@ class GameResultTest {
         );
     }
 
+    /** Verifies that zero elapsed seconds is a valid value.
+     */
     @Test
+    @Story("Result initialization")
+    @Description(
+            "Verifies that a GameResult can be created with "
+                    + "zero elapsed seconds and correctly preserves "
+                    + "the game state and elapsed time."
+    )
     void shouldAllowZeroElapsedSeconds() {
         GameResult result = new GameResult(GameState.WON, 0);
 
@@ -39,7 +87,15 @@ class GameResultTest {
         assertEquals(0, result.elapsedSeconds());
     }
 
+    /** Verifies that all finished game states are accepted.
+     */
     @Test
+    @Story("Finished game states")
+    @Description(
+            "Verifies that GameResult accepts every finished "
+                    + "game state except PLAYING without throwing "
+                    + "an exception."
+    )
     void shouldAllowAllFinishedGameStates() {
         for (GameState state : GameState.values()) {
             if (state != GameState.PLAYING) {

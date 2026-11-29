@@ -1,25 +1,55 @@
 package core;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import model.CellState;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static core.TestBoards.at;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Unit tests for {@link BoardState}.
+ *
+ * <p>Verifies cell state management, opening cells,
+ * flag placement, bomb revelation and neighboring flag counting.
+ */
+@Epic("Game")
+@Feature("Core Engine")
+@Severity(SeverityLevel.CRITICAL)
+@Tag("Unit")
 class BoardStateTest {
 
     private final BoardGeometry geometry = new BoardGeometry(3, 3);
 
+    /** Creates a board state with the specified bomb count.
+     *
+     * @param totalBombs total number of bombs
+     * @return initialized board state
+     */
     private BoardState state(int totalBombs) {
         return new BoardState(geometry, totalBombs);
     }
 
-    // start
+    // Start
 
+    /** Verifies that a new board starts with all cells closed
+     * and all counters set to zero.*/
     @Test
-    void startsWithAllCellsClosedAndZeroCounters() {
+    @Story("Board initialization")
+    @DisplayName("Should start with all cells closed and zero counters")
+    @Description(
+            "Verifies that every cell is initially CLOSED "
+                    + "and both flagged and opened safe cell counters are zero."
+    )
+    void shouldStartWithAllCellsClosedAndZeroCounters() {
 
         BoardState state = state(2);
 
@@ -31,8 +61,16 @@ class BoardStateTest {
         assertThat(state.getOpenedSafeCount()).isZero();
     }
 
+    /** Verifies that starting the board resets all cell states and counters.
+     */
     @Test
-    void startResetsEverything() {
+    @Story("Board initialization")
+    @DisplayName("Should reset all cells and counters when restarted")
+    @Description(
+            "Verifies that restarting the board closes previously opened "
+                    + "and flagged cells and resets all counters to zero."
+    )
+    void shouldResetEverythingWhenStartedAgain() {
 
         BoardState state = state(2);
 
@@ -47,8 +85,16 @@ class BoardStateTest {
         assertThat(state.getOpenedSafeCount()).isZero();
     }
 
+    /** Verifies that reading a cell outside the board throws an exception.
+     */
     @Test
-    void readingOutsideBoardThrows() {
+    @Story("Cell access")
+    @DisplayName("Should throw when reading a cell outside the board")
+    @Description(
+            "Verifies that attempting to read a cell outside board "
+                    + "boundaries throws IndexOutOfBoundsException."
+    )
+    void shouldThrowWhenReadingOutsideBoard() {
 
         BoardState state = state(1);
 
@@ -56,10 +102,18 @@ class BoardStateTest {
                 .isInstanceOf(IndexOutOfBoundsException.class);
     }
 
-    // opening
+    // Opening
 
+    /** Verifies that opening a closed cell updates its state and counter.
+     */
     @Test
-    void setOpenedOpensClosedCellAndCountsIt() {
+    @Story("Cell opening")
+    @DisplayName("Should open a closed cell and increment the safe cell counter")
+    @Description(
+            "Verifies that opening a closed cell changes its state "
+                    + "to OPENED and increments the opened safe cell counter."
+    )
+    void shouldOpenClosedCellAndCountIt() {
 
         BoardState state = state(1);
 
@@ -69,8 +123,16 @@ class BoardStateTest {
         assertThat(state.getOpenedSafeCount()).isEqualTo(1);
     }
 
+    /** Verifies that opening the same cell multiple times counts it only once.
+     */
     @Test
-    void openingSameCellTwiceCountsItOnce() {
+    @Story("Cell opening")
+    @DisplayName("Should count an opened cell only once")
+    @Description(
+            "Verifies that opening the same cell twice does not "
+                    + "increment the opened safe cell counter more than once."
+    )
+    void shouldCountOpenedCellOnlyOnce() {
 
         BoardState state = state(1);
 
@@ -80,8 +142,15 @@ class BoardStateTest {
         assertThat(state.getOpenedSafeCount()).isEqualTo(1);
     }
 
+    /** Verifies that a flagged cell cannot be opened.*/
     @Test
-    void setOpenedDoesNotOpenFlaggedCell() {
+    @Story("Cell opening")
+    @DisplayName("Should not open a flagged cell")
+    @Description(
+            "Verifies that attempting to open a flagged cell "
+                    + "does not change its state or increment the safe cell counter."
+    )
+    void shouldNotOpenFlaggedCell() {
 
         BoardState state = state(1);
 
@@ -92,10 +161,19 @@ class BoardStateTest {
         assertThat(state.getOpenedSafeCount()).isZero();
     }
 
-    // flags
+    // Flags
 
+    /** Verifies that toggling a flag places and removes it.
+     */
     @Test
-    void toggleFlagPlacesAndRemovesFlag() {
+    @Story("Flag management")
+    @DisplayName("Should place and remove a flag")
+    @Description(
+            "Verifies that toggling a closed cell places a flag "
+                    + "and increments the counter, while toggling it again "
+                    + "removes the flag and resets the counter."
+    )
+    void shouldPlaceAndRemoveFlag() {
 
         BoardState state = state(2);
 
@@ -110,8 +188,17 @@ class BoardStateTest {
         assertThat(state.getFlaggedCount()).isZero();
     }
 
+    /** Verifies that the number of flags cannot exceed the bomb count.
+     */
     @Test
-    void flagsCannotExceedBombCount() {
+    @Story("Flag management")
+    @DisplayName("Should not allow more flags than the bomb count")
+    @Description(
+            "Verifies that the number of placed flags cannot exceed "
+                    + "the total number of bombs and additional cells "
+                    + "remain closed."
+    )
+    void shouldNotExceedBombCountWhenPlacingFlags() {
 
         BoardState state = state(2);
 
@@ -123,8 +210,16 @@ class BoardStateTest {
         assertThat(state.get(at(2, 0))).isEqualTo(CellState.CLOSED);
     }
 
+    /** Verifies that removing a flag frees the limit for another flag.
+     */
     @Test
-    void removingFlagFreesLimitForAnotherFlag() {
+    @Story("Flag management")
+    @DisplayName("Should allow another flag after removing an existing flag")
+    @Description(
+            "Verifies that removing a previously placed flag frees "
+                    + "the available flag limit for another cell."
+    )
+    void shouldAllowAnotherFlagAfterRemovingExistingFlag() {
 
         BoardState state = state(1);
 
@@ -135,8 +230,15 @@ class BoardStateTest {
         assertThat(state.get(at(1, 0))).isEqualTo(CellState.FLAGGED);
     }
 
+    /** Verifies that an opened cell cannot be flagged.*/
     @Test
-    void openedCellCannotBeFlagged() {
+    @Story("Flag management")
+    @DisplayName("Should not allow flagging an opened cell")
+    @Description(
+            "Verifies that attempting to flag an opened cell "
+                    + "does not change its state or the flagged counter."
+    )
+    void shouldNotFlagOpenedCell() {
 
         BoardState state = state(2);
 
@@ -147,8 +249,16 @@ class BoardStateTest {
         assertThat(state.getFlaggedCount()).isZero();
     }
 
+    /** Verifies that flags cannot be placed when the board has no bombs.
+     */
     @Test
-    void zeroBombsMeansNoFlagsAtAll() {
+    @Story("Flag management")
+    @DisplayName("Should not allow flags when there are no bombs")
+    @Description(
+            "Verifies that a board with zero bombs does not allow "
+                    + "placing flags on its cells."
+    )
+    void shouldNotAllowFlagsWhenThereAreNoBombs() {
 
         BoardState state = state(0);
 
@@ -157,10 +267,18 @@ class BoardStateTest {
         assertThat(state.get(at(0, 0))).isEqualTo(CellState.CLOSED);
     }
 
-    // game over (reveal)
+    // Game over (reveal)
 
+    /** Verifies that exploding a cell marks it as exploded
+     * regardless of its previous state.*/
     @Test
-    void setExplodedMarksCellRegardlessOfPreviousState() {
+    @Story("Bomb revelation")
+    @DisplayName("Should mark a cell as exploded regardless of its previous state")
+    @Description(
+            "Verifies that setting a cell as exploded changes its state "
+                    + "to EXPLODED."
+    )
+    void shouldMarkCellAsExplodedRegardlessOfPreviousState() {
 
         BoardState state = state(1);
 
@@ -169,8 +287,16 @@ class BoardStateTest {
         assertThat(state.get(at(0, 0))).isEqualTo(CellState.EXPLODED);
     }
 
+    /** Verifies that opening a bomb does not increment the safe cell counter.
+     */
     @Test
-    void openBombOpensClosedCellWithoutCountingItAsSafe() {
+    @Story("Bomb revelation")
+    @DisplayName("Should open a bomb without counting it as a safe cell")
+    @Description(
+            "Verifies that opening a bomb changes a closed cell "
+                    + "to OPENED without incrementing the opened safe cell counter."
+    )
+    void shouldOpenBombWithoutCountingItAsSafe() {
 
         BoardState state = state(1);
 
@@ -180,8 +306,16 @@ class BoardStateTest {
         assertThat(state.getOpenedSafeCount()).isZero();
     }
 
+    /** Verifies that opening a bomb preserves an existing flag.
+     */
     @Test
-    void openBombKeepsFlagOnBomb() {
+    @Story("Bomb revelation")
+    @DisplayName("Should preserve a flag on an opened bomb")
+    @Description(
+            "Verifies that opening a bomb that already has a flag "
+                    + "does not remove or change the flag."
+    )
+    void shouldPreserveFlagOnOpenedBomb() {
 
         BoardState state = state(1);
 
@@ -191,8 +325,16 @@ class BoardStateTest {
         assertThat(state.get(at(0, 0))).isEqualTo(CellState.FLAGGED);
     }
 
+    /** Verifies that an incorrectly placed flag is marked as a wrong flag.
+     */
     @Test
-    void markWrongFlagTurnsFlagIntoWrongFlag() {
+    @Story("Bomb revelation")
+    @DisplayName("Should mark an incorrect flag as a wrong flag")
+    @Description(
+            "Verifies that marking an incorrectly placed flag "
+                    + "changes its state to WRONG_FLAG."
+    )
+    void shouldMarkIncorrectFlagAsWrongFlag() {
 
         BoardState state = state(1);
 
@@ -202,9 +344,18 @@ class BoardStateTest {
         assertThat(state.get(at(0, 0))).isEqualTo(CellState.WRONG_FLAG);
     }
 
-    /** Regression test for BUG-001. */
+    /** Regression test for BUG-001.
+     *
+     * <p>Verifies that marking a flag as wrong does not change
+     * the flagged cell counter.*/
     @Test
-    void markWrongFlagDoesNotChangeFlagCounter() {
+    @Story("Flag counter regression")
+    @DisplayName("Should not change the flag counter when marking a wrong flag")
+    @Description(
+            "Regression test for BUG-001. Verifies that changing "
+                    + "a flagged cell to WRONG_FLAG preserves the flagged counter."
+    )
+    void shouldNotChangeFlagCounterWhenMarkingWrongFlag() {
 
         BoardState state = state(1);
 
@@ -214,8 +365,16 @@ class BoardStateTest {
         assertThat(state.getFlaggedCount()).isEqualTo(1);
     }
 
+    /** Verifies that cells without flags are not marked as wrong flags.
+     */
     @Test
-    void markWrongFlagIgnoresCellsWithoutFlag() {
+    @Story("Bomb revelation")
+    @DisplayName("Should ignore cells without flags when marking wrong flags")
+    @Description(
+            "Verifies that attempting to mark a cell without a flag "
+                    + "as a wrong flag leaves its state unchanged."
+    )
+    void shouldIgnoreCellsWithoutFlagsWhenMarkingWrongFlags() {
 
         BoardState state = state(1);
 
@@ -224,10 +383,18 @@ class BoardStateTest {
         assertThat(state.get(at(0, 0))).isEqualTo(CellState.CLOSED);
     }
 
-    // neighbours
+    // Neighbors
 
+    /** Verifies that only flagged neighboring cells are counted,
+     * excluding the cell itself.*/
     @Test
-    void countsOnlyFlaggedNeighboursNotTheCellItself() {
+    @Story("Neighbor flag counting")
+    @DisplayName("Should count flagged neighbors without counting the cell itself")
+    @Description(
+            "Verifies that only flagged neighboring cells contribute "
+                    + "to the count and that the current cell is excluded."
+    )
+    void shouldCountFlaggedNeighborsWithoutCountingCellItself() {
 
         BoardState state = state(8);
 
@@ -238,8 +405,16 @@ class BoardStateTest {
         assertThat(state.getFlaggedBoxesAround(at(1, 1))).isEqualTo(2);
     }
 
+    /** Verifies that opened and closed neighboring cells are not counted.
+     */
     @Test
-    void doesNotCountOpenedOrClosedNeighbours() {
+    @Story("Neighbor flag counting")
+    @DisplayName("Should not count opened or closed neighbors")
+    @Description(
+            "Verifies that opened and closed neighboring cells "
+                    + "do not contribute to the flagged neighbor count."
+    )
+    void shouldNotCountOpenedOrClosedNeighbors() {
 
         BoardState state = state(8);
 
@@ -248,8 +423,16 @@ class BoardStateTest {
         assertThat(state.getFlaggedBoxesAround(at(1, 1))).isZero();
     }
 
+    /** Verifies that corner cells count only their existing neighbors.
+     */
     @Test
-    void cornerCellHasOnlyThreeNeighboursToCount() {
+    @Story("Neighbor flag counting")
+    @DisplayName("Should count only existing neighbors of a corner cell")
+    @Description(
+            "Verifies that a corner cell counts its three neighboring "
+                    + "flagged cells and ignores cells outside its neighborhood."
+    )
+    void shouldCountOnlyExistingNeighborsOfCornerCell() {
 
         BoardState state = state(8);
 

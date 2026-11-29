@@ -1,12 +1,20 @@
 package session;
 
 import core.FixedLayoutGameFactory;
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import model.CellContent;
 import model.CellState;
 import model.Coord;
 import model.Difficulty;
 import model.GameState;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import stats.DifficultyStats;
 import stats.StatsRepository;
 
@@ -16,14 +24,21 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Tests the session rules without JavaFX: time comes from a
- * {@link ManualTicker}, the bomb layout is fixed and the statistics
- * repository is a recording stub.
+/** Unit tests for {@link GameSession}.
  *
- * <p>The 2x2 board has one bomb at (0,0); the other three cells show 1.
- * The 3x3 board has one bomb at (0,0); a click on (2,2) opens everything.
+ * <p>Tests session rules without JavaFX:
+ * time is controlled by a {@link ManualTicker},
+ * the bomb layout is fixed and statistics are recorded
+ * by a test repository.
+ *
+ * <p>The 2x2 board contains one bomb at (0,0).
+ * The 3x3 board contains one bomb at (0,0),
+ * and clicking (2,2) opens all safe cells.
  */
+@Epic("Game")
+@Feature("Session Management")
+@Severity(SeverityLevel.CRITICAL)
+@Tag("Unit")
 class GameSessionTest {
 
     private static final int LIMIT = 100;
@@ -32,18 +47,38 @@ class GameSessionTest {
     private final RecordingStats stats = new RecordingStats();
     private final RecordingListener listener = new RecordingListener();
 
+    /** Creates a coordinate for the specified cell.
+     *
+     * @param x column index
+     * @param y row index
+     * @return cell coordinate
+     */
     private static Coord at(int x, int y) {
         return new Coord(x, y);
     }
 
+    /** Creates a session with a fixed 2x2 board.
+     *
+     * @return configured game session
+     */
     private GameSession session2x2() {
         return session(LIMIT, "*.", "..");
     }
 
+    /** Creates a session with a fixed 3x3 board.
+     *
+     * @return configured game session
+     */
     private GameSession session3x3() {
         return session(LIMIT, "*..", "...", "...");
     }
 
+    /** Creates a game session with a custom time limit and board layout.
+     *
+     * @param limitSeconds session time limit in seconds
+     * @param rows fixed board layout
+     * @return configured game session
+     */
     private GameSession session(int limitSeconds, String... rows) {
         GameSession session = new GameSession(
                 Difficulty.EASY,
@@ -58,14 +93,32 @@ class GameSessionTest {
         return session;
     }
 
-    private static CellState stateOf(GameSession session, int x, int y) {
+    /** Returns the state of a cell at the specified coordinates.
+     *
+     * @param session game session
+     * @param x column index
+     * @param y row index
+     * @return current cell state
+     */
+    private static CellState stateOf(
+            GameSession session,
+            int x,
+            int y
+    ) {
         return session.getBoard().getCell(at(x, y)).getState();
     }
 
-    // construction
+    // Construction
 
     @Test
-    void usesTimeLimitOfTheDifficultyByDefault() {
+    @DisplayName("Should use difficulty time limit by default")
+    @Story("Session initialization")
+    @Description(
+            "Verifies that a newly created session uses the time limit "
+                    + "defined by the selected difficulty when no custom "
+                    + "time limit is provided."
+    )
+    void usesDifficultyTimeLimitByDefault() {
 
         GameSession session = new GameSession(
                 Difficulty.EASY,
@@ -79,6 +132,12 @@ class GameSessionTest {
     }
 
     @Test
+    @DisplayName("Should reject non-positive time limit")
+    @Story("Session initialization")
+    @Description(
+            "Verifies that creating a session with a zero or negative "
+                    + "time limit results in an IllegalArgumentException."
+    )
     void rejectsNonPositiveTimeLimit() {
 
         assertThatThrownBy(() -> session(0, "*.", ".."))
@@ -86,16 +145,32 @@ class GameSessionTest {
     }
 
     @Test
-    void rejectsFactoryThatReturnsNoGame() {
+    @DisplayName("Should reject factory that returns null")
+    @Story("Session initialization")
+    @Description(
+            "Verifies that the session rejects a game factory "
+                    + "that returns a null game instance."
+    )
+    void rejectsFactoryThatReturnsNull() {
 
         assertThatThrownBy(() -> new GameSession(
-                Difficulty.EASY, difficulty -> null, stats, ticker
+                Difficulty.EASY,
+                difficulty -> null,
+                stats,
+                ticker
         )).isInstanceOf(NullPointerException.class);
     }
 
-    // timer
+    // Timer
 
     @Test
+    @DisplayName("Should not start timer before first left click")
+    @Story("Timer management")
+    @Description(
+            "Verifies that right-clicking and attempting to pause "
+                    + "before the first left click do not start the timer "
+                    + "or change the remaining time."
+    )
     void timerDoesNotRunBeforeFirstLeftClick() {
 
         GameSession session = session2x2();
@@ -111,6 +186,12 @@ class GameSessionTest {
     }
 
     @Test
+    @DisplayName("Should start timer and enable pause on first left click")
+    @Story("Timer management")
+    @Description(
+            "Verifies that the first left click starts the timer "
+                    + "and makes the pause functionality available."
+    )
     void firstLeftClickStartsTimerAndEnablesPause() {
 
         GameSession session = session2x2();
@@ -123,6 +204,13 @@ class GameSessionTest {
     }
 
     @Test
+    @DisplayName("Should count down and report every second")
+    @Story("Timer management")
+    @Description(
+            "Verifies that the remaining time decreases with each timer "
+                    + "tick, elapsed time is updated and time changes "
+                    + "are reported to the session listener."
+    )
     void timerCountsDownAndReportsEverySecond() {
 
         GameSession session = session2x2();
@@ -136,6 +224,12 @@ class GameSessionTest {
     }
 
     @Test
+    @DisplayName("Should not restart timer on subsequent left click")
+    @Story("Timer management")
+    @Description(
+            "Verifies that subsequent left clicks do not restart "
+                    + "the timer or emit duplicate pause availability events."
+    )
     void subsequentLeftClickDoesNotRestartTimer() {
 
         GameSession session = session2x2();
@@ -152,6 +246,12 @@ class GameSessionTest {
     }
 
     @Test
+    @DisplayName("Should not start timer when clicking flagged cell")
+    @Story("Timer management")
+    @Description(
+            "Verifies that clicking a flagged cell does not open it, "
+                    + "start the timer or enable the pause functionality."
+    )
     void clickingFlaggedCellDoesNotStartTimer() {
 
         GameSession session = session2x2();
@@ -159,14 +259,21 @@ class GameSessionTest {
         session.rightClick(at(1, 0));
         session.leftClick(at(1, 0));
 
-        assertThat(stateOf(session, 1, 0)).isEqualTo(CellState.FLAGGED);
+        assertThat(stateOf(session, 1, 0))
+                .isEqualTo(CellState.FLAGGED);
         assertThat(ticker.isRunning()).isFalse();
         assertThat(session.isPauseAvailable()).isFalse();
         assertThat(session.getRemainingSeconds()).isEqualTo(LIMIT);
     }
 
     @Test
-    void leftClickAfterRemovingFlagStartsTimer() {
+    @DisplayName("Should start timer after removing flag and clicking cell")
+    @Story("Timer management")
+    @Description(
+            "Verifies that removing a flag allows the first left click "
+                    + "to open the cell, start the timer and enable pause."
+    )
+    void removingFlagAllowsFirstLeftClickToStartTimer() {
 
         GameSession session = session2x2();
 
@@ -174,16 +281,25 @@ class GameSessionTest {
         session.rightClick(at(1, 0));
         session.leftClick(at(1, 0));
 
-        assertThat(stateOf(session, 1, 0)).isEqualTo(CellState.OPENED);
+        assertThat(stateOf(session, 1, 0))
+                .isEqualTo(CellState.OPENED);
         assertThat(ticker.isRunning()).isTrue();
         assertThat(session.isPauseAvailable()).isTrue();
         assertThat(listener.events)
                 .containsOnlyOnce("pauseAvailable:true");
     }
 
-    // pause
+    // Pause
 
     @Test
+    @DisplayName("Should stop timer and block clicks while paused")
+    @Story("Pause management")
+    @Description(
+            "Verifies that pausing stops the timer and blocks board "
+                    + "interactions until the session is resumed. "
+                    + "Also verifies that the timer continues correctly "
+                    + "after resuming."
+    )
     void pauseStopsTimerAndBlocksClicksUntilResume() {
 
         GameSession session = session2x2();
@@ -215,7 +331,13 @@ class GameSessionTest {
     }
 
     @Test
-    void pauseIsUnavailableAfterTheGameEnds() {
+    @DisplayName("Should make pause unavailable after game ends")
+    @Story("Pause management")
+    @Description(
+            "Verifies that the pause functionality is unavailable "
+                    + "and the session is not paused after the game ends."
+    )
+    void pauseIsUnavailableAfterGameEnds() {
 
         GameSession session = session2x2();
 
@@ -228,9 +350,16 @@ class GameSessionTest {
         assertThat(session.isPaused()).isFalse();
     }
 
-    // flags
+    // Flags
 
     @Test
+    @DisplayName("Should place flag without starting timer")
+    @Story("Flag management")
+    @Description(
+            "Verifies that right-clicking a closed cell places a flag, "
+                    + "updates the remaining bomb count and does not "
+                    + "start the timer."
+    )
     void rightClickPlacesFlagWithoutStartingTimer() {
 
         GameSession session = session2x2();
@@ -238,14 +367,21 @@ class GameSessionTest {
         session.rightClick(at(1, 0));
 
         assertThat(stateOf(session, 1, 0)).isEqualTo(CellState.FLAGGED);
-        assertThat(session.getRemainingBombs()).isEqualTo(0);
+        assertThat(session.getRemainingBombs()).isZero();
         assertThat(listener.events).contains("mines:0");
         assertThat(ticker.isRunning()).isFalse();
     }
 
-    // result
+    // Results
 
     @Test
+    @DisplayName("Should record loss once and stop timer")
+    @Story("Game result handling")
+    @Description(
+            "Verifies that losing by opening a bomb records exactly "
+                    + "one loss, stops the timer, notifies the listener "
+                    + "and ignores further input."
+    )
     void lossIsRecordedOnceAndStopsTimer() {
 
         GameSession session = session2x2();
@@ -254,7 +390,7 @@ class GameSessionTest {
         ticker.tick(4);
         session.leftClick(at(0, 0));
 
-        // Everything after the game has ended is ignored.
+        // Input received after the game ends must be ignored.
         session.leftClick(at(1, 0));
         session.rightClick(at(0, 1));
         ticker.tick(5);
@@ -269,6 +405,13 @@ class GameSessionTest {
     }
 
     @Test
+    @DisplayName("Should record win with elapsed time")
+    @Story("Game result handling")
+    @Description(
+            "Verifies that winning records the difficulty and elapsed time, "
+                    + "stops the timer, disables pause and notifies "
+                    + "the session listener."
+    )
     void winIsRecordedWithElapsedTime() {
 
         GameSession session = session2x2();
@@ -280,7 +423,7 @@ class GameSessionTest {
 
         assertThat(session.getState()).isEqualTo(GameState.WON);
         assertThat(stats.wins).containsExactly("EASY:7");
-        assertThat(stats.losses).isEqualTo(0);
+        assertThat(stats.losses).isZero();
         assertThat(ticker.isRunning()).isFalse();
         assertThat(session.isPauseAvailable()).isFalse();
         assertThat(listener.results)
@@ -288,7 +431,14 @@ class GameSessionTest {
     }
 
     @Test
-    void winOnTheFirstClickIsRecordedWithZeroSeconds() {
+    @DisplayName("Should record win with zero seconds on first click")
+    @Story("Game result handling")
+    @Description(
+            "Verifies that a game won by opening all safe cells "
+                    + "on the first click is recorded with zero elapsed "
+                    + "seconds and the timer remains stopped."
+    )
+    void winningOnFirstClickIsRecordedWithZeroSeconds() {
 
         GameSession session = session3x3();
 
@@ -300,6 +450,13 @@ class GameSessionTest {
     }
 
     @Test
+    @DisplayName("Should record timeout as loss")
+    @Story("Game result handling")
+    @Description(
+            "Verifies that reaching the time limit changes the session "
+                    + "state to TIMEOUT, records a loss, stops the timer "
+                    + "and notifies the listener with the elapsed time."
+    )
     void timeoutIsRecordedAsLoss() {
 
         GameSession session = session(3, "*.", "..");
@@ -309,7 +466,7 @@ class GameSessionTest {
         ticker.tick(3);
 
         assertThat(session.getState()).isEqualTo(GameState.TIMEOUT);
-        assertThat(session.getRemainingSeconds()).isEqualTo(0);
+        assertThat(session.getRemainingSeconds()).isZero();
         assertThat(stats.losses).isEqualTo(1);
         assertThat(stats.wins).isEmpty();
         assertThat(ticker.isRunning()).isFalse();
@@ -319,9 +476,16 @@ class GameSessionTest {
     }
 
     @Test
-    void resultIsRecordedOnceEvenIfTickerKeepsTicking() {
+    @DisplayName("Should record result only once when ticker continues ticking")
+    @Story("Game result handling")
+    @Description(
+            "Verifies that an already queued timer callback cannot "
+                    + "record the same game result multiple times "
+                    + "after the session has ended."
+    )
+    void resultIsRecordedOnlyOnceWhenTickerContinuesTicking() {
 
-        // A tick that was already queued can arrive after stop().
+        // Simulates a tick that was already queued before stop().
         LeakyTicker leaky = new LeakyTicker();
 
         GameSession session = new GameSession(
@@ -344,9 +508,16 @@ class GameSessionTest {
         assertThat(listener.results).hasSize(1);
     }
 
-    // restart
+    // Restart
 
     @Test
+    @DisplayName("Should reset timer, board and pause on restart")
+    @Story("Session restart")
+    @Description(
+            "Verifies that restarting a finished game restores the initial "
+                    + "board, time limit, bomb count and pause availability, "
+                    + "and stops the timer."
+    )
     void restartResetsTimerBoardAndPause() {
 
         GameSession session = session2x2();
@@ -368,7 +539,13 @@ class GameSessionTest {
     }
 
     @Test
-    void restartAllowsRecordingTheNextResult() {
+    @DisplayName("Should allow recording the next result after restart")
+    @Story("Session restart")
+    @Description(
+            "Verifies that restarting a completed session allows "
+                    + "the next game result to be recorded independently."
+    )
+    void restartAllowsRecordingNextResult() {
 
         GameSession session = session2x2();
 
@@ -382,6 +559,12 @@ class GameSessionTest {
     }
 
     @Test
+    @DisplayName("Should clear pause state when restarting during pause")
+    @Story("Session restart")
+    @Description(
+            "Verifies that restarting a paused session clears "
+                    + "the pause state and restores the initial time."
+    )
     void restartDuringPauseClearsPause() {
 
         GameSession session = session2x2();
@@ -397,20 +580,33 @@ class GameSessionTest {
     }
 
     @Test
-    void restartingAnUnfinishedGameRecordsNothing() {
+    @DisplayName("Should not record result when restarting unfinished game")
+    @Story("Session restart")
+    @Description(
+            "Verifies that restarting an unfinished game does not "
+                    + "record a win or a loss in the statistics repository."
+    )
+    void restartingUnfinishedGameDoesNotRecordResult() {
 
         GameSession session = session2x2();
 
         session.leftClick(at(1, 1));
         session.restart();
 
-        assertThat(stats.losses).isEqualTo(0);
+        assertThat(stats.losses).isZero();
         assertThat(stats.wins).isEmpty();
     }
 
-    // dispose
+    // Dispose
 
     @Test
+    @DisplayName("Should stop timer and ignore input after disposal")
+    @Story("Session lifecycle")
+    @Description(
+            "Verifies that disposing a session stops its timer, "
+                    + "disables pause functionality and prevents "
+                    + "subsequent input, restart and statistics updates."
+    )
     void disposeStopsTimerAndIgnoresInput() {
 
         GameSession session = session2x2();
@@ -427,13 +623,15 @@ class GameSessionTest {
         assertThat(ticker.isRunning()).isFalse();
         assertThat(session.isPauseAvailable()).isFalse();
         assertThat(stateOf(session, 1, 0)).isEqualTo(CellState.CLOSED);
-        assertThat(stats.losses).isEqualTo(0);
+        assertThat(stats.losses).isZero();
         assertThat(stats.wins).isEmpty();
     }
 
-    // test doubles
+    // Test doubles
 
-    /** A ticker that ignores stop(), like a tick already in the queue. */
+    /** A ticker that deliberately ignores stop(), simulating
+     * an already queued tick.
+     */
     private static final class LeakyTicker implements Ticker {
 
         private Runnable onTick;
@@ -445,24 +643,29 @@ class GameSessionTest {
 
         @Override
         public void pause() {
-            // ignored on purpose
+            // Intentionally ignored.
         }
 
         @Override
         public void resume() {
-            // ignored on purpose
+            // Intentionally ignored.
         }
 
         @Override
         public void stop() {
-            // ignored on purpose
+            // Intentionally ignored.
         }
 
+        /** Executes the stored timer callback.
+         */
         void tick() {
             onTick.run();
         }
     }
 
+    /** In-memory statistics repository used to record
+     * wins and losses during session tests.
+     */
     private static final class RecordingStats implements StatsRepository {
 
         private final List<String> wins = new ArrayList<>();
@@ -490,6 +693,9 @@ class GameSessionTest {
         }
     }
 
+    /** Test listener that records session events and game results
+     * for subsequent assertions.
+     */
     private static final class RecordingListener
             implements GameSessionListener {
 
@@ -532,3 +738,5 @@ class GameSessionTest {
         }
     }
 }
+
+

@@ -1,12 +1,22 @@
 package core;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
+
 import model.CellContent;
 import model.Coord;
+
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
+import net.jqwik.api.Label;
 import net.jqwik.api.Provide;
 import net.jqwik.api.Property;
+import net.jqwik.api.Tag;
 import net.jqwik.api.constraints.IntRange;
 
 import java.util.HashSet;
@@ -15,24 +25,19 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Property-based tests for {@link BombMap}.
+/** Property-based tests for {@link BombMap}.
  *
  * <p>Verifies bomb placement, safe area protection,
- * neighboring bomb counters, map generation and reset behavior.
- */
+ * neighboring bomb counters, map generation and reset behavior.*/
+@Epic("Game")
+@Feature("Core Engine")
+@Severity(SeverityLevel.CRITICAL)
+@Tag("Property")
 class BombMapPropertyTest {
 
-    /**
-     * Provides valid board configurations.
+    /** Provides valid board configurations.
      *
-     * @return arbitrary board dimensions and safe coordinates
-     */
-    /**
-     * Provides valid board configurations.
-     *
-     * @return arbitrary board dimensions and safe coordinates
-     */
+     * @return arbitrary board dimensions and safe coordinates.*/
     @Provide
     Arbitrary<int[]> boardConfigurations() {
         return Arbitraries.integers()
@@ -51,14 +56,12 @@ class BombMapPropertyTest {
                 );
     }
 
-    /**
-     * Creates a deterministic bomb placement strategy.
+    /** Creates a deterministic bomb placement strategy.
      *
      * <p>Bombs are placed in the first available cells,
      * excluding the safe area.
      *
-     * @return deterministic bomb placement strategy
-     */
+     * @return deterministic bomb placement strategy.*/
     private BombPlacement createPlacement() {
         return (geometry, bombs, safeCoord) -> {
             Set<Coord> safeArea = new HashSet<>(
@@ -78,14 +81,12 @@ class BombMapPropertyTest {
         };
     }
 
-    /**
-     * Generates a bomb map using a deterministic placement strategy.
+    /** Generates a bomb map using a deterministic placement strategy.
      *
      * @param geometry board geometry
      * @param bombs number of bombs
      * @param safeCoord coordinate that must remain safe
-     * @return generated bomb map
-     */
+     * @return generated bomb map.*/
     private BombMap createMap(
             BoardGeometry geometry,
             int bombs,
@@ -102,12 +103,17 @@ class BombMapPropertyTest {
         return map;
     }
 
-    /**
-     * Verifies that map generation initializes the map.
+    /** Verifies that map generation initializes the map.
      *
-     * @param configuration generated board configuration
-     */
+     * @param configuration generated board configuration.*/
     @Property(tries = 200)
+    @Story("Map generation")
+    @Label("Should generate a map")
+    @Description(
+            "Verifies that generating a bomb map initializes it "
+                    + "and changes its generated state to true "
+                    + "for different board configurations."
+    )
     void shouldGenerateMap(
             @ForAll("boardConfigurations") int[] configuration
     ) {
@@ -130,14 +136,19 @@ class BombMapPropertyTest {
         assertThat(map.isGenerated()).isTrue();
     }
 
-    /**
-     * Verifies that the configured number of bombs
+    /** Verifies that the configured number of bombs
      * is preserved in the generated map.
      *
      * @param configuration generated board configuration
-     * @param bombs requested number of bombs
-     */
+     * @param bombs requested number of bombs.*/
     @Property(tries = 200)
+    @Story("Bomb placement")
+    @Label("Should contain the correct number of bombs")
+    @Description(
+            "Verifies that the generated map contains the requested "
+                    + "number of bombs, limited by the number of cells "
+                    + "available outside the safe area."
+    )
     void shouldContainCorrectNumberOfBombs(
             @ForAll("boardConfigurations") int[] configuration,
             @ForAll @IntRange(min = 1, max = 100) int bombs
@@ -172,13 +183,18 @@ class BombMapPropertyTest {
         assertThat(map.getTotalBombs()).isEqualTo(actualBombs);
     }
 
-    /**
-     * Verifies that the safe area never contains bombs.
+    /** Verifies that the safe area never contains bombs.
      *
      * @param configuration generated board configuration
-     * @param bombs requested number of bombs
-     */
+     * @param bombs requested number of bombs.*/
     @Property(tries = 200)
+    @Story("Safe area protection")
+    @Label("Should keep the safe area free of bombs")
+    @Description(
+            "Verifies that no coordinate within the protected safe area "
+                    + "contains a bomb for different board dimensions "
+                    + "and bomb counts."
+    )
     void shouldKeepSafeAreaFreeOfBombs(
             @ForAll("boardConfigurations") int[] configuration,
             @ForAll @IntRange(min = 1, max = 100) int bombs
@@ -208,14 +224,18 @@ class BombMapPropertyTest {
         }
     }
 
-    /**
-     * Verifies that every numbered cell contains the exact
+    /** Verifies that every numbered cell contains the exact
      * number of bombs in its neighborhood.
      *
      * @param configuration generated board configuration
-     * @param bombs requested number of bombs
-     */
+     * @param bombs requested number of bombs.*/
     @Property(tries = 300)
+    @Story("Neighbor bomb counting")
+    @Label("Should calculate correct neighboring bomb counts")
+    @Description(
+            "Verifies that every numbered cell displays the exact "
+                    + "number of bombs in its neighboring coordinates."
+    )
     void shouldCalculateCorrectNeighborBombCounts(
             @ForAll("boardConfigurations") int[] configuration,
             @ForAll @IntRange(min = 1, max = 100) int bombs
@@ -256,14 +276,19 @@ class BombMapPropertyTest {
         }
     }
 
-    /**
-     * Verifies that bomb cells are never replaced
+    /** Verifies that bomb cells are never replaced
      * by neighboring bomb counters.
      *
      * @param configuration generated board configuration
-     * @param bombs requested number of bombs
-     */
+     * @param bombs requested number of bombs.*/
     @Property(tries = 200)
+    @Story("Bomb placement")
+    @Label("Should preserve bomb cells")
+    @Description(
+            "Verifies that neighboring bomb counter calculations "
+                    + "do not replace bomb cells and that neighboring "
+                    + "coordinates remain accessible."
+    )
     void shouldPreserveBombCells(
             @ForAll("boardConfigurations") int[] configuration,
             @ForAll @IntRange(min = 1, max = 100) int bombs
@@ -297,12 +322,17 @@ class BombMapPropertyTest {
         }
     }
 
-    /**
-     * Verifies that reset clears the generated map.
+    /** Verifies that reset clears the generated map.
      *
-     * @param configuration generated board configuration
-     */
+     * @param configuration generated board configuration.*/
     @Property(tries = 100)
+    @Story("Map reset")
+    @Label("Should reset a generated map")
+    @Description(
+            "Verifies that resetting a generated map changes its "
+                    + "generated state to false and prevents access "
+                    + "to its previous cell contents."
+    )
     void shouldResetGeneratedMap(
             @ForAll("boardConfigurations") int[] configuration
     ) {
@@ -331,12 +361,17 @@ class BombMapPropertyTest {
         ).isInstanceOf(IllegalStateException.class);
     }
 
-    /**
-     * Verifies that a map cannot be read before generation.
+    /** Verifies that a map cannot be read before generation.
      *
-     * @param configuration generated board configuration
-     */
+     * @param configuration generated board configuration.*/
     @Property(tries = 100)
+    @Story("Map initialization")
+    @Label("Should reject access before generation")
+    @Description(
+            "Verifies that a newly created map is not generated "
+                    + "and that attempting to read its contents "
+                    + "before generation throws IllegalStateException."
+    )
     void shouldRejectAccessBeforeGeneration(
             @ForAll("boardConfigurations") int[] configuration
     ) {
@@ -361,12 +396,17 @@ class BombMapPropertyTest {
         ).isInstanceOf(IllegalStateException.class);
     }
 
-    /**
-     * Verifies that generation rejects an incorrect bomb count.
+    /** Verifies that generation rejects an incorrect bomb count.
      *
-     * @param configuration generated board configuration
-     */
+     * @param configuration generated board configuration.*/
     @Property(tries = 100)
+    @Story("Bomb placement validation")
+    @Label("Should reject an incorrect bomb count")
+    @Description(
+            "Verifies that map generation rejects a bomb placement "
+                    + "strategy that returns an incorrect number of bombs, "
+                    + "and that the map remains ungenerated."
+    )
     void shouldRejectIncorrectBombCount(
             @ForAll("boardConfigurations") int[] configuration
     ) {
@@ -394,4 +434,5 @@ class BombMapPropertyTest {
         assertThat(map.isGenerated()).isFalse();
     }
 }
+
 

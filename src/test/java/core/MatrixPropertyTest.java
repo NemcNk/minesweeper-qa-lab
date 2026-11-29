@@ -1,26 +1,37 @@
 package core;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import model.Coord;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
+import net.jqwik.api.Label;
 import net.jqwik.api.Provide;
 import net.jqwik.api.Property;
+import net.jqwik.api.Tag;
 import net.jqwik.api.constraints.IntRange;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Property-based tests for {@link Matrix}.
+/** Property-based tests for {@link Matrix}.
  *
  * <p>Verifies matrix initialization, coordinate access,
- * value isolation and boundary validation.
+ * value isolation and boundary validation across different
+ * generated inputs.
  */
+@Epic("Game")
+@Feature("Core Engine")
+@Severity(SeverityLevel.CRITICAL)
+@Tag("Property")
 class MatrixPropertyTest {
 
-    /**
-     * Provides positive matrix dimensions.
+    /** Provides positive matrix dimensions.
      *
      * @return arbitrary pairs of matrix dimensions
      */
@@ -37,12 +48,18 @@ class MatrixPropertyTest {
                 );
     }
 
-    /**
-     * Verifies that every matrix cell is initialized.
+    /** Verifies that every matrix cell is initialized
+     * with the default value.
      *
      * @param dimensions generated matrix dimensions
      */
     @Property(tries = 100)
+    @Story("Matrix initialization")
+    @Label("Should initialize every cell")
+    @Description(
+            "Verifies that every cell in a matrix with different "
+                    + "positive dimensions is initialized with zero."
+    )
     void shouldInitializeEveryCell(
             @ForAll("dimensions") int[] dimensions
     ) {
@@ -59,14 +76,19 @@ class MatrixPropertyTest {
         }
     }
 
-    /**
-     * Verifies that matrix values can be written and retrieved.
+    /** Verifies that matrix values can be written and retrieved.
      *
      * @param x generated column
      * @param y generated row
      * @param value generated value
      */
     @Property(tries = 200)
+    @Story("Matrix value access")
+    @Label("Should preserve written values")
+    @Description(
+            "Verifies that a value written to a valid matrix "
+                    + "coordinate can be retrieved unchanged."
+    )
     void shouldPreserveWrittenValues(
             @ForAll @IntRange(min = 0, max = 19) int x,
             @ForAll @IntRange(min = 0, max = 19) int y,
@@ -84,14 +106,19 @@ class MatrixPropertyTest {
         assertThat(matrix.get(coord)).isEqualTo(value);
     }
 
-    /**
-     * Verifies that modifying one cell does not modify another.
+    /** Verifies that modifying one cell does not modify another.
      *
      * @param x first column
      * @param y first row
      * @param value value to store
      */
     @Property(tries = 100)
+    @Story("Matrix value isolation")
+    @Label("Should keep other cells unchanged")
+    @Description(
+            "Verifies that writing a value to one matrix cell "
+                    + "does not affect the value stored in another cell."
+    )
     void shouldKeepOtherCellsUnchanged(
             @ForAll @IntRange(min = 0, max = 19) int x,
             @ForAll @IntRange(min = 0, max = 19) int y,
@@ -110,12 +137,17 @@ class MatrixPropertyTest {
         assertThat(matrix.get(second)).isZero();
     }
 
-    /**
-     * Verifies that coordinates outside the matrix are rejected.
+    /** Verifies that coordinates outside the matrix are rejected.
      *
-     * @param x invalid column
-     */
+     * @param x invalid column.*/
     @Property
+    @Story("Matrix boundary validation")
+    @Label("Should reject invalid coordinates")
+    @Description(
+            "Verifies that accessing a matrix cell with a column "
+                    + "outside the valid matrix boundaries throws "
+                    + "IndexOutOfBoundsException."
+    )
     void shouldRejectInvalidCoordinates(
             @ForAll @IntRange(min = 20, max = 100) int x
     ) {
@@ -128,3 +160,4 @@ class MatrixPropertyTest {
         ).isInstanceOf(IndexOutOfBoundsException.class);
     }
 }
+

@@ -1,6 +1,14 @@
 package stats;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import model.Difficulty;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import support.RecordingLogger;
@@ -12,10 +20,19 @@ import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Tests {@link JsonStatsRepository#reset()}: the data disappears from
- * memory and from the file, and the repository stays usable.
+/** Unit tests for {@link JsonStatsRepository#reset()}.
+ *
+ * <p>Verifies that resetting the repository clears statistics
+ * from memory and persistent storage, preserves repository
+ * usability and handles file-related errors correctly.
+ *
+ * <p>Also verifies temporary file cleanup, damaged file backup
+ * preservation and logging of failed save operations.
  */
+@Epic("Game")
+@Feature("Statistics")
+@Severity(SeverityLevel.NORMAL)
+@Tag("Unit")
 class JsonStatsRepositoryResetTest {
 
     @TempDir
@@ -23,15 +40,31 @@ class JsonStatsRepositoryResetTest {
 
     private final RecordingLogger logger = new RecordingLogger();
 
+    /** Returns the path to the statistics file in the temporary directory.
+     *
+     * @return statistics file path
+     */
     private Path file() {
         return dir.resolve("statistics.json");
     }
 
+    /** Opens a repository using the temporary statistics file
+     * and the recording logger.
+     *
+     * @return initialized JSON statistics repository
+     */
     private JsonStatsRepository open() {
         return new JsonStatsRepository(file(), logger);
     }
 
     @Test
+    @DisplayName("Should clear statistics for every difficulty")
+    @Story("Statistics reset")
+    @Description(
+            "Verifies that resetting the repository clears "
+                    + "all recorded wins and losses for every "
+                    + "available difficulty level in memory."
+    )
     void resetClearsEveryDifficulty() {
 
         JsonStatsRepository repository = open();
@@ -50,6 +83,14 @@ class JsonStatsRepositoryResetTest {
     }
 
     @Test
+    @DisplayName("Should persist reset results in the statistics file")
+    @Story("Statistics persistence")
+    @Description(
+            "Verifies that resetting the repository is persisted "
+                    + "to the JSON file and that a newly opened "
+                    + "repository restores empty statistics "
+                    + "for every difficulty without logging errors."
+    )
     void resetIsStoredInTheFile() {
 
         JsonStatsRepository repository = open();
@@ -70,6 +111,13 @@ class JsonStatsRepositoryResetTest {
     }
 
     @Test
+    @DisplayName("Should start recording results from zero after reset")
+    @Story("Statistics reset")
+    @Description(
+            "Verifies that wins, losses and best completion time "
+                    + "are reset and that subsequent results are "
+                    + "recorded independently of previous statistics."
+    )
     void resultsAfterResetStartFromZero() {
 
         JsonStatsRepository repository = open();
@@ -87,6 +135,13 @@ class JsonStatsRepositoryResetTest {
     }
 
     @Test
+    @DisplayName("Should calculate a new best time after reset")
+    @Story("Best completion time")
+    @Description(
+            "Verifies that resetting the repository removes "
+                    + "the previous best completion time and that "
+                    + "a subsequent slower win becomes the new best time."
+    )
     void bestTimeStartsAgainAfterReset() {
 
         JsonStatsRepository repository = open();
@@ -101,6 +156,13 @@ class JsonStatsRepositoryResetTest {
     }
 
     @Test
+    @DisplayName("Should write a valid file when resetting an empty repository")
+    @Story("Statistics persistence")
+    @Description(
+            "Verifies that resetting a repository without previous "
+                    + "statistics creates a valid JSON file, preserves "
+                    + "empty statistics and does not produce log messages."
+    )
     void resetWithoutAnyDataWritesAValidFile() throws IOException {
 
         JsonStatsRepository repository = open();
@@ -114,6 +176,13 @@ class JsonStatsRepositoryResetTest {
     }
 
     @Test
+    @DisplayName("Should remove temporary files after reset")
+    @Story("Statistics file management")
+    @Description(
+            "Verifies that resetting the repository leaves no "
+                    + "temporary files behind and preserves only "
+                    + "the main statistics JSON file."
+    )
     void resetLeavesNoTemporaryFilesBehind() throws IOException {
 
         JsonStatsRepository repository = open();
@@ -129,6 +198,14 @@ class JsonStatsRepositoryResetTest {
     }
 
     @Test
+    @DisplayName("Should preserve backup of damaged file after reset")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that opening a repository with damaged JSON "
+                    + "creates a backup of the corrupted file, logs "
+                    + "a warning and allows reset without destroying "
+                    + "the backup or producing additional warnings."
+    )
     void resetAfterDamagedFileKeepsTheBackup() throws IOException {
 
         Files.writeString(file(), "{ not json");
@@ -150,6 +227,14 @@ class JsonStatsRepositoryResetTest {
     }
 
     @Test
+    @DisplayName("Should clear memory and log error when reset save fails")
+    @Story("Statistics error handling")
+    @Description(
+            "Verifies that when saving reset statistics fails because "
+                    + "the parent path is not a directory, in-memory "
+                    + "statistics are still cleared and the error "
+                    + "is recorded by the logger."
+    )
     void failedSaveDuringResetIsLoggedAndMemoryIsStillCleared()
             throws IOException {
 

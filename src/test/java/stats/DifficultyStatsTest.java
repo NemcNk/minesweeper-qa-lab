@@ -1,5 +1,13 @@
 package stats;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.OptionalInt;
@@ -7,9 +15,24 @@ import java.util.OptionalInt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Unit tests for {@link DifficultyStats}.
+ *
+ * <p>Verifies statistics aggregation, immutable updates,
+ * the best completion time tracking and input validation.
+ */
+@Epic("Game")
+@Feature("Statistics")
+@Severity(SeverityLevel.NORMAL)
+@Tag("Unit")
 class DifficultyStatsTest {
 
     @Test
+    @DisplayName("Should have no results when statistics are empty")
+    @Story("Statistics initialization")
+    @Description(
+            "Verifies that empty difficulty statistics contain "
+                    + "no wins, losses or best completion time."
+    )
     void emptyHasNoResults() {
 
         assertThat(DifficultyStats.EMPTY.wins()).isZero();
@@ -18,6 +41,13 @@ class DifficultyStatsTest {
     }
 
     @Test
+    @DisplayName("Should keep the fastest completion time")
+    @Story("Best completion time")
+    @Description(
+            "Verifies that recording multiple wins increments "
+                    + "the win count and preserves the fastest "
+                    + "completion time."
+    )
     void withWinKeepsFasterTime() {
 
         DifficultyStats stats = DifficultyStats.EMPTY
@@ -30,6 +60,13 @@ class DifficultyStatsTest {
     }
 
     @Test
+    @DisplayName("Should change only losses when recording a loss")
+    @Story("Statistics updates")
+    @Description(
+            "Verifies that recording a loss increments only "
+                    + "the loss count while preserving wins "
+                    + "and the best completion time."
+    )
     void withLossChangesOnlyLosses() {
 
         DifficultyStats stats = DifficultyStats.EMPTY.withWin(40).withLoss();
@@ -40,6 +77,12 @@ class DifficultyStatsTest {
     }
 
     @Test
+    @DisplayName("Should not modify original statistics when recording a win")
+    @Story("Statistics immutability")
+    @Description(
+            "Verifies that recording a win returns updated statistics "
+                    + "without modifying the original immutable instance."
+    )
     void withWinDoesNotModifyOriginal() {
 
         DifficultyStats original = DifficultyStats.EMPTY;
@@ -50,6 +93,13 @@ class DifficultyStatsTest {
     }
 
     @Test
+    @DisplayName("Should reject negative completion time")
+    @Story("Statistics validation")
+    @Description(
+            "Verifies that attempting to record a win with "
+                    + "a negative completion time throws "
+                    + "IllegalArgumentException."
+    )
     void negativeSecondsAreRejected() {
 
         assertThatThrownBy(() -> DifficultyStats.EMPTY.withWin(-1))
@@ -57,6 +107,12 @@ class DifficultyStatsTest {
     }
 
     @Test
+    @DisplayName("Should accept zero completion time")
+    @Story("Statistics validation")
+    @Description(
+            "Verifies that zero is accepted as a valid completion "
+                    + "time and stored as the best completion time."
+    )
     void zeroSecondsIsAccepted() {
 
         assertThat(DifficultyStats.EMPTY.withWin(0).bestTimeSeconds())
@@ -64,6 +120,13 @@ class DifficultyStatsTest {
     }
 
     @Test
+    @DisplayName("Should reject invalid constructor arguments")
+    @Story("Statistics validation")
+    @Description(
+            "Verifies that the DifficultyStats constructor rejects "
+                    + "negative win counts, negative loss counts "
+                    + "and negative best completion times."
+    )
     void constructorRejectsInvalidValues() {
 
         assertThatThrownBy(() ->
@@ -77,3 +140,4 @@ class DifficultyStatsTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }
+

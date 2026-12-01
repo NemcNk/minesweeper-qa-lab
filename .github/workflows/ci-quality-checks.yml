@@ -80,13 +80,6 @@ jobs:
         run: xvfb-run --auto-servernum mvn -B -ntp verify
 
       # ==========================================
-      # JUNIT + JACOCO
-      # ==========================================
-
-      - name: Build and test
-        run: mvn -B -ntp verify
-
-      # ==========================================
       # ALLURE REPORT
       # ==========================================
 
@@ -142,7 +135,7 @@ jobs:
 
           javac --release 25 \
             -d target/ci-classes \
-            ci/BadgePalette.java \
+            src/main/java/ci/BadgePalette.java \
             ci/JacocoBadgeGenerator.java
 
       - name: Generate JaCoCo badges
@@ -206,7 +199,7 @@ jobs:
 
       - name: Run PIT
         run: |
-          mvn -B -ntp -Pmutation \
+          xvfb-run --auto-servernum mvn -B -ntp -Pmutation \
             test-compile \
             org.pitest:pitest-maven:mutationCoverage
 
@@ -216,7 +209,7 @@ jobs:
 
           javac --release 25 \
             -d target/ci-classes \
-            ci/BadgePalette.java \
+            src/main/java/ci/BadgePalette.java \
             ci/PitBadgeGenerator.java
 
       - name: Generate PIT badges

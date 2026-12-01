@@ -6,7 +6,6 @@ import org.w3c.dom.NodeList;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -139,7 +138,7 @@ public final class JacocoBadgeGenerator {
                 70
         );
 
-        writeSvg(
+        BadgeSvgWriter.write(
                 "core coverage",
                 percentage + "%",
                 color,
@@ -257,43 +256,37 @@ public final class JacocoBadgeGenerator {
         );
     }
 
-    /** Reads the direct LINE coverage counter of a package.
+    /** Extracts covered and missed line counts from a package element.
      *
-     * @param packageElement package XML element
-     * @return array containing covered and missed lines
-     * @throws IllegalStateException if the counter is missing
-     *                                or contains invalid values
+     * @param packageElement JaCoCo package XML element
+     * @return array containing covered and missed line counts
+     * @throws IllegalStateException if the LINE counter is missing or invalid
      */
     private static int[] getLineCounter(Element packageElement) {
         NodeList children = packageElement.getChildNodes();
 
         for (int i = 0; i < children.getLength(); i++) {
-            if (!(children.item(i) instanceof Element counter)) {
-                continue;
-            }
+            if (children.item(i) instanceof Element counter
+                    && "counter".equals(counter.getTagName())
+                    && "LINE".equals(counter.getAttribute("type"))) {
 
-            if (!"counter".equals(counter.getTagName())
-                    || !"LINE".equals(
-                    counter.getAttribute("type"))) {
-                continue;
-            }
-
-            int covered = Integer.parseInt(
-                    counter.getAttribute("covered")
-            );
-
-            int missed = Integer.parseInt(
-                    counter.getAttribute("missed")
-            );
-
-            if (covered < 0 || missed < 0
-                    || covered + missed == 0) {
-                throw new IllegalStateException(
-                        "Invalid LINE counter"
+                int covered = Integer.parseInt(
+                        counter.getAttribute("covered")
                 );
-            }
 
-            return new int[]{covered, missed};
+                int missed = Integer.parseInt(
+                        counter.getAttribute("missed")
+                );
+
+                if (covered < 0 || missed < 0
+                        || covered + missed == 0) {
+                    throw new IllegalStateException(
+                            "Invalid LINE counter"
+                    );
+                }
+
+                return new int[]{covered, missed};
+            }
         }
 
         throw new IllegalStateException(
@@ -321,67 +314,11 @@ public final class JacocoBadgeGenerator {
 
         String label = "jacoco " + packageName;
 
-        writeSvg(
+        BadgeSvgWriter.write(
                 label,
                 percentage + "%",
                 color,
                 OUTPUT_DIRECTORY.resolve(packageName + ".svg")
-        );
-    }
-
-    /** Writes an SVG badge to the specified destination.
-     *
-     * @param label badge label
-     * @param value displayed percentage
-     * @param color badge value background color
-     * @param output destination path
-     * @throws Exception if the SVG cannot be written.*/
-    private static void writeSvg(
-            String label,
-            String value,
-            String color,
-            Path output
-    ) throws Exception {
-
-        int labelWidth = label.length() * 7 + 10;
-        int valueWidth = 40;
-        int width = labelWidth + valueWidth;
-
-        String svg = """
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     width="%d" height="20"
-                     role="img"
-                     aria-label="%s: %s">
-                  <rect width="%d" height="20"
-                        rx="3" fill="#555"/>
-                  <rect x="%d" width="%d"
-                        height="20" fill="%s"/>
-                  <g fill="#fff"
-                     text-anchor="middle"
-                     font-family="Verdana,sans-serif"
-                     font-size="11">
-                    <text x="%d" y="14">%s</text>
-                    <text x="%d" y="14">%s</text>
-                  </g>
-                </svg>
-                """.formatted(
-                width,
-                label,
-                value,
-                width,
-                labelWidth,
-                valueWidth,
-                color,
-                labelWidth / 2,
-                label,
-                labelWidth + valueWidth / 2,
-                value
-        );
-
-        Files.writeString(
-                output,
-                svg,
-                StandardCharsets.UTF_8
         );
     }
 }

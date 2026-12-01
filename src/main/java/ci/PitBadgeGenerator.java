@@ -6,7 +6,6 @@ import org.w3c.dom.NodeList;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -38,6 +37,8 @@ public final class PitBadgeGenerator {
 
     /** Overall mutation score color thresholds. */
     private static final int OVERALL_GREEN_THRESHOLD = 90;
+
+    /** Minimum mutation score for the yellow overall badge color. */
     private static final int OVERALL_YELLOW_THRESHOLD = 80;
 
     /** Package-specific minimum mutation coverage thresholds. */
@@ -143,7 +144,7 @@ public final class PitBadgeGenerator {
                 OVERALL_YELLOW_THRESHOLD
         );
 
-        writeSvg(
+        BadgeSvgWriter.write(
                 "mutation",
                 percentage + "%",
                 color,
@@ -266,10 +267,12 @@ public final class PitBadgeGenerator {
                 .parse(REPORT.toFile());
     }
 
+
     /** Collects viable mutations and groups them by package.
      *
      * @param document parsed PIT XML document
-     * @param counters package mutation counters.*/
+     * @param counters package mutation counters
+     */
     private static void collectMutations(
             Document document,
             Map<String, int[]> counters
@@ -278,12 +281,27 @@ public final class PitBadgeGenerator {
                 document.getElementsByTagName("mutation");
 
         for (int i = 0; i < mutations.getLength(); i++) {
+
             Element mutation = (Element) mutations.item(i);
 
             String status = mutation.getAttribute("status");
 
+            if (status == null || status.isBlank()) {
+                throw new IllegalStateException(
+                        "Mutation status not found"
+                );
+            }
+
             if ("NON_VIABLE".equals(status)) {
                 continue;
+            }
+
+            if (!"KILLED".equals(status)
+                    && !isViableUnkilledStatus(status)) {
+
+                throw new IllegalStateException(
+                        "Unknown PIT mutation status: " + status
+                );
             }
 
             Element mutatedClass = getMutatedClass(mutation);
@@ -301,14 +319,9 @@ public final class PitBadgeGenerator {
 
             if ("KILLED".equals(status)) {
                 packageCounters[0]++;
-                packageCounters[1]++;
-            } else if (isViableUnkilledStatus(status)) {
-                packageCounters[1]++;
-            } else {
-                throw new IllegalStateException(
-                        "Unknown PIT mutation status: " + status
-                );
             }
+
+            packageCounters[1]++;
         }
     }
 
@@ -359,12 +372,12 @@ public final class PitBadgeGenerator {
     private static boolean isViableUnkilledStatus(String status) {
         return switch (status) {
             case "SURVIVED",
-                 "NO_COVERAGE",
-                 "TIMED_OUT",
-                 "MEMORY_ERROR",
-                 "RUN_ERROR",
-                 "STARTED",
-                 "NOT_STARTED" -> true;
+                    "NO_COVERAGE",
+                    "TIMED_OUT",
+                    "MEMORY_ERROR",
+                    "RUN_ERROR",
+                    "STARTED",
+                    "NOT_STARTED" -> true;
             default -> false;
         };
     }
@@ -387,67 +400,11 @@ public final class PitBadgeGenerator {
                 Math.max(0, threshold - 10)
         );
 
-        writeSvg(
+        BadgeSvgWriter.write(
                 "mutation " + packageName,
                 percentage + "%",
                 color,
                 OUTPUT_DIRECTORY.resolve(packageName + ".svg")
-        );
-    }
-
-    /** Writes an SVG mutation badge to the specified destination.
-     *
-     * @param label badge label
-     * @param value displayed mutation percentage
-     * @param color badge value background color
-     * @param output destination path
-     * @throws Exception if the SVG cannot be written.*/
-    private static void writeSvg(
-            String label,
-            String value,
-            String color,
-            Path output
-    ) throws Exception {
-
-        int labelWidth = label.length() * 7 + 10;
-        int valueWidth = 40;
-        int width = labelWidth + valueWidth;
-
-        String svg = """
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     width="%d" height="20"
-                     role="img"
-                     aria-label="%s: %s">
-                  <rect width="%d" height="20"
-                        rx="3" fill="#555"/>
-                  <rect x="%d" width="%d"
-                        height="20" fill="%s"/>
-                  <g fill="#fff"
-                     text-anchor="middle"
-                     font-family="Verdana,sans-serif"
-                     font-size="11">
-                    <text x="%d" y="14">%s</text>
-                    <text x="%d" y="14">%s</text>
-                  </g>
-                </svg>
-                """.formatted(
-                width,
-                label,
-                value,
-                width,
-                labelWidth,
-                valueWidth,
-                color,
-                labelWidth / 2,
-                label,
-                labelWidth + valueWidth / 2,
-                value
-        );
-
-        Files.writeString(
-                output,
-                svg,
-                StandardCharsets.UTF_8
         );
     }
 }

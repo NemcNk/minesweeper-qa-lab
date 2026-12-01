@@ -75,6 +75,7 @@ jobs:
       # ==========================================
 
       - name: Generate Allure Report
+        id: generate_allure
         if: always()
         run: |
           if [ -d target/allure-results ] && \
@@ -236,9 +237,40 @@ jobs:
             badges/mutation.svg
             badges/pit/
 
+  # ==========================================
+  # 3. STATIC ANALYSIS
+  # ==========================================
+
+  static-analysis:
+    name: Static Analysis
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Run Checkstyle
+        run: |
+          mvn -B -ntp checkstyle:check
+
+      - name: Run SpotBugs
+        run: |
+          mvn -B -ntp compile spotbugs:check
+
+      - name: Run PMD
+        run: |
+          mvn -B -ntp pmd:check
+
 
   # ==========================================
-  # 3. PUBLISH ALL 12 BADGES
+  # 4. PUBLISH ALL 12 BADGES
   # ==========================================
 
   badges:
@@ -298,7 +330,7 @@ jobs:
           force_orphan: true
 
   # ==========================================
-  # 4. PUBLISH ALLURE REPORT
+  # 5. PUBLISH ALLURE REPORT
   # ==========================================
 
   allure-pages:
@@ -310,6 +342,7 @@ jobs:
 
     if: >
       always() &&
+      needs.test.outputs.allure_report == 'true' &&
       github.event_name != 'pull_request' &&
       github.ref == 'refs/heads/main'
 

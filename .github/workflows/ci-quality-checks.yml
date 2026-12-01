@@ -64,6 +64,22 @@ jobs:
           mvn -v
 
       # ==========================================
+      # JAVAFX VIRTUAL DISPLAY
+      # ==========================================
+
+      - name: Install Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+
+      # ==========================================
+      # JUNIT + JACOCO
+      # ==========================================
+
+      - name: Build and test
+        run: xvfb-run --auto-servernum mvn -B -ntp verify
+
+      # ==========================================
       # JUNIT + JACOCO
       # ==========================================
 

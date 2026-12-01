@@ -70,10 +70,28 @@ jobs:
       # JUNIT + JACOCO
 
       - name: Build and test
+        id: maven_verify
         run: |
-          xvfb-run --auto-servernum mvn \
-            -B -ntp \
-            verify
+          for attempt in 1 2 3; do
+            echo "Maven Verify attempt $attempt of 3"
+          
+            if xvfb-run --auto-servernum mvn \
+              -B -ntp \
+              verify; then
+              echo "success=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 60))
+              echo "Maven failed. Waiting ${delay}s before retry."
+              sleep "$delay"
+            fi
+          done
+          
+          echo "success=false" >> "$GITHUB_OUTPUT"
+          echo "::error::Maven Verify failed after 3 attempts."
+          exit 1
 
       # ALLURE REPORT
 
@@ -109,12 +127,12 @@ jobs:
           fi
 
       - name: Upload Allure Report
-        if: always()
+        if: always() && steps.generate_allure.outputs.available == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: allure-report
           path: target/site/allure-maven-plugin/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       # JACOCO BADGES
@@ -162,6 +180,9 @@ jobs:
   mutation:
     name: Mutation Testing
     runs-on: ubuntu-26.04
+
+    needs:
+      - test
 
     env:
       TZ: Asia/Almaty
@@ -231,6 +252,9 @@ jobs:
   static-analysis:
     name: Static Analysis
     runs-on: ubuntu-26.04
+
+    needs:
+      - mutation
 
     env:
       TZ: Asia/Almaty

@@ -140,7 +140,7 @@ jobs:
 
       - name: Generate JaCoCo badges
         run: |
-          java -cp target/ci-classes ci.JacocoBadgeGenerator
+          java -cp target/classes ci.JacocoBadgeGenerator
 
       - name: Verify JaCoCo badges
         run: |
@@ -214,7 +214,7 @@ jobs:
 
       - name: Generate PIT badges
         run: |
-          java -cp target/ci-classes ci.PitBadgeGenerator
+          java -cp target/classes ci.PitBadgeGenerator
 
       - name: Verify PIT badges
         run: |

@@ -2,77 +2,88 @@ package ci;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
+import org.w3c.dom.Node;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.xml.sax.SAXException;
 
 /** Generates JaCoCo line coverage badges for project packages
  * and an overall core coverage badge.
  *
  * <p>The generator reads one JaCoCo XML report and creates
  * five package badges in {@code badges/jacoco} and one
- * overall badge in {@code badges/core-coverage.svg}.</p>*/
+ * overall badge in {@code badges/core-coverage.svg}.</p>
+ */
 public final class JacocoBadgeGenerator {
 
-    /** Path to the JaCoCo XML report. */
     private static final Path REPORT =
             Path.of("target/site/jacoco/jacoco.xml");
 
-    /** Directory containing package badges. */
     private static final Path OUTPUT_DIRECTORY =
             Path.of("badges/jacoco");
 
-    /** Path to the overall core coverage badge. */
     private static final Path CORE_BADGE =
             Path.of("badges/core-coverage.svg");
 
-    /** Package names included in coverage analysis. */
-    private static final String[] PACKAGES = {
-            "core",
-            "logging",
-            "session",
-            "model",
-            "stats"
-    };
+    private static final Map<String, Integer> THRESHOLDS =
+            createThresholds();
 
-    /** Minimum line coverage required for each package. */
-    private static final int[] THRESHOLDS = {
-            90,
-            80,
-            90,
-            90,
-            85
-    };
+    private static Map<String, Integer> createThresholds() {
+        Map<String, Integer> thresholds = new LinkedHashMap<>();
 
-    /** Prevents instantiation of this utility class. */
+        thresholds.put("core", 90);
+        thresholds.put("logging", 80);
+        thresholds.put("session", 90);
+        thresholds.put("model", 90);
+        thresholds.put("stats", 85);
+
+        return thresholds;
+    }
+
     private JacocoBadgeGenerator() {
         throw new IllegalStateException(
                 "Utility class must not be instantiated"
         );
     }
 
-    /** Generates package and overall coverage badges.
+    /**
+     * Generates package and overall coverage badges.
      *
-     * @param args command-line arguments (not used)
-     * @throws Exception if the report is invalid or a threshold fails
+     * @param args command-line arguments
+     * @throws IOException if a file operation fails
+     * @throws ParserConfigurationException if XML parser configuration fails
+     * @throws SAXException if XML parsing fails
      */
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args)
+            throws IOException, ParserConfigurationException, SAXException {
+
         Document document = loadReport();
 
         Files.createDirectories(OUTPUT_DIRECTORY);
-        Files.createDirectories(CORE_BADGE.getParent());
 
-        // Generate the overall core badge.
+        Path coreBadgeParent = CORE_BADGE.getParent();
+
+        if (coreBadgeParent != null) {
+            Files.createDirectories(coreBadgeParent);
+        }
+
         generateCoreBadge(document);
 
         boolean thresholdFailed = false;
 
-        for (int i = 0; i < PACKAGES.length; i++) {
-            String packageName = PACKAGES[i];
-            int threshold = THRESHOLDS[i];
+        for (Map.Entry<String, Integer> entry
+                : THRESHOLDS.entrySet()) {
+
+            String packageName = entry.getKey();
+            int threshold = entry.getValue();
 
             Element packageElement =
                     findPackage(document, packageName);
@@ -83,10 +94,7 @@ public final class JacocoBadgeGenerator {
             int missed = counters[1];
             int total = covered + missed;
 
-            int percentage = calculatePercentage(
-                    covered,
-                    total
-            );
+            int percentage = calculatePercentage(covered, total);
 
             generateBadge(packageName, percentage, threshold);
 
@@ -114,13 +122,9 @@ public final class JacocoBadgeGenerator {
         }
     }
 
-    /** Generates the overall core coverage badge.
-     *
-     * @param document parsed JaCoCo XML document
-     * @throws Exception if the badge cannot be written.*/
     private static void generateCoreBadge(
             Document document
-    ) throws Exception {
+    ) throws IOException {
 
         Element corePackage = findPackage(document, "core");
 
@@ -153,12 +157,6 @@ public final class JacocoBadgeGenerator {
         );
     }
 
-    /** Calculates a percentage safely.
-     *
-     * @param covered number of covered items
-     * @param total total number of items
-     * @return rounded percentage
-     * @throws IllegalStateException if total is zero.*/
     private static int calculatePercentage(
             int covered,
             int total
@@ -177,11 +175,10 @@ public final class JacocoBadgeGenerator {
     /**
      * Loads the JaCoCo XML report with external entity processing
      * disabled.
-     *
-     * @return parsed XML document
-     * @throws Exception if the report is missing or invalid
      */
-    private static Document loadReport() throws Exception {
+    private static Document loadReport()
+            throws IOException, ParserConfigurationException, SAXException {
+
         if (!Files.isRegularFile(REPORT)) {
             throw new IllegalStateException(
                     "JaCoCo report not found: " + REPORT
@@ -228,45 +225,35 @@ public final class JacocoBadgeGenerator {
                 .parse(REPORT.toFile());
     }
 
-    /** Finds a package by its exact name in the JaCoCo report.
-     *
-     * @param document parsed JaCoCo XML document
-     * @param packageName package name to find
-     * @return matching package element
-     * @throws IllegalStateException if the package is missing.*/
+
     private static Element findPackage(
             Document document,
             String packageName
     ) {
-        NodeList packages =
-                document.getElementsByTagName("package");
+        Node node = document.getDocumentElement().getFirstChild();
 
-        for (int i = 0; i < packages.getLength(); i++) {
-            Element element = (Element) packages.item(i);
+        while (node != null) {
 
-            if (packageName.equals(
-                    element.getAttribute("name"))) {
+            if (node instanceof Element element
+                    && "package".equals(element.getTagName())
+                    && packageName.equals(element.getAttribute("name"))) {
                 return element;
             }
+
+            node = node.getNextSibling();
         }
 
         throw new IllegalStateException(
-                "Package not found in JaCoCo report: "
-                        + packageName
+                "Package not found in JaCoCo report: " + packageName
         );
     }
 
-    /** Extracts covered and missed line counts from a package element.
-     *
-     * @param packageElement JaCoCo package XML element
-     * @return array containing covered and missed line counts
-     * @throws IllegalStateException if the LINE counter is missing or invalid
-     */
     private static int[] getLineCounter(Element packageElement) {
-        NodeList children = packageElement.getChildNodes();
+        Node node = packageElement.getFirstChild();
 
-        for (int i = 0; i < children.getLength(); i++) {
-            if (children.item(i) instanceof Element counter
+        while (node != null) {
+
+            if (node instanceof Element counter
                     && "counter".equals(counter.getTagName())
                     && "LINE".equals(counter.getAttribute("type"))) {
 
@@ -287,6 +274,8 @@ public final class JacocoBadgeGenerator {
 
                 return new int[]{covered, missed};
             }
+
+            node = node.getNextSibling();
         }
 
         throw new IllegalStateException(
@@ -294,17 +283,12 @@ public final class JacocoBadgeGenerator {
         );
     }
 
-    /** Generates a coverage badge for a package.
-     *
-     * @param packageName package name
-     * @param percentage measured coverage percentage
-     * @param threshold minimum required coverage
-     * @throws Exception if the badge cannot be written.*/
+
     private static void generateBadge(
             String packageName,
             int percentage,
             int threshold
-    ) throws Exception {
+    ) throws IOException {
 
         String color = BadgePalette.colorFor(
                 percentage,
@@ -322,6 +306,5 @@ public final class JacocoBadgeGenerator {
         );
     }
 }
-
 
 

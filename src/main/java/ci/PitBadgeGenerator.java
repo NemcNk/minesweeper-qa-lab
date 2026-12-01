@@ -2,14 +2,18 @@ package ci;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
+import org.w3c.dom.Node;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
+
+import org.xml.sax.SAXException;
 
 /** Generates individual PIT mutation coverage badges for project
  * packages and an overall mutation badge.
@@ -23,42 +27,31 @@ import java.util.Map;
  */
 public final class PitBadgeGenerator {
 
-    /** Path to the PIT XML report. */
     private static final Path REPORT =
             Path.of("target/pit-reports/mutations.xml");
 
-    /** Directory containing package badges. */
     private static final Path OUTPUT_DIRECTORY =
             Path.of("badges/pit");
 
-    /** Path to the overall mutation badge. */
     private static final Path OVERALL_BADGE =
             Path.of("badges/mutation.svg");
 
-    /** Overall mutation score color thresholds. */
     private static final int OVERALL_GREEN_THRESHOLD = 90;
 
-    /** Minimum mutation score for the yellow overall badge color. */
     private static final int OVERALL_YELLOW_THRESHOLD = 80;
 
-    /** Package-specific minimum mutation coverage thresholds. */
     private static final Map<String, Integer> THRESHOLDS =
             createThresholds();
 
-    /** Prevents instantiation of this utility class. */
     private PitBadgeGenerator() {
         throw new IllegalStateException(
                 "Utility class must not be instantiated"
         );
     }
 
-    /** Reads the PIT report, generates package and overall badges
-     * and verifies individual mutation coverage thresholds.
-     *
-     * @param args command-line arguments (not used)
-     * @throws Exception if the report is invalid or a threshold fails
-     */
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args)
+            throws IOException, ParserConfigurationException, SAXException {
+
         Document document = loadReport();
 
         Map<String, int[]> counters = createCounters();
@@ -66,9 +59,13 @@ public final class PitBadgeGenerator {
         collectMutations(document, counters);
 
         Files.createDirectories(OUTPUT_DIRECTORY);
-        Files.createDirectories(OVERALL_BADGE.getParent());
 
-        // Generate the overall mutation badge.
+        Path overallBadgeParent = OVERALL_BADGE.getParent();
+
+        if (overallBadgeParent != null) {
+            Files.createDirectories(overallBadgeParent);
+        }
+
         generateOverallBadge(counters);
 
         boolean thresholdFailed = false;
@@ -80,6 +77,13 @@ public final class PitBadgeGenerator {
             int threshold = entry.getValue();
 
             int[] packageCounters = counters.get(packageName);
+
+            if (packageCounters == null) {
+                throw new IllegalStateException(
+                        "Mutation counters not found for package: "
+                                + packageName
+                );
+            }
 
             int killed = packageCounters[0];
             int total = packageCounters[1];
@@ -119,14 +123,9 @@ public final class PitBadgeGenerator {
         }
     }
 
-    /** Generates the overall mutation badge using all configured
-     * packages.
-     *
-     * @param counters mutation counters grouped by package
-     * @throws Exception if the badge cannot be written.*/
     private static void generateOverallBadge(
             Map<String, int[]> counters
-    ) throws Exception {
+    ) throws IOException {
 
         int killed = 0;
         int total = 0;
@@ -159,12 +158,6 @@ public final class PitBadgeGenerator {
         );
     }
 
-    /** Calculates a percentage safely.
-     *
-     * @param numerator number of successful items
-     * @param denominator total number of items
-     * @return rounded percentage
-     * @throws IllegalStateException if denominator is zero.*/
     private static int calculatePercentage(
             int numerator,
             int denominator
@@ -180,11 +173,6 @@ public final class PitBadgeGenerator {
         );
     }
 
-    /**
-     * Creates package-specific mutation thresholds.
-     *
-     * @return ordered map of package names and thresholds
-     */
     private static Map<String, Integer> createThresholds() {
         Map<String, Integer> thresholds = new LinkedHashMap<>();
 
@@ -197,12 +185,6 @@ public final class PitBadgeGenerator {
         return thresholds;
     }
 
-    /** Creates empty mutation counters for all configured packages.
-     *
-     * <p>Each counter contains killed mutations and total viable
-     * mutations, respectively.</p>
-     *
-     * @return ordered map containing package counters.*/
     private static Map<String, int[]> createCounters() {
         Map<String, int[]> counters = new LinkedHashMap<>();
 
@@ -213,14 +195,9 @@ public final class PitBadgeGenerator {
         return counters;
     }
 
-    /**
-     * Loads the PIT XML report with external entity processing
-     * disabled.
-     *
-     * @return parsed XML document
-     * @throws Exception if the report is missing or invalid
-     */
-    private static Document loadReport() throws Exception {
+    private static Document loadReport()
+            throws IOException, ParserConfigurationException, SAXException {
+
         if (!Files.isRegularFile(REPORT)) {
             throw new IllegalStateException(
                     "PIT report not found: " + REPORT
@@ -268,89 +245,91 @@ public final class PitBadgeGenerator {
     }
 
 
-    /** Collects viable mutations and groups them by package.
-     *
-     * @param document parsed PIT XML document
-     * @param counters package mutation counters
-     */
     private static void collectMutations(
             Document document,
             Map<String, int[]> counters
     ) {
-        NodeList mutations =
-                document.getElementsByTagName("mutation");
+        Node node = document.getDocumentElement().getFirstChild();
 
-        for (int i = 0; i < mutations.getLength(); i++) {
+        while (node != null) {
 
-            Element mutation = (Element) mutations.item(i);
+            if (node instanceof Element mutation
+                    && "mutation".equals(mutation.getTagName())) {
 
-            String status = mutation.getAttribute("status");
-
-            if (status == null || status.isBlank()) {
-                throw new IllegalStateException(
-                        "Mutation status not found"
-                );
+                processMutation(mutation, counters);
             }
 
-            if ("NON_VIABLE".equals(status)) {
-                continue;
-            }
-
-            if (!"KILLED".equals(status)
-                    && !isViableUnkilledStatus(status)) {
-
-                throw new IllegalStateException(
-                        "Unknown PIT mutation status: " + status
-                );
-            }
-
-            Element mutatedClass = getMutatedClass(mutation);
-
-            String className =
-                    mutatedClass.getTextContent().trim();
-
-            String packageName = getPackageName(className);
-
-            int[] packageCounters = counters.get(packageName);
-
-            if (packageCounters == null) {
-                continue;
-            }
-
-            if ("KILLED".equals(status)) {
-                packageCounters[0]++;
-            }
-
-            packageCounters[1]++;
+            node = node.getNextSibling();
         }
     }
 
-    /** Finds the mutated class element inside a PIT mutation.
-     *
-     * @param mutation mutation XML element
-     * @return mutated class element
-     * @throws IllegalStateException if the class element is missing
-     */
-    private static Element getMutatedClass(Element mutation) {
-        NodeList classes =
-                mutation.getElementsByTagName("mutatedClass");
+    private static void processMutation(
+            Element mutation,
+            Map<String, int[]> counters
+    ) {
+        String status = mutation.getAttribute("status");
 
-        if (classes.getLength() == 0) {
+        if (status.isBlank()) {
             throw new IllegalStateException(
-                    "mutatedClass element not found"
+                    "Mutation status not found"
             );
         }
 
-        return (Element) classes.item(0);
+        if ("NON_VIABLE".equals(status)) {
+            return;
+        }
+
+        if (!"KILLED".equals(status)
+                && !isViableUnkilledStatus(status)) {
+
+            throw new IllegalStateException(
+                    "Unknown PIT mutation status: " + status
+            );
+        }
+
+        Element mutatedClass = getMutatedClass(mutation);
+
+        String className =
+                mutatedClass.getTextContent().trim();
+
+        String packageName = getPackageName(className);
+
+        int[] packageCounters = counters.get(packageName);
+
+        if (packageCounters == null) {
+            throw new IllegalStateException(
+                    "Mutation counters not found for package: "
+                            + packageName
+            );
+        }
+
+        if ("KILLED".equals(status)) {
+            packageCounters[0]++;
+        }
+
+        packageCounters[1]++;
     }
 
-    /**
-     * Extracts a package name from a fully qualified class name.
-     *
-     * @param className fully qualified class name
-     * @return package name
-     * @throws IllegalArgumentException if the class name is invalid
-     */
+
+
+    private static Element getMutatedClass(Element mutation) {
+        Node node = mutation.getFirstChild();
+
+        while (node != null) {
+
+            if (node instanceof Element element
+                    && "mutatedClass".equals(element.getTagName())) {
+                return element;
+            }
+
+            node = node.getNextSibling();
+        }
+
+        throw new IllegalStateException(
+                "mutatedClass element not found"
+        );
+    }
+
     private static String getPackageName(String className) {
         int separator = className.lastIndexOf('.');
 
@@ -363,36 +342,24 @@ public final class PitBadgeGenerator {
         return className.substring(0, separator);
     }
 
-    /** Determines whether a PIT mutation status represents
-     * a viable mutation that was not killed.
-     *
-     * @param status PIT mutation status
-     * @return true if the mutation contributes to the denominator
-     */
     private static boolean isViableUnkilledStatus(String status) {
         return switch (status) {
             case "SURVIVED",
-                    "NO_COVERAGE",
-                    "TIMED_OUT",
-                    "MEMORY_ERROR",
-                    "RUN_ERROR",
-                    "STARTED",
-                    "NOT_STARTED" -> true;
+                 "NO_COVERAGE",
+                 "TIMED_OUT",
+                 "MEMORY_ERROR",
+                 "RUN_ERROR",
+                 "STARTED",
+                 "NOT_STARTED" -> true;
             default -> false;
         };
     }
 
-    /** Generates a mutation badge for a package.
-     *
-     * @param packageName package name
-     * @param percentage measured mutation coverage
-     * @param threshold minimum required mutation coverage
-     * @throws Exception if the badge cannot be written.*/
     private static void generateBadge(
             String packageName,
             int percentage,
             int threshold
-    ) throws Exception {
+    ) throws IOException {
 
         String color = BadgePalette.colorFor(
                 percentage,

@@ -30,14 +30,13 @@ jobs:
 
     env:
       TZ: Asia/Almaty
+      MAVEN_OPTS: "-Dmaven.wagon.http.retryHandler.count=5"
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # ==========================================
       # ALLURE HISTORY
-      # ==========================================
 
       - name: Checkout Allure history
         if: github.ref == 'refs/heads/main'
@@ -47,9 +46,7 @@ jobs:
           ref: gh-pages
           path: gh-pages
 
-      # ==========================================
       # JAVA
-      # ==========================================
 
       - name: Set up JDK 25
         uses: actions/setup-java@v6
@@ -63,25 +60,22 @@ jobs:
           java -version
           mvn -v
 
-      # ==========================================
       # JAVAFX VIRTUAL DISPLAY
-      # ==========================================
 
       - name: Install Xvfb
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb
 
-      # ==========================================
       # JUNIT + JACOCO
-      # ==========================================
 
       - name: Build and test
-        run: xvfb-run --auto-servernum mvn -B -ntp verify
+        run: |
+          xvfb-run --auto-servernum mvn \
+            -B -ntp \
+            verify
 
-      # ==========================================
       # ALLURE REPORT
-      # ==========================================
 
       - name: Generate Allure Report
         id: generate_allure
@@ -93,7 +87,6 @@ jobs:
 
             echo "Allure results found."
 
-            # Restore previous history
             if [ -d gh-pages/history ]; then
               echo "Restoring previous Allure history."
 
@@ -103,8 +96,8 @@ jobs:
                 target/allure-results/history/
             fi
 
-            # Generate report
-            mvn -B -ntp allure:report
+            xvfb-run --auto-servernum mvn \
+              -B -ntp allure:report
 
             test -s target/site/allure-maven-plugin/index.html
 
@@ -112,7 +105,6 @@ jobs:
 
           else
             echo "No Allure results found."
-
             echo "available=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -125,18 +117,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      # ==========================================
       # JACOCO BADGES
-      # ==========================================
-
-      - name: Compile JaCoCo badge generator
-        run: |
-          mkdir -p target/ci-classes
-
-          javac --release 25 \
-            -d target/ci-classes \
-            src/main/java/ci/BadgePalette.java \
-            ci/JacocoBadgeGenerator.java
 
       - name: Generate JaCoCo badges
         run: |
@@ -174,7 +155,6 @@ jobs:
             badges/core-coverage.svg
             badges/jacoco/
 
-
   # ==========================================
   # 2. PIT MUTATION TESTING
   # ==========================================
@@ -185,6 +165,7 @@ jobs:
 
     env:
       TZ: Asia/Almaty
+      MAVEN_OPTS: "-Dmaven.wagon.http.retryHandler.count=5"
 
     steps:
       - name: Checkout
@@ -197,20 +178,17 @@ jobs:
           java-version: '25'
           cache: maven
 
+      - name: Install Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+
       - name: Run PIT
         run: |
-          xvfb-run --auto-servernum mvn -B -ntp -Pmutation \
+          xvfb-run --auto-servernum mvn \
+            -B -ntp -Pmutation \
             test-compile \
             org.pitest:pitest-maven:mutationCoverage
-
-      - name: Compile PIT badge generator
-        run: |
-          mkdir -p target/ci-classes
-
-          javac --release 25 \
-            -d target/ci-classes \
-            src/main/java/ci/BadgePalette.java \
-            ci/PitBadgeGenerator.java
 
       - name: Generate PIT badges
         run: |
@@ -254,6 +232,10 @@ jobs:
     name: Static Analysis
     runs-on: ubuntu-26.04
 
+    env:
+      TZ: Asia/Almaty
+      MAVEN_OPTS: "-Dmaven.wagon.http.retryHandler.count=5"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -276,7 +258,6 @@ jobs:
       - name: Run PMD
         run: |
           mvn -B -ntp pmd:check
-
 
   # ==========================================
   # 4. PUBLISH ALL 12 BADGES
@@ -319,7 +300,7 @@ jobs:
       - name: Verify all 12 badges
         run: |
           set -e
-          
+
           test -s badges/core-coverage.svg
           test -s badges/mutation.svg
 

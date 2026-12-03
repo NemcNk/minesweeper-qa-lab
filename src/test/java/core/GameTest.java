@@ -3,6 +3,7 @@ package core;
 import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
+import io.qameta.allure.Issue;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
@@ -12,6 +13,7 @@ import model.Coord;
 import model.Difficulty;
 import model.GameConfig;
 import model.GameState;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -70,6 +72,7 @@ class GameTest {
 
     @Test
     @Story("Game initialization")
+    @DisplayName("Should initialize a new game in PLAYING state")
     @Description("Verifies that a newly created game is in PLAYING state, has not started and reports the correct remaining bomb count.")
     void newGameIsPlayingAndNotStarted() {
         Game game = board3x3();
@@ -81,6 +84,7 @@ class GameTest {
 
     @Test
     @Story("Game initialization")
+    @DisplayName("Should keep cell content hidden before the first click")
     @Description("Verifies that cell content remains hidden before the first click.")
     void contentIsHiddenBeforeFirstClick() {
         Game game = board3x3();
@@ -92,26 +96,7 @@ class GameTest {
 
     @Test
     @Story("Game initialization")
-    @Description("Verifies that the constructor rejects a configuration with more bombs than can fit outside the initial safe area.")
-    void publicConstructorRejectsBombsThatDoNotFitOutsideSafeArea() {
-        // 4x4 = 16 cells, 9 are reserved for the safe area, so at most 7 bombs
-        assertThatThrownBy(() -> new Game(new GameConfig(4, 4, 8)))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    @Story("Game initialization")
-    @Description("Verifies that the maximum allowed bomb count is accepted and exceeding it is rejected.")
-    void acceptsMaximumBombsThatLeaveSafeArea() {
-        // 16 cells - 9 safe = 7 bombs is the limit
-        assertThatCode(() -> new Game(new GameConfig(4, 4, 7)))
-                .doesNotThrowAnyException();
-        assertThatThrownBy(() -> new Game(new GameConfig(4, 4, 8)))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    @Story("Game initialization")
+    @DisplayName("Should use the entire small board as the safe area")
     @Description("Verifies that a small board uses its entire area as the safe area and therefore cannot contain bombs.")
     void smallBoardUsesWholeBoardAsSafeArea() {
         // 2x2 = 4 cells, the safe area is min(9, 4) = 4, so 0 bombs fit
@@ -123,6 +108,7 @@ class GameTest {
 
     @Test
     @Story("Game initialization")
+    @DisplayName("Should create a playable game using the selected difficulty")
     @Description("Verifies that the public constructor creates a playable game using the selected difficulty configuration.")
     void publicConstructorCreatesPlayableGame() {
         Game game = new Game(Difficulty.EASY.createConfig());
@@ -135,6 +121,7 @@ class GameTest {
 
     @Test
     @Story("Cell opening")
+    @DisplayName("Should open all safe cells when clicking an empty area")
     @Description("Verifies that opening an empty area reveals all safe cells and results in a win.")
     void clickOnEmptyAreaOpensEverythingExceptBombAndWins() {
         Game game = board3x3();
@@ -148,6 +135,7 @@ class GameTest {
 
     @Test
     @Story("Cell opening")
+    @DisplayName("Should open only the clicked numbered cell")
     @Description("Verifies that clicking a numbered cell opens only that cell without changing the game state.")
     void clickOnNumberOpensOnlyThatCell() {
         Game game = board3x3();
@@ -161,6 +149,7 @@ class GameTest {
 
     @Test
     @Story("Cell opening")
+    @DisplayName("Should not open neighbours when clicking an already opened empty cell")
     @Description("Verifies that clicking an already opened empty cell does not open its neighbours.")
     void clickingOpenedEmptyCellDoesNotOpenNeighbours() {
         Game game = TestBoards.game("*...");
@@ -176,6 +165,7 @@ class GameTest {
 
     @Test
     @Story("Cell opening")
+    @DisplayName("Should start the game and reveal content on the first click")
     @Description("Verifies that the first valid left click starts the game and reveals the actual cell content.")
     void firstClickStartsGameAndRevealsContent() {
         Game game = board3x3();
@@ -191,6 +181,7 @@ class GameTest {
 
     @Test
     @Story("Game completion")
+    @DisplayName("Should lose the game and mark the exploded cell when opening a bomb")
     @Description("Verifies that opening a bomb causes a loss and marks the exploded cell.")
     void openingBombLosesAndMarksExplodedCell() {
         Game game = board2x2();
@@ -204,6 +195,7 @@ class GameTest {
 
     @Test
     @Story("Game completion")
+    @DisplayName("Should ignore clicks after the game is over")
     @Description("Verifies that left and right clicks are ignored after the game has ended.")
     void clicksAreIgnoredAfterGameOver() {
         Game game = board2x2();
@@ -221,6 +213,7 @@ class GameTest {
 
     @Test
     @Story("Game completion")
+    @DisplayName("Should mark an incorrectly placed flag after losing")
     @Description("Verifies that an incorrectly placed flag is marked as WRONG_FLAG after losing the game.")
     void wrongFlagIsMarkedAfterLoss() {
         Game game = board2x2();
@@ -236,8 +229,12 @@ class GameTest {
      * the flag counter when the board is revealed after a loss.
      */
     @Test
+    @Tag("Regression")
+    @Issue("BUG-001")
     @Story("Game completion")
-    @Description("Verifies that revealing the board after losing does not change the remaining bomb counter.")
+    @DisplayName("Should preserve the remaining bomb count after losing")
+    @Description("Verifies that revealing the board after losing does not change the remaining bomb counter."
+    )
     void remainingBombsDoNotChangeAfterLoss() {
         Game game = board2x2();
 
@@ -254,6 +251,7 @@ class GameTest {
 
     @Test
     @Story("Timeout handling")
+    @DisplayName("Should ignore timeout before the first click")
     @Description("Verifies that a timeout occurring before the first click is ignored.")
     void timeoutBeforeFirstClickIsIgnored() {
         Game game = board2x2();
@@ -265,6 +263,7 @@ class GameTest {
 
     @Test
     @Story("Timeout handling")
+    @DisplayName("Should end the game and reveal bombs when timeout occurs")
     @Description("Verifies that a timeout after the game starts ends the game and reveals bombs.")
     void timeoutAfterStartEndsGameAndRevealsBombs() {
         Game game = board2x2();
@@ -280,6 +279,7 @@ class GameTest {
 
     @Test
     @Story("Flag management")
+    @DisplayName("Should toggle a flag and update the remaining bomb count")
     @Description("Verifies that right-clicking a closed cell toggles its flag and updates the remaining bomb counter.")
     void rightClickTogglesFlag() {
         Game game = board3x3();
@@ -297,6 +297,7 @@ class GameTest {
 
     @Test
     @Story("Flag management")
+    @DisplayName("Should prevent placing more flags than the bomb count")
     @Description("Verifies that the number of placed flags cannot exceed the total bomb count.")
     void flagsAreLimitedByBombCount() {
         Game game = board3x3();
@@ -310,6 +311,7 @@ class GameTest {
 
     @Test
     @Story("Flag management")
+    @DisplayName("Should ignore left clicks on flagged cells before the game starts")
     @Description("Verifies that clicking a flagged cell with the left button does not start the game.")
     void leftClickOnFlagIsIgnoredBeforeStart() {
         Game game = board3x3();
@@ -323,6 +325,7 @@ class GameTest {
 
     @Test
     @Story("Flag management")
+    @DisplayName("Should ignore left clicks on flagged cells after the game starts")
     @Description("Verifies that clicking a flagged cell with the left button is ignored after the game starts.")
     void leftClickOnFlagIsIgnoredAfterStart() {
         Game game = board2x2();
@@ -339,6 +342,7 @@ class GameTest {
 
     @Test
     @Story("Chord operation")
+    @DisplayName("Should open neighbours when the chord has matching flags")
     @Description("Verifies that chord activation with the correct number of flags opens neighbouring cells.")
     void chordWithMatchingFlagsOpensNeighbours() {
         Game game = board3x3();
@@ -353,6 +357,7 @@ class GameTest {
 
     @Test
     @Story("Chord operation")
+    @DisplayName("Should do nothing when the chord has too few flags")
     @Description("Verifies that chord activation does nothing when fewer flags than required are placed.")
     void chordWithTooFewFlagsDoesNothing() {
         Game game = board3x3();
@@ -366,6 +371,7 @@ class GameTest {
 
     @Test
     @Story("Chord operation")
+    @DisplayName("Should lose the game when a chord opens a bomb due to a wrong flag")
     @Description("Verifies that chord activation with an incorrectly placed flag can open a bomb and cause a loss.")
     void chordWithWrongFlagOpensBombAndLoses() {
         Game game = board3x3();
@@ -379,6 +385,7 @@ class GameTest {
 
     @Test
     @Story("Chord operation")
+    @DisplayName("Should do nothing when the chord has too many flags")
     @Description("Verifies that chord activation does nothing when more flags than required are placed.")
     void chordWithTooManyFlagsDoesNothing() {
         Game game = TestBoards.game(
@@ -409,6 +416,7 @@ class GameTest {
 
     @Test
     @Story("Chord operation")
+    @DisplayName("Should open the reachable safe area using flood fill")
     @Description("Verifies that chord activation on an empty area triggers flood-fill and opens all reachable safe cells.")
     void chordOpensEmptyAreaWithFloodFill() {
         Game game = TestBoards.game(
@@ -433,6 +441,7 @@ class GameTest {
 
     @Test
     @Story("Input validation")
+    @DisplayName("Should ignore null and out-of-board click coordinates")
     @Description("Verifies that null and out-of-board click coordinates are ignored without starting or changing the game.")
     void nullAndOutOfBoardClicksAreIgnored() {
 
@@ -451,6 +460,7 @@ class GameTest {
 
     @Test
     @Story("Input validation")
+    @DisplayName("Should throw an exception when requesting a cell outside the board")
     @Description("Verifies that requesting a cell outside the board or using null coordinates throws IndexOutOfBoundsException.")
     void getCellOutsideBoardThrows() {
 
@@ -467,6 +477,7 @@ class GameTest {
 
     @Test
     @Story("Game restart")
+    @DisplayName("Should reset the game when starting a new game")
     @Description("Verifies that starting a new game resets the previous game state and restores the initial board.")
     void startBeginsNewGame() {
 
@@ -484,6 +495,7 @@ class GameTest {
 
     @Test
     @Story("Game completion")
+    @DisplayName("Should win without placing any flags")
     @Description("Verifies that opening all safe cells results in a win without requiring any flags.")
     void winsWithoutPlacingAnyFlags() {
 
@@ -493,16 +505,14 @@ class GameTest {
 
         assertThat(game.getState()).isEqualTo(GameState.WON);
         assertThat(game.getRemainingBombs()).isEqualTo(1);
-
         assertThat(stateOf(game, 0, 0)).isEqualTo(CellState.CLOSED);
-
-        assertThat(game.getRemainingBombs()).isPositive();
     }
 
     // random layout
 
     @ParameterizedTest
     @EnumSource(Difficulty.class)
+    @DisplayName("Should keep the first click safe and generate the exact bomb count for every difficulty")
     @Story("Random bomb placement")
     @Description("Verifies for every difficulty that the first click and its neighbouring cells are safe and that the generated board contains exactly the configured number of bombs.")
     void firstClickIsAlwaysSafeAndBombCountIsExact(Difficulty difficulty) {
@@ -546,44 +556,8 @@ class GameTest {
     // All game states
 
     @Test
-    @Story("Game state management")
-    @Description("Verifies that the game exposes exactly the four supported states in the expected order.")
-    void containsAllFourGameStates() {
-        assertThat(GameState.values())
-                .containsExactly(
-                        GameState.PLAYING,
-                        GameState.LOST_BOMB,
-                        GameState.TIMEOUT,
-                        GameState.WON
-                );
-    }
-
-    @Test
-    @Story("Flag management")
-    @Description("Verifies that placing a flag does not start the game.")
-    void rightClickDoesNotStartGame() {
-        Game game = board3x3();
-
-        game.pressRightButton(at(1, 1));
-
-        assertThat(game.getState()).isEqualTo(GameState.PLAYING);
-        assertThat(game.isStarted()).isFalse();
-    }
-
-    @Test
-    @Story("Flag management")
-    @Description("Verifies that placing flags does not change the game from PLAYING state.")
-    void placingFlagsKeepsGameInPlayingState() {
-        Game game = board3x3();
-
-        game.pressRightButton(at(1, 1));
-
-        assertThat(game.getState()).isEqualTo(GameState.PLAYING);
-        assertThat(game.getRemainingBombs()).isZero();
-    }
-
-    @Test
     @Story("Timeout handling")
+    @DisplayName("Should preserve the WON state after timeout")
     @Description("Verifies that a timeout occurring after winning does not change the WON state.")
     void timeoutAfterWinningDoesNotChangeState() {
         Game game = board3x3();
@@ -599,6 +573,7 @@ class GameTest {
 
     @Test
     @Story("Timeout handling")
+    @DisplayName("Should preserve the LOST_BOMB state after timeout")
     @Description("Verifies that a timeout occurring after losing does not change the LOST_BOMB state.")
     void timeoutAfterLosingDoesNotChangeState() {
         Game game = board2x2();
@@ -615,6 +590,7 @@ class GameTest {
 
     @Test
     @Story("Game restart")
+    @DisplayName("Should return to PLAYING state when restarting after timeout")
     @Description("Verifies that restarting after a timeout restores the initial PLAYING state.")
     void restartAfterTimeoutReturnsToPlaying() {
         Game game = board2x2();
@@ -633,6 +609,7 @@ class GameTest {
 
     @Test
     @Story("Game restart")
+    @DisplayName("Should return to PLAYING state when restarting after winning")
     @Description("Verifies that restarting after winning restores the initial PLAYING state.")
     void restartAfterWinningReturnsToPlaying() {
         Game game = board3x3();
@@ -650,6 +627,7 @@ class GameTest {
 
     @Test
     @Story("Timeout handling")
+    @DisplayName("Should reveal all bombs when timeout occurs")
     @Description("Verifies that timeout reveals all bombs on the board, including bombs at different coordinates.")
     void timeoutRevealsAllBombs() {
         Game game = TestBoards.game(

@@ -6,24 +6,32 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Integration tests for {@link PitBadgeGenerator}.
+/**
+ * Integration tests for {@link PitBadgeGenerator}.
  *
- * <p>Verifies mutation score calculations, package grouping,
- * mutation filtering, threshold validation, invalid report handling
- * and SVG badge generation using temporary PIT XML reports.</p>
+ * <p>Verifies PIT XML processing, mutation score calculations,
+ * package grouping, mutation status validation, threshold handling,
+ * invalid report processing and SVG badge generation.</p>
  *
  * <p>The generator is executed in a separate JVM process
  * to isolate its working directory and filesystem operations.</p>
@@ -34,11 +42,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Tag("QA")
 class PitBadgeGeneratorTest {
 
-    /** Temporary working directory. */
+    /**
+     * Temporary working directory used by the generator process.
+     */
     @TempDir
     Path tempDirectory;
 
-    /** Configured package names. */
+    /**
+     * Configured package names used by the PIT generator.
+     */
     private static final String[] PACKAGES = {
             "core",
             "logging",
@@ -47,12 +59,14 @@ class PitBadgeGeneratorTest {
             "stats"
     };
 
-    /** Creates a valid PIT XML report.
+    /**
+     * Creates a complete PIT XML document.
      *
      * @param mutations mutation XML elements
      * @return complete PIT XML document
      */
     private String createReport(String... mutations) {
+
         return """
                 <?xml version="1.0" encoding="UTF-8"?>
                 <mutations>
@@ -61,16 +75,18 @@ class PitBadgeGeneratorTest {
                 """.formatted(String.join("\n", mutations));
     }
 
-    /** Creates a PIT mutation XML element.
+    /**
+     * Creates a PIT mutation XML element.
      *
-     * @param status mutation status
-     * @param className fully qualified mutated class
+     * @param status    mutation status
+     * @param className fully qualified mutated class name
      * @return mutation XML element
      */
     private String mutation(
             String status,
             String className
     ) {
+
         return """
                 <mutation detected="true" status="%s">
                     <sourceFile>Example.java</sourceFile>
@@ -79,14 +95,50 @@ class PitBadgeGeneratorTest {
                 """.formatted(status, className);
     }
 
-    /** Creates a report containing mutations for every package.
+    /**
+     * Creates a mutation without a status attribute.
      *
-     * @return valid PIT XML report
+     * @param className fully qualified mutated class name
+     * @return mutation XML element without status
      */
-    private String createCompleteReport() {
+    private String mutationWithoutStatus(String className) {
+
+        return """
+                <mutation detected="true">
+                    <sourceFile>Example.java</sourceFile>
+                    <mutatedClass>%s</mutatedClass>
+                </mutation>
+                """.formatted(className);
+    }
+
+    /**
+     * Creates a mutation without a mutatedClass element.
+     *
+     * @return mutation XML element without mutatedClass
+     */
+    private String mutationWithoutClass() {
+
+        return """
+                <mutation detected="true" status="KILLED">
+                    <sourceFile>Example.java</sourceFile>
+                </mutation>
+                """;
+    }
+
+    /**
+     * Creates mutations containing four killed mutations
+     * and one survived mutation for every configured package.
+     *
+     * <p>Each package therefore has an 80 percent mutation score.</p>
+     *
+     * @return mutation XML elements without the root element
+     */
+    private String createCompleteMutations() {
+
         StringBuilder report = new StringBuilder();
 
         for (String packageName : PACKAGES) {
+
             for (int i = 0; i < 4; i++) {
                 report.append(mutation(
                         "KILLED",
@@ -100,162 +152,46 @@ class PitBadgeGeneratorTest {
             ));
         }
 
-        return createReport(report.toString());
+        return report.toString();
     }
 
-    /** Writes the PIT report into the temporary project directory.
+    /**
+     * Creates mutations containing one killed mutation
+     * for every configured package.
      *
-     * @param report XML report
-     * @throws IOException if the report cannot be written
-     */
-    private void writeReport(String report) throws IOException {
-        Path reportPath = tempDirectory.resolve(
-                "target/pit-reports/mutations.xml"
-        );
-
-        Files.createDirectories(reportPath.getParent());
-
-        Files.writeString(
-                reportPath,
-                report,
-                StandardCharsets.UTF_8
-        );
-    }
-
-    /** Executes the generator in an isolated JVM.
+     * <p>Each package therefore has a 100 percent mutation score.</p>
      *
-     * @return process result
-     * @throws IOException if the process cannot be started
-     * @throws InterruptedException if execution is interrupted
+     * @return mutation XML elements without the root element
      */
-    private ProcessResult executeGenerator()
-            throws IOException, InterruptedException {
-
-        Path classesDirectory;
-
-        try {
-            classesDirectory = Path.of(
-                    PitBadgeGenerator.class
-                            .getProtectionDomain()
-                            .getCodeSource()
-                            .getLocation()
-                            .toURI()
-            );
-        } catch (java.net.URISyntaxException exception) {
-            throw new IllegalStateException(
-                    "Cannot resolve PitBadgeGenerator location",
-                    exception
-            );
-        }
-
-        String javaExecutable = Path.of(
-                System.getProperty("java.home"),
-                "bin",
-                System.getProperty("os.name")
-                        .toLowerCase()
-                        .contains("win") ? "java.exe" : "java"
-        ).toString();
-
-        Process process = new ProcessBuilder(
-                javaExecutable,
-                "-cp",
-                classesDirectory.toString(),
-                "ci.PitBadgeGenerator"
-        )
-                .directory(tempDirectory.toFile())
-                .redirectErrorStream(true)
-                .start();
-
-        boolean completed = process.waitFor(
-                30,
-                TimeUnit.SECONDS
-        );
-
-        if (!completed) {
-            process.destroyForcibly();
-            process.waitFor();
-
-            throw new IllegalStateException(
-                    "PitBadgeGenerator execution timed out"
-            );
-        }
-
-        String output = new String(
-                process.getInputStream().readAllBytes(),
-                StandardCharsets.UTF_8
-        );
-
-        return new ProcessResult(
-                process.exitValue(),
-                output
-        );
-    }
-
-    /** Contains the generator exit code and console output.
-     *
-     * @param exitCode process exit code
-     * @param output combined standard output and error output
-     */
-    private record ProcessResult(
-            int exitCode,
-            String output
-    ) {
-    }
-
-    /** Verifies successful generation of all mutation badges.
-     *
-     * @throws Exception if generator execution fails
-     */
-    @Test
-    @Story("Badge generation")
-    @DisplayName(
-            "Should generate all package and overall mutation badges"
-    )
-    @Description(
-            "Verifies that a valid PIT report generates five package "
-                    + "badges and one overall mutation badge."
-    )
-    void shouldGenerateAllMutationBadges() throws Exception {
-
-        writeReport(createCompleteReport());
-
-        ProcessResult result = executeGenerator();
-
-        assertThat(result.exitCode())
-                .as("Generator output: %s", result.output())
-                .isZero();
-
-        assertThat(tempDirectory.resolve("badges/mutation.svg"))
-                .exists()
-                .isRegularFile();
-
-        for (String packageName : PACKAGES) {
-            assertThat(
-                    tempDirectory.resolve(
-                            "badges/pit/" + packageName + ".svg"
-                    )
-            )
-                    .exists()
-                    .isRegularFile();
-        }
-    }
-
-    /** Verifies correct mutation score calculation.
-     *
-     * @throws Exception if generator execution fails
-     */
-    @Test
-    @Story("Mutation score calculation")
-    @DisplayName("Should calculate mutation score correctly")
-    @Description(
-            "Verifies that two killed mutations and one survived "
-                    + "mutation produce a mutation score of 67 percent."
-    )
-    void shouldCalculateMutationScoreCorrectly() throws Exception {
+    private String createPerfectMutations() {
 
         StringBuilder report = new StringBuilder();
 
         for (String packageName : PACKAGES) {
+
+            report.append(mutation(
+                    "KILLED",
+                    packageName + ".Example"
+            ));
+        }
+
+        return report.toString();
+    }
+
+    /**
+     * Creates mutations containing two killed mutations
+     * and one survived mutation for every package.
+     *
+     * <p>Each package therefore has a rounded score of 67 percent.</p>
+     *
+     * @return mutation XML elements without the root element
+     */
+    private String createIntermediateMutations() {
+
+        StringBuilder report = new StringBuilder();
+
+        for (String packageName : PACKAGES) {
+
             report.append(mutation(
                     "KILLED",
                     packageName + ".Example"
@@ -272,7 +208,234 @@ class PitBadgeGeneratorTest {
             ));
         }
 
-        writeReport(createReport(report.toString()));
+        return report.toString();
+    }
+
+    /**
+     * Writes the PIT report into the temporary project directory.
+     *
+     * @param report XML report content
+     * @throws IOException if the report cannot be written
+     */
+    private void writeReport(String report) throws IOException {
+
+        Path reportPath = tempDirectory.resolve(
+                "target/pit-reports/mutations.xml"
+        );
+
+        Files.createDirectories(reportPath.getParent());
+
+        Files.writeString(
+                reportPath,
+                report,
+                StandardCharsets.UTF_8
+        );
+    }
+
+    /**
+     * Reads a generated SVG badge.
+     *
+     * @param relativePath badge path relative to the temporary directory
+     * @return SVG file content
+     * @throws IOException if the badge cannot be read
+     */
+    private String readBadge(String relativePath) throws IOException {
+
+        return Files.readString(
+                tempDirectory.resolve(relativePath),
+                StandardCharsets.UTF_8
+        );
+    }
+
+    /**
+     * Checks whether the operating system is Windows.
+     *
+     * @return true if the current operating system is Windows
+     */
+    private boolean isWindows() {
+
+        return System.getProperty("os.name")
+                .toLowerCase(Locale.ROOT)
+                .contains("win");
+    }
+
+    /**
+     * Stores the result of an external generator process.
+     *
+     * @param exitCode process exit code
+     * @param output   combined standard output and error output
+     */
+    private record ProcessResult(
+            int exitCode,
+            String output
+    ) {
+    }
+
+    /**
+     * Builds the classpath required by the generator process.
+     *
+     * @return complete process classpath
+     */
+    private String buildClasspath() {
+
+        String testClasspath = System.getProperty(
+                "surefire.test.class.path",
+                System.getProperty("java.class.path")
+        );
+
+        return String.join(
+                System.getProperty("path.separator"),
+                Path.of("target", "classes")
+                        .toAbsolutePath()
+                        .normalize()
+                        .toString(),
+                testClasspath
+        );
+    }
+
+    /**
+     * Finds the JaCoCo Java agent argument used by the current JVM.
+     *
+     * @return JaCoCo agent argument
+     * @throws IllegalStateException if the agent argument is unavailable
+     */
+    private String getJacocoAgentArgument() {
+
+        return ProcessHandle.current()
+                .info()
+                .arguments()
+                .stream()
+                .flatMap(java.util.Arrays::stream)
+                .filter(argument ->
+                        argument.startsWith("-javaagent:")
+                                && argument.contains("jacoco"))
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "JaCoCo Java agent is not configured"
+                        )
+                );
+    }
+
+    /**
+     * Executes the PIT badge generator in a separate JVM process.
+     *
+     * <p>The current JaCoCo agent configuration is propagated
+     * to the child process so generator execution is included
+     * in the coverage report.</p>
+     *
+     * @return generator process exit code and console output
+     * @throws Exception if process execution or output reading fails
+     */
+    private ProcessResult executeGenerator() throws Exception {
+
+        String executable = Path.of(
+                System.getProperty("java.home"),
+                "bin",
+                isWindows() ? "java.exe" : "java"
+        ).toString();
+
+        String agentArgument = getJacocoAgentArgument();
+
+        List<String> command = new ArrayList<>();
+
+        command.add(executable);
+        command.add(agentArgument);
+        command.add("-cp");
+        command.add(buildClasspath());
+        command.add("ci.PitBadgeGenerator");
+
+        Path outputFile = tempDirectory.resolve(
+                "generator-output.txt"
+        );
+
+        Process process = new ProcessBuilder(command)
+                .directory(tempDirectory.toFile())
+                .redirectErrorStream(true)
+                .redirectOutput(outputFile.toFile())
+                .start();
+
+        boolean completed = process.waitFor(
+                30,
+                TimeUnit.SECONDS
+        );
+
+        if (!completed) {
+            process.destroyForcibly();
+            process.waitFor();
+        }
+
+        String output = Files.exists(outputFile)
+                ? Files.readString(
+                outputFile,
+                StandardCharsets.UTF_8
+        )
+                : "";
+
+        return new ProcessResult(
+                completed ? process.exitValue() : -1,
+                output
+        );
+    }
+
+
+    /**
+     * Verifies successful generation of all package and overall badges.
+     *
+     * @throws Exception if report creation or generator execution fails
+     */
+    @Test
+    @Story("Badge generation")
+    @DisplayName("Should generate all package and overall mutation badges")
+    @Description(
+            "Verifies that a valid PIT report generates "
+                    + "five package badges and one overall badge."
+    )
+    void shouldGenerateAllMutationBadges() throws Exception {
+
+        writeReport(createReport(createCompleteMutations()));
+
+        ProcessResult result = executeGenerator();
+
+        assertThat(result.exitCode())
+                .as("Generator output: %s", result.output())
+                .isZero();
+
+        assertThat(tempDirectory.resolve("badges/mutation.svg"))
+                .exists()
+                .isRegularFile();
+
+        for (String packageName : PACKAGES) {
+
+            assertThat(tempDirectory.resolve(
+                    "badges/pit/" + packageName + ".svg"
+            ))
+                    .exists()
+                    .isRegularFile();
+        }
+
+        assertThat(result.output())
+                .contains("Overall mutation score: 80%");
+    }
+
+    /**
+     * Verifies correct calculation of mutation scores.
+     *
+     * <p>Two killed mutations and one survived mutation
+     * produce a rounded mutation score of 67 percent.</p>
+     *
+     * @throws Exception if report creation or generator execution fails
+     */
+    @Test
+    @Story("Mutation score calculation")
+    @DisplayName("Should calculate mutation score correctly")
+    @Description(
+            "Verifies that two killed mutations and one survived "
+                    + "mutation produce a mutation score of 67 percent."
+    )
+    void shouldCalculateMutationScoreCorrectly() throws Exception {
+
+        writeReport(createReport(createIntermediateMutations()));
 
         ProcessResult result = executeGenerator();
 
@@ -280,32 +443,33 @@ class PitBadgeGeneratorTest {
 
         assertThat(result.output())
                 .contains("core: 67% (2/3)")
-                .contains("mutation threshold not met");
+                .contains("PIT package mutation threshold not met");
 
-        String badge = Files.readString(
-                tempDirectory.resolve("badges/pit/core.svg")
-        );
-
-        assertThat(badge)
+        assertThat(readBadge("badges/pit/core.svg"))
                 .contains(">67%</text>");
     }
 
-    /** Verifies that non-viable mutations are excluded from scoring.
+    /**
+     * Verifies that non-viable mutations are excluded from scoring.
      *
-     * @throws Exception if generator execution fails
+     * <p>NON_VIABLE mutations must not increase either
+     * the killed mutation count or the total viable mutation count.</p>
+     *
+     * @throws Exception if report creation or generator execution fails
      */
     @Test
     @Story("Mutation filtering")
     @DisplayName("Should exclude non-viable mutations from score")
     @Description(
             "Verifies that NON_VIABLE mutations do not contribute "
-                    + "to either the killed count or total mutation count."
+                    + "to killed or total mutation counters."
     )
     void shouldExcludeNonViableMutations() throws Exception {
 
         StringBuilder report = new StringBuilder();
 
         for (String packageName : PACKAGES) {
+
             report.append(mutation(
                     "KILLED",
                     packageName + ".Example"
@@ -321,20 +485,68 @@ class PitBadgeGeneratorTest {
 
         ProcessResult result = executeGenerator();
 
-        assertThat(result.exitCode()).isZero();
+        assertThat(result.exitCode())
+                .as("Generator output: %s", result.output())
+                .isZero();
 
         assertThat(result.output())
                 .contains("core: 100% (1/1)");
 
-        String badge = Files.readString(
-                tempDirectory.resolve("badges/pit/core.svg")
-        );
-
-        assertThat(badge)
+        assertThat(readBadge("badges/pit/core.svg"))
                 .contains(">100%</text>");
     }
 
-    /** Verifies that a missing PIT report causes failure.
+    /**
+     * Verifies that every supported viable unkilled mutation status
+     * is accepted and included in score calculations.
+     *
+     * @param status PIT mutation status
+     * @throws Exception if report creation or generator execution fails
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "SURVIVED",
+            "NO_COVERAGE",
+            "TIMED_OUT",
+            "MEMORY_ERROR",
+            "RUN_ERROR",
+            "STARTED",
+            "NOT_STARTED"
+    })
+    @Story("Mutation status validation")
+    @DisplayName("Should accept supported viable mutation statuses")
+    @Description(
+            "Verifies that all supported viable unkilled statuses "
+                    + "are included in mutation score calculations."
+    )
+    void shouldAcceptViableUnkilledStatuses(String status)
+            throws Exception {
+
+        StringBuilder report = new StringBuilder(
+                createPerfectMutations()
+        );
+
+        report.append(mutation(
+                status,
+                "core.Example"
+        ));
+
+        writeReport(createReport(report.toString()));
+
+        ProcessResult result = executeGenerator();
+
+        assertThat(result.exitCode()).isNotZero();
+
+        assertThat(result.output())
+                .contains("core: 50% (1/2)")
+                .contains("PIT package mutation threshold not met");
+
+        assertThat(readBadge("badges/pit/core.svg"))
+                .contains(">50%</text>");
+    }
+
+    /**
+     * Verifies that a missing PIT report causes generator failure.
      *
      * @throws Exception if generator execution fails
      */
@@ -342,8 +554,8 @@ class PitBadgeGeneratorTest {
     @Story("Report validation")
     @DisplayName("Should fail when PIT report is missing")
     @Description(
-            "Verifies that the generator fails when mutations.xml "
-                    + "does not exist."
+            "Verifies that the generator rejects a missing "
+                    + "mutations.xml report."
     )
     void shouldFailWhenReportIsMissing() throws Exception {
 
@@ -355,68 +567,70 @@ class PitBadgeGeneratorTest {
                 .contains("PIT report not found");
     }
 
-    /** Verifies that mutations without mutatedClass are rejected.
+    /**
+     * Verifies that an empty PIT report causes generator failure.
      *
-     * @throws Exception if generator execution fails
+     * @throws Exception if report creation or generator execution fails
      */
     @Test
     @Story("Report validation")
-    @DisplayName("Should fail when mutated class is missing")
+    @DisplayName("Should fail when PIT report is empty")
     @Description(
-            "Verifies that malformed PIT mutations without "
-                    + "mutatedClass elements are rejected."
+            "Verifies that the generator rejects an empty XML report."
     )
-    void shouldFailWhenMutatedClassIsMissing() throws Exception {
+    void shouldFailWhenReportIsEmpty() throws Exception {
 
-        StringBuilder report = new StringBuilder();
+        writeReport("");
 
-        for (String packageName : PACKAGES) {
-            report.append(mutation(
-                    "KILLED",
-                    packageName + ".Example"
-            ));
-        }
+        ProcessResult result = executeGenerator();
 
-        report.append("""
-                <mutation status="KILLED">
-                    <sourceFile>Example.java</sourceFile>
-                </mutation>
+        assertThat(result.exitCode()).isNotZero();
+    }
+
+    /**
+     * Verifies that malformed PIT XML causes generator failure.
+     *
+     * @throws Exception if report creation or generator execution fails
+     */
+    @Test
+    @Story("Report validation")
+    @DisplayName("Should fail when PIT XML is malformed")
+    @Description(
+            "Verifies that incomplete XML markup is rejected "
+                    + "by the XML parser."
+    )
+    void shouldFailWhenXmlIsMalformed() throws Exception {
+
+        writeReport("""
+                <?xml version="1.0" encoding="UTF-8"?>
+                <mutations>
+                    <mutation status="KILLED">
                 """);
 
-        writeReport(createReport(report.toString()));
-
         ProcessResult result = executeGenerator();
 
         assertThat(result.exitCode()).isNotZero();
-
-        assertThat(result.output())
-                .contains("mutatedClass element not found");
     }
 
-    /** Verifies that a missing configured package is rejected.
+    /**
+     * Verifies that mutations without a status attribute are rejected.
      *
-     * @throws Exception if generator execution fails
+     * @throws Exception if report creation or generator execution fails
      */
     @Test
     @Story("Report validation")
-    @DisplayName("Should fail when package is missing")
+    @DisplayName("Should fail when mutation status is missing")
     @Description(
-            "Verifies that the generator rejects a PIT report "
-                    + "which does not contain mutations for "
-                    + "all configured packages."
+            "Verifies that mutations without a status attribute "
+                    + "are rejected with an appropriate error."
     )
-    void shouldFailWhenPackageIsMissing() throws Exception {
+    void shouldFailWhenMutationStatusIsMissing() throws Exception {
 
-        StringBuilder report = new StringBuilder();
+        StringBuilder report = new StringBuilder(
+                createPerfectMutations()
+        );
 
-        for (String packageName : PACKAGES) {
-            if (!"core".equals(packageName)) {
-                report.append(mutation(
-                        "KILLED",
-                        packageName + ".Example"
-                ));
-            }
-        }
+        report.append(mutationWithoutStatus("core.Example"));
 
         writeReport(createReport(report.toString()));
 
@@ -425,32 +639,26 @@ class PitBadgeGeneratorTest {
         assertThat(result.exitCode()).isNotZero();
 
         assertThat(result.output())
-                .contains(
-                        "Package not found in PIT report: core"
-                );
+                .contains("Mutation status not found");
     }
 
-    /** Verifies that unsupported mutation statuses are rejected.
+    /**
+     * Verifies that unknown mutation statuses are rejected.
      *
-     * @throws Exception if generator execution fails
+     * @throws Exception if report creation or generator execution fails
      */
     @Test
     @Story("Report validation")
     @DisplayName("Should reject unknown mutation statuses")
     @Description(
-            "Verifies that the generator rejects mutation statuses "
-                    + "that are not supported by its status mapping."
+            "Verifies that unsupported PIT mutation statuses "
+                    + "are rejected."
     )
     void shouldRejectUnknownMutationStatus() throws Exception {
 
-        StringBuilder report = new StringBuilder();
-
-        for (String packageName : PACKAGES) {
-            report.append(mutation(
-                    "KILLED",
-                    packageName + ".Example"
-            ));
-        }
+        StringBuilder report = new StringBuilder(
+                createPerfectMutations()
+        );
 
         report.append(mutation(
                 "UNKNOWN",
@@ -467,15 +675,83 @@ class PitBadgeGeneratorTest {
                 .contains("Unknown PIT mutation status: UNKNOWN");
     }
 
-    /** Verifies that packages without viable mutations are rejected.
+    /**
+     * Verifies that mutations without a mutatedClass element are rejected.
      *
-     * @throws Exception if generator execution fails
+     * @throws Exception if report creation or generator execution fails
+     */
+    @Test
+    @Story("Report validation")
+    @DisplayName("Should fail when mutated class is missing")
+    @Description(
+            "Verifies that mutations without mutatedClass "
+                    + "elements are rejected."
+    )
+    void shouldFailWhenMutatedClassIsMissing() throws Exception {
+
+        StringBuilder report = new StringBuilder(
+                createPerfectMutations()
+        );
+
+        report.append(mutationWithoutClass());
+
+        writeReport(createReport(report.toString()));
+
+        ProcessResult result = executeGenerator();
+
+        assertThat(result.exitCode()).isNotZero();
+
+        assertThat(result.output())
+                .contains("mutatedClass element not found");
+    }
+
+    /**
+     * Verifies that a missing configured package is rejected.
+     *
+     * @throws Exception if report creation or generator execution fails
+     */
+    @Test
+    @Story("Report validation")
+    @DisplayName("Should fail when package is missing")
+    @Description(
+            "Verifies that the generator rejects reports "
+                    + "which do not contain all configured packages."
+    )
+    void shouldFailWhenPackageIsMissing() throws Exception {
+
+        StringBuilder report = new StringBuilder();
+
+        for (String packageName : PACKAGES) {
+
+            if (!"core".equals(packageName)) {
+                report.append(mutation(
+                        "KILLED",
+                        packageName + ".Example"
+                ));
+            }
+        }
+
+        writeReport(createReport(report.toString()));
+
+        ProcessResult result = executeGenerator();
+
+        assertThat(result.exitCode()).isNotZero();
+
+        assertThat(result.output())
+                .contains("Package not found in PIT report: core");
+    }
+
+    /**
+     * Verifies that packages without viable mutations are rejected.
+     *
+     * <p>A package containing only NON_VIABLE mutations
+     * must not be accepted for mutation score calculation.</p>
+     *
+     * @throws Exception if report creation or generator execution fails
      */
     @Test
     @Story("Mutation threshold validation")
-    @DisplayName(
-            "Should fail when a package has no viable mutations"
-    )
+    @DisplayName("Should fail when package has no viable mutations")
     @Description(
             "Verifies that a package containing only NON_VIABLE "
                     + "mutations is rejected."
@@ -486,6 +762,7 @@ class PitBadgeGeneratorTest {
         StringBuilder report = new StringBuilder();
 
         for (String packageName : PACKAGES) {
+
             if (!"core".equals(packageName)) {
                 report.append(mutation(
                         "KILLED",
@@ -511,64 +788,162 @@ class PitBadgeGeneratorTest {
                 );
     }
 
-    /** Verifies green badge color for a full mutation score.
+    /**
+     * Verifies that mutated class names without package separators
+     * are rejected.
      *
-     * @throws Exception if generator execution fails
+     * @throws Exception if report creation or generator execution fails
      */
     @Test
-    @Story("SVG badge colors")
-    @DisplayName(
-            "Should use green color for 100 percent mutation score"
-    )
+    @Story("Report validation")
+    @DisplayName("Should reject class name without package")
     @Description(
-            "Verifies that a mutation score of 100 percent "
-                    + "uses the configured green badge color."
+            "Verifies that mutated class names without a package "
+                    + "separator are rejected."
     )
-    void shouldUseGreenColorForFullMutationScore()
-            throws Exception {
+    void shouldRejectClassNameWithoutPackage() throws Exception {
 
-        StringBuilder report = new StringBuilder();
+        StringBuilder report = new StringBuilder(
+                createPerfectMutations()
+        );
 
-        for (String packageName : PACKAGES) {
-            report.append(mutation(
-                    "KILLED",
-                    packageName + ".Example"
-            ));
-        }
+        report.append(mutation(
+                "KILLED",
+                "Example"
+        ));
 
         writeReport(createReport(report.toString()));
 
         ProcessResult result = executeGenerator();
 
-        assertThat(result.exitCode()).isZero();
+        assertThat(result.exitCode()).isNotZero();
 
-        String badge = Files.readString(
-                tempDirectory.resolve("badges/pit/core.svg")
-        );
-
-        assertThat(badge)
-                .contains(BadgePalette.GREEN);
+        assertThat(result.output())
+                .contains("Invalid mutated class name: Example");
     }
 
-    /** Verifies yellow badge color for an intermediate mutation score.
+    /**
+     * Verifies that mutated class names ending with a dot are rejected.
      *
-     * @throws Exception if generator execution fails
+     * @throws Exception if report creation or generator execution fails
+     */
+    @Test
+    @Story("Report validation")
+    @DisplayName("Should reject class name ending with dot")
+    @Description(
+            "Verifies that mutated class names with an empty "
+                    + "class name are rejected."
+    )
+    void shouldRejectClassNameEndingWithDot() throws Exception {
+
+        StringBuilder report = new StringBuilder(
+                createPerfectMutations()
+        );
+
+        report.append(mutation(
+                "KILLED",
+                "core."
+        ));
+
+        writeReport(createReport(report.toString()));
+
+        ProcessResult result = executeGenerator();
+
+        assertThat(result.exitCode()).isNotZero();
+
+        assertThat(result.output())
+                .contains("Invalid mutated class name: core.");
+    }
+
+    /**
+     * Verifies that mutations belonging to unknown packages are rejected.
+     *
+     * @throws Exception if report creation or generator execution fails
+     */
+    @Test
+    @Story("Report validation")
+    @DisplayName("Should reject unknown packages")
+    @Description(
+            "Verifies that mutations belonging to packages "
+                    + "outside the configured package list are rejected."
+    )
+    void shouldRejectUnknownPackage() throws Exception {
+
+        StringBuilder report = new StringBuilder(
+                createPerfectMutations()
+        );
+
+        report.append(mutation(
+                "KILLED",
+                "unknown.Example"
+        ));
+
+        writeReport(createReport(report.toString()));
+
+        ProcessResult result = executeGenerator();
+
+        assertThat(result.exitCode()).isNotZero();
+
+        assertThat(result.output())
+                .contains(
+                        "Mutation counters not found for package: unknown"
+                );
+    }
+
+    /**
+     * Verifies that a perfect mutation score produces green badges.
+     *
+     * @throws Exception if report creation or generator execution fails
      */
     @Test
     @Story("SVG badge colors")
-    @DisplayName(
-            "Should use yellow color for intermediate mutation score"
+    @DisplayName("Should generate green badges for 100 percent score")
+    @Description(
+            "Verifies that a mutation score of 100 percent "
+                    + "produces green package and overall badges."
     )
+    void shouldGenerateGreenBadgesForFullMutationScore()
+            throws Exception {
+
+        writeReport(createReport(createPerfectMutations()));
+
+        ProcessResult result = executeGenerator();
+
+        assertThat(result.exitCode())
+                .as("Generator output: %s", result.output())
+                .isZero();
+
+        assertThat(readBadge("badges/mutation.svg"))
+                .contains(BadgePalette.GREEN)
+                .contains("100%");
+
+        assertThat(readBadge("badges/pit/core.svg"))
+                .contains(BadgePalette.GREEN)
+                .contains("100%");
+    }
+
+    /**
+     * Verifies that an intermediate mutation score produces yellow badges.
+     *
+     * <p>Three killed mutations and one survived mutation
+     * produce a score of 75 percent.</p>
+     *
+     * @throws Exception if report creation or generator execution fails
+     */
+    @Test
+    @Story("SVG badge colors")
+    @DisplayName("Should generate yellow badges for intermediate score")
     @Description(
             "Verifies that a mutation score of 75 percent "
-                    + "uses the configured yellow badge color."
+                    + "produces yellow package badges."
     )
-    void shouldUseYellowColorForIntermediateScore()
+    void shouldGenerateYellowBadgesForIntermediateScore()
             throws Exception {
 
         StringBuilder report = new StringBuilder();
 
         for (String packageName : PACKAGES) {
+
             for (int i = 0; i < 3; i++) {
                 report.append(mutation(
                         "KILLED",
@@ -588,31 +963,33 @@ class PitBadgeGeneratorTest {
 
         assertThat(result.exitCode()).isNotZero();
 
-        String badge = Files.readString(
-                tempDirectory.resolve("badges/pit/core.svg")
-        );
-
-        assertThat(badge)
-                .contains(BadgePalette.YELLOW);
+        assertThat(readBadge("badges/pit/core.svg"))
+                .contains(BadgePalette.YELLOW)
+                .contains("75%");
     }
 
-    /** Verifies red badge color for a low mutation score.
+    /**
+     * Verifies that a low mutation score produces red badges.
      *
-     * @throws Exception if generator execution fails
+     * <p>One killed mutation and three survived mutations
+     * produce a mutation score of 25 percent.</p>
+     *
+     * @throws Exception if report creation or generator execution fails
      */
     @Test
     @Story("SVG badge colors")
-    @DisplayName("Should use red color for low mutation score")
+    @DisplayName("Should generate red badges for low mutation score")
     @Description(
-            "Verifies that a mutation score below 70 percent "
-                    + "uses the configured red badge color."
+            "Verifies that a mutation score below the lower "
+                    + "threshold produces red package and overall badges."
     )
-    void shouldUseRedColorForLowMutationScore()
+    void shouldGenerateRedBadgesForLowMutationScore()
             throws Exception {
 
         StringBuilder report = new StringBuilder();
 
         for (String packageName : PACKAGES) {
+
             report.append(mutation(
                     "KILLED",
                     packageName + ".Example"
@@ -632,11 +1009,68 @@ class PitBadgeGeneratorTest {
 
         assertThat(result.exitCode()).isNotZero();
 
-        String badge = Files.readString(
-                tempDirectory.resolve("badges/pit/core.svg")
-        );
+        assertThat(readBadge("badges/pit/core.svg"))
+                .contains(BadgePalette.RED)
+                .contains("25%");
 
-        assertThat(badge)
+        assertThat(readBadge("badges/mutation.svg"))
                 .contains(BadgePalette.RED);
+    }
+
+    /**
+     * Verifies that a mutation score equal to the configured threshold
+     * is accepted.
+     *
+     * @throws Exception if report creation or generator execution fails
+     */
+    @Test
+    @Story("Mutation threshold validation")
+    @DisplayName("Should pass when mutation score equals threshold")
+    @Description(
+            "Verifies that a mutation score exactly equal "
+                    + "to the configured 80 percent threshold passes."
+    )
+    void shouldPassWhenMutationScoreEqualsThreshold()
+            throws Exception {
+
+        writeReport(createReport(createCompleteMutations()));
+
+        ProcessResult result = executeGenerator();
+
+        assertThat(result.exitCode())
+                .as("Generator output: %s", result.output())
+                .isZero();
+
+        assertThat(result.output())
+                .contains("core: 80% (4/5)")
+                .contains("[PASS]");
+    }
+
+    /**
+     * Verifies that the utility class constructor cannot be used.
+     *
+     * @throws Exception if reflection fails
+     */
+    @Test
+    @Story("Utility class validation")
+    @DisplayName("Should prevent utility class instantiation")
+    @Description(
+            "Verifies that the private constructor throws "
+                    + "IllegalStateException when invoked through reflection."
+    )
+    void shouldPreventUtilityClassInstantiation() throws Exception {
+
+        var constructor =
+                PitBadgeGenerator.class.getDeclaredConstructor();
+
+        constructor.setAccessible(true);
+
+        assertThat(
+                org.assertj.core.api.Assertions.catchThrowable(
+                        constructor::newInstance
+                )
+        )
+                .isInstanceOf(InvocationTargetException.class)
+                .hasCauseInstanceOf(IllegalStateException.class);
     }
 }

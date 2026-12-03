@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -27,6 +28,7 @@ class CellContentTest {
      */
     @Test
     @Story("Numeric content progression")
+    @DisplayName("Should return the next number for every numeric content")
     @Description(
             "Verifies that getNextNumber() returns the next numeric "
                     + "CellContent value for every number from ZERO to NUM7."
@@ -47,6 +49,7 @@ class CellContentTest {
      */
     @Test
     @Story("Numeric content validation")
+    @DisplayName("Should throw an exception when current content is NUM8")
     @Description(
             "Verifies that getNextNumber() throws IllegalStateException "
                     + "when the current content is NUM8, because no "
@@ -64,6 +67,7 @@ class CellContentTest {
      */
     @Test
     @Story("Non-numeric content validation")
+    @DisplayName("Should throw an exception when current content is BOMB")
     @Description(
             "Verifies that getNextNumber() throws IllegalStateException "
                     + "when the current content is BOMB, because bomb "

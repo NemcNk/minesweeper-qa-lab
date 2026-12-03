@@ -9,6 +9,7 @@ import io.qameta.allure.Story;
 import model.Coord;
 import model.Difficulty;
 import model.GameState;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import support.RecordingLogger;
@@ -35,6 +36,7 @@ class GameEventLoggerTest {
      */
     @Test
     @Story("Game lifecycle logging")
+    @DisplayName("Should log game start at INFO level")
     @Description(
             "Verifies that a game start event produces exactly "
                     + "one INFO log message containing the difficulty "
@@ -54,6 +56,7 @@ class GameEventLoggerTest {
      */
     @Test
     @Story("Flag operation logging")
+    @DisplayName("Should log flag placement and removal at DEBUG level")
     @Description(
             "Verifies that flag placement and removal produce "
                     + "the corresponding DEBUG log messages "
@@ -75,6 +78,7 @@ class GameEventLoggerTest {
      */
     @Test
     @Story("Game lifecycle logging")
+    @DisplayName("Should log game completion at INFO level")
     @Description(
             "Verifies that a game finish event produces exactly "
                     + "one INFO log message containing the difficulty "

@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -29,9 +30,11 @@ class MatrixTest {
     private final BoardGeometry geometry = new BoardGeometry(4, 2);
 
     /** Verifies that every matrix cell is initialized
-     * with the supplied default value.*/
+     * with the supplied default value.
+     */
     @Test
     @Story("Matrix initialization")
+    @DisplayName("Should initialize every cell with the default value")
     @Description(
             "Verifies that all cells in a newly created matrix "
                     + "contain the default value provided by the supplier."
@@ -50,6 +53,7 @@ class MatrixTest {
      */
     @Test
     @Story("Matrix initialization")
+    @DisplayName("Should invoke the value supplier exactly once per cell")
     @Description(
             "Verifies that the value supplier is called exactly "
                     + "once for each cell when the matrix is initialized."
@@ -67,6 +71,7 @@ class MatrixTest {
      */
     @Test
     @Story("Matrix value access")
+    @DisplayName("Should change only the value of the specified cell")
     @Description(
             "Verifies that assigning a new value to one coordinate "
                     + "changes only that cell while all other cells "
@@ -85,9 +90,11 @@ class MatrixTest {
     }
 
     /** Verifies correct cell addressing by column and row
-     * on a non-square board.*/
+     * on a non-square board.
+     */
     @Test
     @Story("Matrix coordinate access")
+    @DisplayName("Should address cells correctly by column and row")
     @Description(
             "Verifies that matrix cells are correctly addressed "
                     + "by column and row on a non-square board, "
@@ -97,7 +104,7 @@ class MatrixTest {
 
         Matrix<String> matrix = new Matrix<>(geometry, () -> "-");
 
-        matrix.set(at(3, 1), "last");     // last column, last row
+        matrix.set(at(3, 1), "last");
         matrix.set(at(0, 0), "first");
 
         assertThat(matrix.get(at(3, 1))).isEqualTo("last");
@@ -105,9 +112,11 @@ class MatrixTest {
     }
 
     /** Verifies that reading cells outside the board boundaries
-     * or using null coordinates is rejected.*/
+     * or using null coordinates is rejected.
+     */
     @Test
     @Story("Matrix boundary validation")
+    @DisplayName("Should reject reading cells outside the board")
     @Description(
             "Verifies that reading cells with coordinates outside "
                     + "the board boundaries or null coordinates "
@@ -131,28 +140,30 @@ class MatrixTest {
     }
 
     /** Verifies that writing outside the board boundaries
-     * throws the expected exception with the exact message.*/
+     * throws the expected exception with the exact message.
+     */
     @Test
     @Story("Matrix boundary validation")
+    @DisplayName("Should reject writing outside the board with the expected exception")
     @Description(
             "Verifies that writing to a coordinate outside the board "
                     + "throws exactly IndexOutOfBoundsException "
                     + "with the message 'Coordinate outside board'."
     )
     void writingOutsideBoardThrows() {
+
         Matrix<String> matrix = new Matrix<>(geometry, () -> "x");
 
-        // exact type + message: ArrayIndexOutOfBounds from the raw array must not pass
         assertThatThrownBy(() -> matrix.set(at(4, 0), "y"))
                 .isExactlyInstanceOf(IndexOutOfBoundsException.class)
                 .hasMessage("Coordinate outside board");
     }
 
-    /**
-     * Verifies that null values cannot be assigned to matrix cells.
+    /** Verifies that null values cannot be assigned to matrix cells.
      */
     @Test
     @Story("Matrix input validation")
+    @DisplayName("Should reject null values assigned to matrix cells")
     @Description(
             "Verifies that attempting to assign null to a matrix cell "
                     + "throws NullPointerException."
@@ -166,9 +177,11 @@ class MatrixTest {
     }
 
     /** Verifies that the matrix constructor rejects null arguments
-     * and suppliers returning null.*/
+     * and suppliers returning null.
+     */
     @Test
     @Story("Matrix input validation")
+    @DisplayName("Should reject null constructor arguments and null supplier values")
     @Description(
             "Verifies that the matrix constructor rejects a null "
                     + "BoardGeometry, a null supplier and a supplier "

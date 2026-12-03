@@ -15,60 +15,63 @@ import java.util.Map;
 
 import org.xml.sax.SAXException;
 
-/** Generates individual PIT mutation coverage badges for project
- * packages and an overall mutation badge.
+
+/** Generates individual PIT mutation coverage badges.
  *
- * <p>The generator reads one PIT XML report, groups mutations
- * by their mutated class package and creates five package badges
- * in {@code badges/pit} and one overall badge in
- * {@code badges/mutation.svg}.</p>
+ * <p>Processes PIT XML reports, calculates mutation scores
+ * and generates package-specific and overall SVG badges.</p>
  *
  * <p>Non-viable mutations are excluded from score calculations,
  * but their packages are still registered.</p>
  */
 public final class PitBadgeGenerator {
 
-    /** Path to the PIT mutation XML report. */
+
+    /**
+     * Path to the PIT XML mutation report.
+     */
     private static final Path REPORT =
             Path.of("target/pit-reports/mutations.xml");
 
-    /** Directory where package mutation badges are generated. */
+    /**
+     * Directory where package-specific mutation badges are generated.
+     */
     private static final Path OUTPUT_DIRECTORY =
             Path.of("badges/pit");
 
-    /** Path to the overall mutation badge. */
+    /**
+     * Path to the overall mutation score badge.
+     */
     private static final Path OVERALL_BADGE =
             Path.of("badges/mutation.svg");
 
-    /** Minimum mutation percentage for the green overall badge. */
+    /**
+     * Minimum mutation score percentage required for a green overall badge.
+     */
     private static final int OVERALL_GREEN_THRESHOLD = 90;
 
-    /** Minimum mutation percentage for the yellow overall badge. */
+    /**
+     * Minimum mutation score percentage required for a yellow overall badge.
+     */
     private static final int OVERALL_YELLOW_THRESHOLD = 80;
 
-    /** Minimum required mutation percentage for each package. */
+    /**
+     * Required mutation score percentages for individual packages.
+     */
     private static final Map<String, Integer> THRESHOLDS =
             createThresholds();
 
-    /** Prevents utility class instantiation. */
+
     private PitBadgeGenerator() {
         throw new IllegalStateException(
                 "Utility class must not be instantiated"
         );
     }
 
-    /** Executes PIT report processing and badge generation.
-     *
-     * <p>Validates package presence and viable mutation counters
-     * before generating badges.</p>
-     *
-     * @param args command-line arguments
-     * @throws IOException if report reading or badge writing fails
-     * @throws ParserConfigurationException if XML parser configuration fails
-     * @throws SAXException if PIT XML parsing fails
-     */
     public static void main(String[] args)
-            throws IOException, ParserConfigurationException, SAXException {
+            throws IOException,
+            ParserConfigurationException,
+            SAXException {
 
         Document document = loadReport();
 
@@ -131,10 +134,6 @@ public final class PitBadgeGenerator {
         }
     }
 
-    /** Checks that every configured package exists in the PIT report.
-     *
-     * @param counters collected package mutation counters
-     */
     private static void validatePackages(
             Map<String, int[]> counters
     ) {
@@ -149,10 +148,6 @@ public final class PitBadgeGenerator {
         }
     }
 
-    /** Checks that every configured package has viable mutations.
-     *
-     * @param counters collected package mutation counters
-     */
     private static void validateViableMutations(
             Map<String, int[]> counters
     ) {
@@ -169,7 +164,8 @@ public final class PitBadgeGenerator {
         }
     }
 
-    /** Generates the overall mutation badge.
+    /**
+     * Generates the overall mutation badge.
      *
      * @param counters collected package mutation counters
      * @throws IOException if the badge cannot be written
@@ -209,9 +205,10 @@ public final class PitBadgeGenerator {
         );
     }
 
-    /** Calculates mutation percentage.
+    /**
+     * Calculates mutation percentage.
      *
-     * @param numerator number of killed mutations
+     * @param numerator   number of killed mutations
      * @param denominator total number of viable mutations
      * @return rounded mutation percentage
      */
@@ -230,7 +227,8 @@ public final class PitBadgeGenerator {
         );
     }
 
-    /** Creates package-specific mutation thresholds.
+    /**
+     * Creates package-specific mutation thresholds.
      *
      * @return configured package thresholds
      */
@@ -246,15 +244,18 @@ public final class PitBadgeGenerator {
         return thresholds;
     }
 
-    /** Loads and securely parses the PIT XML report.
+    /**
+     * Loads and securely parses the PIT XML report.
      *
      * @return parsed XML document
-     * @throws IOException if the report cannot be accessed
+     * @throws IOException                  if the report cannot be accessed
      * @throws ParserConfigurationException if parser configuration fails
-     * @throws SAXException if the XML document is invalid
+     * @throws SAXException                 if the XML document is invalid
      */
     private static Document loadReport()
-            throws IOException, ParserConfigurationException, SAXException {
+            throws IOException,
+            ParserConfigurationException,
+            SAXException {
 
         if (!Files.isRegularFile(REPORT)) {
             throw new IllegalStateException(
@@ -302,7 +303,8 @@ public final class PitBadgeGenerator {
                 .parse(REPORT.toFile());
     }
 
-    /** Collects mutations from the PIT XML document.
+    /**
+     * Collects mutations from the PIT XML document.
      *
      * @param document parsed PIT XML document
      * @param counters destination for package mutation counters
@@ -325,11 +327,8 @@ public final class PitBadgeGenerator {
         }
     }
 
-    /** Processes one mutation and updates its package counters.
-     *
-     * <p>Registers packages even when their mutations are
-     * non-viable, allowing missing packages to be distinguished
-     * from packages without viable mutations.</p>
+    /**
+     * Processes one mutation and updates package counters.
      *
      * @param mutation PIT mutation XML element
      * @param counters destination for package mutation counters
@@ -385,7 +384,8 @@ public final class PitBadgeGenerator {
         packageCounters[1]++;
     }
 
-    /** Finds the mutatedClass element in a mutation.
+    /**
+     * Finds the mutatedClass element in a mutation.
      *
      * @param mutation PIT mutation XML element
      * @return mutatedClass XML element
@@ -408,7 +408,8 @@ public final class PitBadgeGenerator {
         );
     }
 
-    /** Extracts the package name from a fully qualified class name.
+    /**
+     * Extracts the package name from a fully qualified class name.
      *
      * @param className fully qualified mutated class name
      * @return package name
@@ -425,7 +426,8 @@ public final class PitBadgeGenerator {
         return className.substring(0, separator);
     }
 
-    /** Checks whether a mutation status represents a viable
+    /**
+     * Checks whether a mutation status represents a viable
      * mutation that was not killed.
      *
      * @param status PIT mutation status
@@ -444,7 +446,8 @@ public final class PitBadgeGenerator {
         };
     }
 
-    /** Generates an individual package mutation badge.
+    /**
+     * Generates an individual package mutation badge.
      *
      * @param packageName package name
      * @param percentage calculated mutation percentage
@@ -471,6 +474,3 @@ public final class PitBadgeGenerator {
         );
     }
 }
-
-
-

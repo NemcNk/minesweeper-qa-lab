@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -32,6 +33,7 @@ class GameConfigTest {
      */
     @Test
     @Story("Configuration initialization")
+    @DisplayName("Should preserve the supplied configuration values")
     @Description(
             "Verifies that GameConfig correctly stores and returns "
                     + "the specified number of columns, rows and bombs."
@@ -57,6 +59,7 @@ class GameConfigTest {
             "-1, 5",
             "5, -1"
     })
+    @DisplayName("Should reject zero and negative board dimensions")
     @Story("Dimension validation")
     @Description(
             "Verifies that GameConfig rejects zero or negative "
@@ -82,6 +85,7 @@ class GameConfigTest {
             "2, 2, 4",
             "1, 1, 1"
     })
+    @DisplayName("Should reject a bomb count equal to the cell count")
     @Story("Bomb count validation")
     @Description(
             "Verifies that GameConfig rejects configurations "
@@ -102,6 +106,7 @@ class GameConfigTest {
      */
     @Test
     @Story("Bomb count validation")
+    @DisplayName("Should reject a negative bomb count")
     @Description(
             "Verifies that GameConfig throws "
                     + "IllegalArgumentException when a negative "
@@ -117,6 +122,7 @@ class GameConfigTest {
      */
     @Test
     @Story("Bomb count boundaries")
+    @DisplayName("Should accept a configuration with zero bombs")
     @Description(
             "Verifies that GameConfig accepts a valid board "
                     + "configuration containing zero bombs."
@@ -132,6 +138,7 @@ class GameConfigTest {
      */
     @Test
     @Story("Bomb count boundaries")
+    @DisplayName("Should accept the maximum allowed bomb count")
     @Description(
             "Verifies that GameConfig accepts a configuration "
                     + "where the bomb count is one less than "
@@ -143,26 +150,12 @@ class GameConfigTest {
         ).doesNotThrowAnyException();
     }
 
-    /** Verifies that a bomb count one less than the total
-     * number of cells is accepted.
-     */
-    @Test
-    @Story("Bomb count boundaries")
-    @Description(
-            "Verifies that GameConfig accepts a configuration "
-                    + "with exactly one cell remaining without a bomb."
-    )
-    void acceptsOneLessBombThanCellCount() {
-        assertThatCode(() ->
-                new GameConfig(3, 3, 8)
-        ).doesNotThrowAnyException();
-    }
-
     /** Verifies that large board dimensions are handled
      * without integer overflow.
      */
     @Test
     @Story("Large board configuration")
+    @DisplayName("Should handle large board dimensions without integer overflow")
     @Description(
             "Verifies that GameConfig correctly handles "
                     + "large board dimensions without integer "
@@ -181,6 +174,7 @@ class GameConfigTest {
      */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
+    @DisplayName("Should create a valid configuration for every difficulty")
     @Story("Difficulty configuration")
     @Description(
             "Verifies that configurations created for every "
@@ -195,3 +189,4 @@ class GameConfigTest {
         assertThat(config.getTotalBombs()).isEqualTo(difficulty.getMines());
     }
 }
+

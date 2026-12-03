@@ -7,6 +7,7 @@ import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import model.GameState;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +29,7 @@ class GameResultTest {
      */
     @Test
     @Story("Result validation")
+    @DisplayName("Should reject a null game state")
     @Description(
             "Verifies that creating a GameResult with a null "
                     + "game state throws NullPointerException."
@@ -44,6 +46,7 @@ class GameResultTest {
      */
     @Test
     @Story("Result validation")
+    @DisplayName("Should reject a result for a game that is still in progress")
     @Description(
             "Verifies that creating a GameResult with the PLAYING "
                     + "state throws IllegalArgumentException because "
@@ -60,6 +63,7 @@ class GameResultTest {
      */
     @Test
     @Story("Elapsed time validation")
+    @DisplayName("Should reject negative elapsed time")
     @Description(
             "Verifies that creating a GameResult with negative "
                     + "elapsed seconds throws IllegalArgumentException."
@@ -75,6 +79,7 @@ class GameResultTest {
      */
     @Test
     @Story("Result initialization")
+    @DisplayName("Should allow zero elapsed seconds")
     @Description(
             "Verifies that a GameResult can be created with "
                     + "zero elapsed seconds and correctly preserves "
@@ -91,6 +96,7 @@ class GameResultTest {
      */
     @Test
     @Story("Finished game states")
+    @DisplayName("Should accept all finished game states")
     @Description(
             "Verifies that GameResult accepts every finished "
                     + "game state except PLAYING without throwing "
@@ -106,3 +112,4 @@ class GameResultTest {
         }
     }
 }
+

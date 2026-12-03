@@ -18,14 +18,15 @@ import ui.MinesweeperApp;
 
 import static org.mockito.Mockito.mockStatic;
 
-/** Integration tests for the {@link Main} class.
+/** Unit tests for the {@link Main} class.
  *
- * <p>Verifies application startup and delegation
- * to the JavaFX application entry point.*/
+ * <p>Verifies that the application entry point delegates
+ * startup to the JavaFX application class.
+ */
 @Epic("Game")
 @Feature("Application")
 @Severity(SeverityLevel.BLOCKER)
-@Tag("Integration")
+@Tag("Unit")
 class MainTest {
 
     /** Verifies that the JavaFX application is launched

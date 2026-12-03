@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,6 +32,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot validation")
+    @DisplayName("Should throw an exception when content is null")
     @Description(
             "Verifies that the CellSnapshot constructor rejects "
                     + "null content with IllegalArgumentException."
@@ -47,6 +49,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot validation")
+    @DisplayName("Should throw an exception when state is null")
     @Description(
             "Verifies that the CellSnapshot constructor rejects "
                     + "null state with IllegalArgumentException."
@@ -63,6 +66,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot creation")
+    @DisplayName("Should create a snapshot when all arguments are valid")
     @Description(
             "Verifies that a snapshot stores and returns "
                     + "the specified content and cell state."
@@ -81,6 +85,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot equality")
+    @DisplayName("Should return true when comparing a snapshot with itself")
     @Description(
             "Verifies the reflexive property of equals(): "
                     + "a snapshot must be equal to itself."
@@ -98,6 +103,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot equality")
+    @DisplayName("Should return false when comparing a snapshot with null")
     @Description(
             "Verifies that equals() returns false when "
                     + "the snapshot is compared with null."
@@ -116,6 +122,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot equality")
+    @DisplayName("Should return false when comparing with a different class")
     @Description(
             "Verifies that equals() returns false when "
                     + "the snapshot is compared with an object "
@@ -135,6 +142,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot equality")
+    @DisplayName("Should return true when content and state are equal")
     @Description(
             "Verifies that two snapshots containing identical "
                     + "content and cell state are considered equal."
@@ -158,6 +166,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot equality")
+    @DisplayName("Should return false when content is different")
     @Description(
             "Verifies that snapshots with different cell content "
                     + "are considered unequal even when their "
@@ -182,6 +191,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot equality")
+    @DisplayName("Should return false when state is different")
     @Description(
             "Verifies that snapshots with different cell states "
                     + "are considered unequal even when their "
@@ -205,6 +215,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot hash code")
+    @DisplayName("Should return the same hash code for equal snapshots")
     @Description(
             "Verifies the equals-hashCode contract: "
                     + "equal snapshots must return the same hash code."
@@ -228,6 +239,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot hash code")
+    @DisplayName("Should return a consistent hash code for an unchanged snapshot")
     @Description(
             "Verifies that hashCode() returns a consistent value "
                     + "across multiple calls on the same unchanged snapshot."
@@ -251,6 +263,7 @@ class CellSnapshotTest {
      */
     @ParameterizedTest
     @EnumSource(CellState.class)
+    @DisplayName("Should create a snapshot with every available cell state")
     @Story("Snapshot state support")
     @Description(
             "Verifies that CellSnapshot correctly stores "
@@ -273,6 +286,7 @@ class CellSnapshotTest {
      */
     @ParameterizedTest
     @EnumSource(CellContent.class)
+    @DisplayName("Should create a snapshot with every available cell content")
     @Story("Snapshot content support")
     @Description(
             "Verifies that CellSnapshot correctly stores "
@@ -293,6 +307,7 @@ class CellSnapshotTest {
      */
     @Test
     @Story("Snapshot combinations")
+    @DisplayName("Should support every content and state combination")
     @Description(
             "Verifies that CellSnapshot correctly stores "
                     + "all possible combinations of CellContent "
@@ -312,4 +327,3 @@ class CellSnapshotTest {
         }
     }
 }
-

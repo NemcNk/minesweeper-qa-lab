@@ -3,6 +3,7 @@ package core;
 import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
+import io.qameta.allure.Issue;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
@@ -349,6 +350,8 @@ class BoardStateTest {
      * <p>Verifies that marking a flag as wrong does not change
      * the flagged cell counter.*/
     @Test
+    @Tag("Regression")
+    @Issue("BUG-001")
     @Story("Flag counter regression")
     @DisplayName("Should not change the flag counter when marking a wrong flag")
     @Description(

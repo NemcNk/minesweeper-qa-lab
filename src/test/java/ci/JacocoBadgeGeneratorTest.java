@@ -22,23 +22,29 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Integration tests for {@link JacocoBadgeGenerator}.
  *
- * <p>Verifies JaCoCo XML processing, package coverage thresholds,
- * SVG badge generation and handling of invalid reports.
+ * <p>Verifies JaCoCo XML processing, package grouping,
+ * coverage threshold validation, boundary conditions,
+ * SVG badge generation and invalid report handling.</p>
  *
  * <p>The generator is executed in a separate JVM process
- * to isolate its working directory and filesystem operations.
+ * to isolate its working directory and filesystem operations.</p>
  */
-@Epic("QA Infrastructure")
+@Epic("Quality Assurance")
 @Feature("JaCoCo Badge Generation")
 @Severity(SeverityLevel.CRITICAL)
-@Tag("Integration")
+@Tag("QA")
 class JacocoBadgeGeneratorTest {
 
-    /** Temporary working directory for generator execution. */
+    /** Temporary working directory. */
     @TempDir
     Path tempDirectory;
 
-    /** Package-specific coverage thresholds.
+    /** Configured package names. */
+    private static final String[] PACKAGES = {
+            "core", "logging", "session", "model", "stats"
+    };
+
+    /** Creates valid package coverage counters.
      *
      * @return coverage counters for all configured packages
      */
@@ -86,21 +92,38 @@ class JacocoBadgeGeneratorTest {
 
         xml.append("</report>");
 
-        Path report = directory.resolve(
-                "target/site/jacoco/jacoco.xml"
-        );
-
-        Files.createDirectories(report.getParent());
-        Files.writeString(report, xml.toString());
+        createRawReport(directory, xml.toString());
     }
 
-    /** Creates a JaCoCo XML report without LINE counters.
+    /** Creates a report without LINE counters.
      *
      * @param directory report working directory
      * @throws IOException if the report cannot be written
      */
     private void createReportWithoutLineCounter(
             Path directory
+    ) throws IOException {
+
+        createRawReport(
+                directory,
+                """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <report name="test">
+                    <package name="core"/>
+                </report>
+                """
+        );
+    }
+
+    /** Creates a report with custom XML content.
+     *
+     * @param directory report working directory
+     * @param content XML content
+     * @throws IOException if the report cannot be written
+     */
+    private void createRawReport(
+            Path directory,
+            String content
     ) throws IOException {
 
         Path report = directory.resolve(
@@ -111,27 +134,19 @@ class JacocoBadgeGeneratorTest {
 
         Files.writeString(
                 report,
-                """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <report name="test">
-                    <package name="core"/>
-                </report>
-                """
+                content,
+                StandardCharsets.UTF_8
         );
     }
 
     /** Builds the classpath required by the generator process.
-     *
-     * <p>Includes the production classes directory and the
-     * current test runtime classpath.
      *
      * @return complete process classpath
      */
     private String buildClasspath() {
 
         String productionClasses = Path.of(
-                "target",
-                "classes"
+                "target", "classes"
         ).toAbsolutePath().normalize().toString();
 
         String testClasspath = System.getProperty(
@@ -145,7 +160,7 @@ class JacocoBadgeGeneratorTest {
         );
     }
 
-    /** Executes the JaCoCo badge generator in a separate JVM.
+    /** Executes the JaCoCo generator in a separate JVM.
      *
      * @param directory working directory
      * @return process result
@@ -194,7 +209,7 @@ class JacocoBadgeGeneratorTest {
 
     /** Checks whether the operating system is Windows.
      *
-     * @return true if the operating system is Windows
+     * @return true if Windows
      */
     private boolean isWindows() {
         return System.getProperty("os.name")
@@ -215,7 +230,8 @@ class JacocoBadgeGeneratorTest {
     ) throws IOException {
 
         return Files.readString(
-                directory.resolve(relativePath)
+                directory.resolve(relativePath),
+                StandardCharsets.UTF_8
         );
     }
 
@@ -251,15 +267,14 @@ class JacocoBadgeGeneratorTest {
                 "badges/core-coverage.svg"
         )).exists();
 
-        for (String packageName : validCounters().keySet()) {
+        for (String packageName : PACKAGES) {
             assertThat(tempDirectory.resolve(
                     "badges/jacoco/" + packageName + ".svg"
             )).exists();
         }
     }
 
-    /** Verifies that one hundred percent coverage produces
-     * a green badge.
+    /** Verifies generation of a green badge at one hundred percent.
      *
      * @throws Exception if generator execution fails
      */
@@ -287,17 +302,41 @@ class JacocoBadgeGeneratorTest {
 
         assertThat(result.exitCode()).isZero();
 
-        String coreBadge = readBadge(
+        String badge = readBadge(
                 tempDirectory,
                 "badges/core-coverage.svg"
         );
 
-        assertThat(coreBadge)
+        assertThat(badge)
                 .contains(BadgePalette.GREEN)
                 .contains("100%");
     }
 
-    /** Verifies that coverage below its threshold causes failure.
+    /** Verifies that coverage equal to the threshold passes.
+     *
+     * @throws Exception if generator execution fails
+     */
+    @Test
+    @Story("Coverage threshold validation")
+    @DisplayName("Should pass when package coverage equals threshold")
+    @Description(
+            "Verifies that package coverage exactly equal "
+                    + "to the configured threshold is accepted."
+    )
+    void shouldPassWhenPackageCoverageEqualsThreshold()
+            throws Exception {
+
+        createReport(tempDirectory, validCounters());
+
+        ProcessResult result = runGenerator(tempDirectory);
+
+        assertThat(result.exitCode()).isZero();
+
+        assertThat(result.output())
+                .contains("core: 90%");
+    }
+
+    /** Verifies that coverage below the threshold causes failure.
      *
      * @throws Exception if generator execution fails
      */
@@ -330,19 +369,51 @@ class JacocoBadgeGeneratorTest {
                 .contains("FAIL")
                 .contains("JaCoCo package coverage threshold not met");
 
-        String coreBadge = readBadge(
+        String badge = readBadge(
                 tempDirectory,
                 "badges/jacoco/core.svg"
         );
 
-        assertThat(coreBadge)
+        assertThat(badge)
                 .contains(BadgePalette.YELLOW)
                 .contains("89%");
     }
 
-    /** Verifies that a missing report causes failure.
+    /** Verifies handling of zero percent coverage.
      *
      * @throws Exception if generator execution fails
+     */
+    @Test
+    @Story("Coverage boundary conditions")
+    @DisplayName("Should handle zero percent coverage")
+    @Description(
+            "Verifies that a package with zero covered lines "
+                    + "is processed and fails its coverage threshold."
+    )
+    void shouldHandleZeroPercentCoverage()
+            throws Exception {
+
+        Map<String, int[]> counters = Map.of(
+                "core", new int[]{0, 100},
+                "logging", new int[]{80, 20},
+                "session", new int[]{90, 10},
+                "model", new int[]{90, 10},
+                "stats", new int[]{85, 15}
+        );
+
+        createReport(tempDirectory, counters);
+
+        ProcessResult result = runGenerator(tempDirectory);
+
+        assertThat(result.exitCode()).isNotZero();
+
+        assertThat(result.output())
+                .contains("core: 0%");
+    }
+
+    /** Verifies that a missing report causes failure.
+     *
+     * @throws Exception if process execution fails
      */
     @Test
     @Story("Invalid report handling")
@@ -362,9 +433,58 @@ class JacocoBadgeGeneratorTest {
                 .contains("JaCoCo report not found");
     }
 
+    /** Verifies that an empty XML report causes failure.
+     *
+     * @throws Exception if process execution fails
+     */
+    @Test
+    @Story("Invalid report handling")
+    @DisplayName("Should fail when JaCoCo report is empty")
+    @Description(
+            "Verifies that the generator rejects an empty "
+                    + "JaCoCo XML report."
+    )
+    void shouldFailWhenReportIsEmpty()
+            throws Exception {
+
+        createRawReport(tempDirectory, "");
+
+        ProcessResult result = runGenerator(tempDirectory);
+
+        assertThat(result.exitCode()).isNotZero();
+    }
+
+    /** Verifies that malformed XML causes failure.
+     *
+     * @throws Exception if process execution fails
+     */
+    @Test
+    @Story("Invalid report handling")
+    @DisplayName("Should fail when JaCoCo XML is malformed")
+    @Description(
+            "Verifies that incomplete XML markup is rejected "
+                    + "by the JaCoCo report parser."
+    )
+    void shouldFailWhenXmlIsMalformed()
+            throws Exception {
+
+        createRawReport(
+                tempDirectory,
+                """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <report name="test">
+                    <package name="core">
+                """
+        );
+
+        ProcessResult result = runGenerator(tempDirectory);
+
+        assertThat(result.exitCode()).isNotZero();
+    }
+
     /** Verifies that a missing package causes failure.
      *
-     * @throws Exception if generator execution fails
+     * @throws Exception if process execution fails
      */
     @Test
     @Story("Invalid report handling")
@@ -391,7 +511,7 @@ class JacocoBadgeGeneratorTest {
 
     /** Verifies that a missing LINE counter causes failure.
      *
-     * @throws Exception if generator execution fails
+     * @throws Exception if process execution fails
      */
     @Test
     @Story("Invalid report handling")
@@ -415,7 +535,7 @@ class JacocoBadgeGeneratorTest {
 
     /** Verifies that zero total lines cause failure.
      *
-     * @throws Exception if generator execution fails
+     * @throws Exception if process execution fails
      */
     @Test
     @Story("Invalid report handling")
@@ -440,9 +560,75 @@ class JacocoBadgeGeneratorTest {
                 .contains("Invalid LINE counter");
     }
 
+    /** Verifies that invalid numeric LINE attributes cause failure.
+     *
+     * @throws Exception if process execution fails
+     */
+    @Test
+    @Story("Invalid report handling")
+    @DisplayName("Should fail when LINE counter contains invalid numbers")
+    @Description(
+            "Verifies that non-numeric LINE counter attributes "
+                    + "are rejected."
+    )
+    void shouldFailWhenLineCounterContainsInvalidNumbers()
+            throws Exception {
+
+        createRawReport(
+                tempDirectory,
+                """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <report name="test">
+                    <package name="core">
+                        <counter type="LINE"
+                                 missed="invalid"
+                                 covered="90"/>
+                    </package>
+                </report>
+                """
+        );
+
+        ProcessResult result = runGenerator(tempDirectory);
+
+        assertThat(result.exitCode()).isNotZero();
+    }
+
+    /** Verifies that negative LINE values cause failure.
+     *
+     * @throws Exception if process execution fails
+     */
+    @Test
+    @Story("Invalid report handling")
+    @DisplayName("Should fail when LINE counter contains negative values")
+    @Description(
+            "Verifies that negative LINE counter values "
+                    + "are rejected."
+    )
+    void shouldFailWhenLineCounterContainsNegativeValues()
+            throws Exception {
+
+        createRawReport(
+                tempDirectory,
+                """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <report name="test">
+                    <package name="core">
+                        <counter type="LINE"
+                                 missed="-1"
+                                 covered="90"/>
+                    </package>
+                </report>
+                """
+        );
+
+        ProcessResult result = runGenerator(tempDirectory);
+
+        assertThat(result.exitCode()).isNotZero();
+    }
+
     /** Verifies the structure and content of generated SVG files.
      *
-     * @throws Exception if generator execution fails
+     * @throws Exception if process execution fails
      */
     @Test
     @Story("SVG validation")

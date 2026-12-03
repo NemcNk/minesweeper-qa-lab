@@ -24,15 +24,19 @@ import org.xml.sax.SAXException;
  */
 public final class JacocoBadgeGenerator {
 
+    /** Path to the JaCoCo XML coverage report. */
     private static final Path REPORT =
             Path.of("target/site/jacoco/jacoco.xml");
 
+    /** Directory where package coverage badges are generated. */
     private static final Path OUTPUT_DIRECTORY =
             Path.of("badges/jacoco");
 
+    /** Path to the overall core coverage badge. */
     private static final Path CORE_BADGE =
             Path.of("badges/core-coverage.svg");
 
+    /** Minimum required line coverage percentage for each package. */
     private static final Map<String, Integer> THRESHOLDS =
             createThresholds();
 
@@ -54,8 +58,7 @@ public final class JacocoBadgeGenerator {
         );
     }
 
-    /**
-     * Generates package and overall coverage badges.
+    /** Generates package and overall coverage badges.
      *
      * @param args command-line arguments
      * @throws IOException if a file operation fails
@@ -157,6 +160,13 @@ public final class JacocoBadgeGenerator {
         );
     }
 
+    /** Calculates the percentage of covered lines.
+     *
+     * @param covered number of covered lines
+     * @param total total number of lines
+     * @return coverage percentage rounded to the nearest integer
+     * @throws IllegalStateException if total is zero or negative
+     */
     private static int calculatePercentage(
             int covered,
             int total
@@ -172,9 +182,13 @@ public final class JacocoBadgeGenerator {
         );
     }
 
-    /**
-     * Loads the JaCoCo XML report with external entity processing
+    /** Loads the JaCoCo XML report with external entity processing
      * disabled.
+     *
+     * @return parsed JaCoCo XML document
+     * @throws IOException if the report cannot be read
+     * @throws ParserConfigurationException if XML parser configuration fails
+     * @throws SAXException if XML parsing fails
      */
     private static Document loadReport()
             throws IOException, ParserConfigurationException, SAXException {

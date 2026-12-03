@@ -27,19 +27,25 @@ import org.xml.sax.SAXException;
  */
 public final class PitBadgeGenerator {
 
+    /** Path to the PIT mutation XML report. */
     private static final Path REPORT =
             Path.of("target/pit-reports/mutations.xml");
 
+    /** Directory where package mutation badges are generated. */
     private static final Path OUTPUT_DIRECTORY =
             Path.of("badges/pit");
 
+    /** Path to the overall mutation badge. */
     private static final Path OVERALL_BADGE =
             Path.of("badges/mutation.svg");
 
+    /** Minimum mutation percentage for the green overall badge. */
     private static final int OVERALL_GREEN_THRESHOLD = 90;
 
+    /** Minimum mutation percentage for the yellow overall badge. */
     private static final int OVERALL_YELLOW_THRESHOLD = 80;
 
+    /** Minimum required mutation percentage for each package. */
     private static final Map<String, Integer> THRESHOLDS =
             createThresholds();
 
@@ -345,12 +351,12 @@ public final class PitBadgeGenerator {
     private static boolean isViableUnkilledStatus(String status) {
         return switch (status) {
             case "SURVIVED",
-                 "NO_COVERAGE",
-                 "TIMED_OUT",
-                 "MEMORY_ERROR",
-                 "RUN_ERROR",
-                 "STARTED",
-                 "NOT_STARTED" -> true;
+                    "NO_COVERAGE",
+                    "TIMED_OUT",
+                    "MEMORY_ERROR",
+                    "RUN_ERROR",
+                    "STARTED",
+                    "NOT_STARTED" -> true;
             default -> false;
         };
     }

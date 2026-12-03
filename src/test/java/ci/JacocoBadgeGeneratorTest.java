@@ -15,10 +15,13 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Integration tests for {@link JacocoBadgeGenerator}.
  *
@@ -54,7 +57,7 @@ class JacocoBadgeGeneratorTest {
                 "logging", new int[]{80, 20},
                 "session", new int[]{90, 10},
                 "model", new int[]{90, 10},
-                "stats", new int[]{85, 15}
+                "stats", new int[]{90, 10}
         );
     }
 
@@ -139,28 +142,55 @@ class JacocoBadgeGeneratorTest {
         );
     }
 
-    /** Builds the classpath required by the generator process.
+    /**
+     * Builds the classpath required by the generator process.
      *
      * @return complete process classpath
      */
     private String buildClasspath() {
 
-        String productionClasses = Path.of(
-                "target", "classes"
-        ).toAbsolutePath().normalize().toString();
-
         String testClasspath = System.getProperty(
-                "java.class.path"
+                "surefire.test.class.path",
+                System.getProperty("java.class.path")
         );
 
         return String.join(
                 System.getProperty("path.separator"),
-                productionClasses,
+                Path.of("target", "classes")
+                        .toAbsolutePath()
+                        .normalize()
+                        .toString(),
                 testClasspath
         );
     }
 
+    /** Finds the JaCoCo Java agent argument used by the current JVM.
+     *
+     * @return JaCoCo agent argument
+     */
+    private String getJacocoAgentArgument() {
+
+        return ProcessHandle.current()
+                .info()
+                .arguments()
+                .stream()
+                .flatMap(java.util.Arrays::stream)
+                .filter(argument ->
+                        argument.startsWith("-javaagent:")
+                                && argument.contains("jacoco"))
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "JaCoCo Java agent is not configured"
+                        )
+                );
+    }
+
     /** Executes the JaCoCo generator in a separate JVM.
+     *
+     * <p>The JaCoCo agent configuration is propagated to the
+     * child process to ensure that its execution is included
+     * in the coverage report.</p>
      *
      * @param directory working directory
      * @return process result
@@ -176,14 +206,22 @@ class JacocoBadgeGeneratorTest {
                 isWindows() ? "java.exe" : "java"
         ).toString();
 
-        Process process = new ProcessBuilder(
-                executable,
-                "-cp",
-                buildClasspath(),
-                "ci.JacocoBadgeGenerator"
-        )
+        String agentArgument = getJacocoAgentArgument();
+
+        List<String> command = new ArrayList<>();
+
+        command.add(executable);
+        command.add(agentArgument);
+        command.add("-cp");
+        command.add(buildClasspath());
+        command.add("ci.JacocoBadgeGenerator");
+
+        Path outputFile = directory.resolve("generator-output.txt");
+
+        Process process = new ProcessBuilder(command)
                 .directory(directory.toFile())
                 .redirectErrorStream(true)
+                .redirectOutput(outputFile.toFile())
                 .start();
 
         boolean completed = process.waitFor(
@@ -196,10 +234,12 @@ class JacocoBadgeGeneratorTest {
             process.waitFor();
         }
 
-        String output = new String(
-                process.getInputStream().readAllBytes(),
+        String output = Files.exists(outputFile)
+                ? Files.readString(
+                outputFile,
                 StandardCharsets.UTF_8
-        );
+        )
+                : "";
 
         return new ProcessResult(
                 completed ? process.exitValue() : -1,
@@ -215,6 +255,208 @@ class JacocoBadgeGeneratorTest {
         return System.getProperty("os.name")
                 .toLowerCase()
                 .contains("win");
+    }
+
+    /** Verifies that percentage calculation rejects zero total lines.
+     *
+     * @throws Exception if reflection fails
+     */
+    @Test
+    @Story("Coverage boundary conditions")
+    @DisplayName("Should reject zero total lines during percentage calculation")
+    @Description(
+            "Verifies that calculatePercentage throws "
+                    + "IllegalStateException when total is zero."
+    )
+    void shouldRejectZeroTotalLines() throws Exception {
+
+        var method = JacocoBadgeGenerator.class.getDeclaredMethod(
+                "calculatePercentage",
+                int.class,
+                int.class
+        );
+
+        method.setAccessible(true);
+
+        assertThatThrownBy(() -> method.invoke(null, 0, 0))
+                .isInstanceOf(
+                        java.lang.reflect.InvocationTargetException.class
+                )
+                .hasCauseInstanceOf(IllegalStateException.class)
+                .cause()
+                .hasMessage("Coverage counter contains no lines");
+    }
+
+    /** Verifies that percentage calculation rejects negative total lines.
+     *
+     * @throws Exception if reflection fails
+     */
+    @Test
+    @Story("Coverage boundary conditions")
+    @DisplayName("Should reject negative total lines")
+    void shouldRejectNegativeTotalLines() throws Exception {
+
+        var method = JacocoBadgeGenerator.class.getDeclaredMethod(
+                "calculatePercentage",
+                int.class,
+                int.class
+        );
+
+        method.setAccessible(true);
+
+        assertThatThrownBy(() -> method.invoke(null, 10, -1))
+                .isInstanceOf(
+                        java.lang.reflect.InvocationTargetException.class
+                )
+                .hasCauseInstanceOf(IllegalStateException.class);
+    }
+
+    /** Verifies package search skips unrelated XML nodes.
+     *
+     * @throws Exception if generator execution fails
+     */
+    @Test
+    @Story("XML package parsing")
+    @DisplayName("Should skip unrelated nodes when searching for package")
+    void shouldSkipUnrelatedNodesWhenFindingPackage()
+            throws Exception {
+
+        createRawReport(
+                tempDirectory,
+                """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <report name="test">
+                    <!-- comment node -->
+                    <session name="other"/>
+                    <package name="other"/>
+                    <package name="core">
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="90"/>
+                    </package>
+                    <package name="logging">
+                        <counter type="LINE"
+                                 missed="20"
+                                 covered="80"/>
+                    </package>
+                    <package name="model">
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="90"/>
+                    </package>
+                    <package name="session">
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="90"/>
+                    </package>
+                    <package name="stats">
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="90"/>
+                    </package>
+                </report>
+                """
+        );
+
+        ProcessResult result = runGenerator(tempDirectory);
+
+        assertThat(result.exitCode()).isZero();
+
+        assertThat(result.output())
+                .contains("core: 90%")
+                .contains("logging: 80%");
+    }
+
+    /** Verifies that unrelated XML elements and counters are skipped.
+     *
+     * @throws Exception if generator execution fails
+     */
+    @Test
+    @Story("XML counter parsing")
+    @DisplayName("Should skip unrelated elements and counters")
+    void shouldSkipUnrelatedCounterElements()
+            throws Exception {
+
+        createRawReport(
+                tempDirectory,
+                """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <report name="test">
+                    <package name="core">
+                        <!-- comment node -->
+                        <sourcefile name="Example.java"/>
+                        <counter type="INSTRUCTION"
+                                 missed="5"
+                                 covered="95"/>
+                        <counter type="BRANCH"
+                                 missed="2"
+                                 covered="8"/>
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="90"/>
+                    </package>
+                    <package name="logging">
+                        <counter type="LINE"
+                                 missed="20"
+                                 covered="80"/>
+                    </package>
+                    <package name="session">
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="90"/>
+                    </package>
+                    <package name="model">
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="90"/>
+                    </package>
+                    <package name="stats">
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="90"/>
+                    </package>
+                </report>
+                """
+        );
+
+        ProcessResult result = runGenerator(tempDirectory);
+
+        assertThat(result.exitCode()).isZero();
+
+        assertThat(result.output())
+                .contains("core: 90%");
+    }
+
+    /** Verifies that negative covered values are rejected.
+     *
+     * @throws Exception if generator execution fails
+     */
+    @Test
+    @Story("XML counter validation")
+    @DisplayName("Should reject negative covered lines")
+    void shouldRejectNegativeCoveredLines()
+            throws Exception {
+
+        createRawReport(
+                tempDirectory,
+                """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <report name="test">
+                    <package name="core">
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="-1"/>
+                    </package>
+                </report>
+                """
+        );
+
+        ProcessResult result = runGenerator(tempDirectory);
+
+        assertThat(result.exitCode()).isNotZero();
+
+        assertThat(result.output())
+                .contains("Invalid LINE counter");
     }
 
     /** Reads a generated SVG badge.
@@ -233,6 +475,33 @@ class JacocoBadgeGeneratorTest {
                 directory.resolve(relativePath),
                 StandardCharsets.UTF_8
         );
+    }
+
+    /** Verifies that the utility class constructor cannot be used.
+     *
+     * @throws Exception if reflection fails
+     */
+    @Test
+    @Story("Utility class validation")
+    @DisplayName("Should prevent utility class instantiation")
+    @Description(
+            "Verifies that the private constructor throws "
+                    + "IllegalStateException when invoked through reflection."
+    )
+    void shouldPreventInstantiation() throws Exception {
+
+        var constructor =
+                JacocoBadgeGenerator.class.getDeclaredConstructor();
+
+        constructor.setAccessible(true);
+
+        assertThatThrownBy(constructor::newInstance)
+                .isInstanceOf(
+                        java.lang.reflect.InvocationTargetException.class
+                )
+                .hasCauseInstanceOf(IllegalStateException.class)
+                .cause()
+                .hasMessage("Utility class must not be instantiated");
     }
 
     /** Verifies successful generation of all package badges.
@@ -261,7 +530,7 @@ class JacocoBadgeGeneratorTest {
                 .contains("logging: 80%")
                 .contains("session: 90%")
                 .contains("model: 90%")
-                .contains("stats: 85%");
+                .contains("stats: 90%");
 
         assertThat(tempDirectory.resolve(
                 "badges/core-coverage.svg"
@@ -355,7 +624,7 @@ class JacocoBadgeGeneratorTest {
                 "logging", new int[]{80, 20},
                 "session", new int[]{90, 10},
                 "model", new int[]{90, 10},
-                "stats", new int[]{85, 15}
+                "stats", new int[]{90, 10}
         );
 
         createReport(tempDirectory, counters);
@@ -398,7 +667,7 @@ class JacocoBadgeGeneratorTest {
                 "logging", new int[]{80, 20},
                 "session", new int[]{90, 10},
                 "model", new int[]{90, 10},
-                "stats", new int[]{85, 15}
+                "stats", new int[]{90, 10}
         );
 
         createReport(tempDirectory, counters);

@@ -276,4 +276,30 @@ class BadgePaletteTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Invalid color thresholds");
     }
+
+    /** Verifies that the utility class cannot be instantiated.
+     *
+     * @throws Exception if reflection fails
+     */
+    @Test
+    @Story("Utility class validation")
+    @org.junit.jupiter.api.DisplayName(
+            "Should prevent utility class instantiation"
+    )
+    @Description(
+            "Verifies that the private constructor throws "
+                    + "IllegalStateException when invoked."
+    )
+    void shouldPreventInstantiation() throws Exception {
+
+        var constructor = BadgePalette.class.getDeclaredConstructor();
+
+        constructor.setAccessible(true);
+
+        assertThatThrownBy(constructor::newInstance)
+                .isInstanceOf(java.lang.reflect.InvocationTargetException.class)
+                .hasCauseInstanceOf(IllegalStateException.class)
+                .cause()
+                .hasMessage("Utility class must not be instantiated");
+    }
 }

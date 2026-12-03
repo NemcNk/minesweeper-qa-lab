@@ -10,6 +10,7 @@ import io.qameta.allure.Story;
 import model.Coord;
 import model.Difficulty;
 import model.GameState;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -148,6 +149,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Result persistence")
+    @DisplayName("Lost game is stored and survives application restart")
     @Description(
             "Verifies that losing a game stores one loss in the "
                     + "JSON statistics repository and that the result "
@@ -173,6 +175,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Difficulty statistics isolation")
+    @DisplayName("Other difficulty statistics remain unchanged")
     @Description(
             "Verifies that completing a game on EASY updates only "
                     + "EASY statistics and leaves all other difficulty "
@@ -196,6 +199,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Victory statistics")
+    @DisplayName("Won game is stored with its completion time")
     @Description(
             "Verifies that winning a game stores one victory "
                     + "and correctly records the elapsed time "
@@ -216,6 +220,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Timeout statistics")
+    @DisplayName("Timeout is recorded as a game loss")
     @Description(
             "Verifies that reaching the time limit changes the "
                     + "game state to TIMEOUT and records the result "
@@ -238,6 +243,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Finished session protection")
+    @DisplayName("Actions after game completion do not change statistics")
     @Description(
             "Verifies that additional clicks, flag operations "
                     + "and timer ticks after a game has ended "
@@ -263,6 +269,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Statistics accumulation")
+    @DisplayName("Game results accumulate across application restarts")
     @Description(
             "Verifies that results from multiple game sessions "
                     + "are accumulated correctly and persist "
@@ -282,6 +289,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Best time tracking")
+    @DisplayName("Best completion time changes only when a faster victory occurs")
     @Description(
             "Verifies that a slower victory does not replace "
                     + "the existing best time, while a faster "
@@ -306,6 +314,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Session restart")
+    @DisplayName("Restarting a session stores every completed game")
     @Description(
             "Verifies that completing a lost game, restarting "
                     + "the same GameSession and winning another game "
@@ -330,6 +339,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Unfinished game handling")
+    @DisplayName("Abandoned unfinished game is not stored")
     @Description(
             "Verifies that disposing an unfinished game session "
                     + "does not persist any result and does not "
@@ -353,6 +363,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Unfinished game handling")
+    @DisplayName("Restarting an unfinished game does not store a result")
     @Description(
             "Verifies that restarting a game before it finishes "
                     + "does not create a statistics file or "
@@ -375,6 +386,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Statistics reset")
+    @DisplayName("Reset removes previously stored game results")
     @Description(
             "Verifies that resetting the statistics repository "
                     + "removes previously stored wins and losses "
@@ -400,6 +412,7 @@ class GameSessionStatsIntegrationTest {
      */
     @Test
     @Story("Random game statistics")
+    @DisplayName("Random game result is stored exactly once")
     @Description(
             "Verifies that a game using RandomGameFactory is "
                     + "persisted exactly once after completion, "
@@ -436,3 +449,4 @@ class GameSessionStatsIntegrationTest {
         assertThat(stored.wins()).isEqualTo(result == GameState.WON ? 1 : 0);
     }
 }
+

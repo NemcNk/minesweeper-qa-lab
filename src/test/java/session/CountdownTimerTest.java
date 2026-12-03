@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -50,6 +51,7 @@ class CountdownTimerTest {
      */
     @Test
     @Story("Timer initialization")
+    @DisplayName("Should reject a non-positive time limit")
     @Description(
             "Verifies that creating a countdown timer with "
                     + "a zero time limit throws IllegalArgumentException."
@@ -65,6 +67,7 @@ class CountdownTimerTest {
      */
     @Test
     @Story("Countdown execution")
+    @DisplayName("Should report the remaining time after every tick")
     @Description(
             "Verifies that each timer tick decreases the remaining "
                     + "time, reports the updated value and correctly "
@@ -88,6 +91,7 @@ class CountdownTimerTest {
      */
     @Test
     @Story("Timer expiration")
+    @DisplayName("Should expire exactly once at zero and stop the ticker")
     @Description(
             "Verifies that the timer reports zero seconds, "
                     + "invokes the expiration callback exactly once "
@@ -111,6 +115,7 @@ class CountdownTimerTest {
      */
     @Test
     @Story("Timer pause and resume")
+    @DisplayName("Should pause countdown and resume from the remaining time")
     @Description(
             "Verifies that pausing prevents countdown updates "
                     + "and resuming continues the countdown "
@@ -137,6 +142,7 @@ class CountdownTimerTest {
      */
     @Test
     @Story("Timer reset")
+    @DisplayName("Should restore the initial time and notify the listener on reset")
     @Description(
             "Verifies that resetting the timer restores its "
                     + "initial duration, reports the restored time "
@@ -160,6 +166,7 @@ class CountdownTimerTest {
      */
     @Test
     @Story("Timer stopping")
+    @DisplayName("Should prevent further countdown notifications after stopping")
     @Description(
             "Verifies that stopping the countdown timer "
                     + "prevents subsequent ticks from generating "
@@ -176,4 +183,5 @@ class CountdownTimerTest {
         assertThat(ticks).isEmpty();
     }
 }
+
 

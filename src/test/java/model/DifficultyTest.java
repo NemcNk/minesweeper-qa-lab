@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,6 +32,7 @@ public class DifficultyTest {
      */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
+    @DisplayName("Should provide a non-blank title for every difficulty")
     @Story("Difficulty properties")
     @Description(
             "Verifies that every difficulty level provides "
@@ -46,6 +48,7 @@ public class DifficultyTest {
      */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
+    @DisplayName("Should define a positive board size for every difficulty")
     @Story("Difficulty properties")
     @Description(
             "Verifies that every difficulty level defines "
@@ -62,6 +65,7 @@ public class DifficultyTest {
      */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
+    @DisplayName("Should define a valid bomb count for every difficulty")
     @Story("Difficulty properties")
     @Description(
             "Verifies that every difficulty level has a positive "
@@ -81,6 +85,7 @@ public class DifficultyTest {
      */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
+    @DisplayName("Should create a matching game configuration for every difficulty")
     @Story("Difficulty configuration")
     @Description(
             "Verifies that createConfig() returns a non-null GameConfig "
@@ -101,6 +106,7 @@ public class DifficultyTest {
      */
     @Test
     @Story("Difficulty titles")
+    @DisplayName("Should return the expected title for every difficulty")
     @Description(
             "Verifies the exact display titles for all difficulty levels: "
                     + "Easy, Medium, Hard, Expert and God."
@@ -119,6 +125,7 @@ public class DifficultyTest {
      */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
+    @DisplayName("Should define a positive time limit for every difficulty")
     @Story("Difficulty time limits")
     @Description(
             "Verifies that every difficulty level defines "
@@ -135,6 +142,7 @@ public class DifficultyTest {
      */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
+    @DisplayName("Should have the expected parameters for every difficulty")
     @Story("Difficulty configuration")
     @Description(
             "Verifies the exact expected board size, bomb count "
@@ -170,4 +178,5 @@ public class DifficultyTest {
         }
     }
 }
+
 

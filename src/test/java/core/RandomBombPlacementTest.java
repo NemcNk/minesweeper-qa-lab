@@ -7,7 +7,7 @@ import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import model.Coord;
-
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -39,6 +39,7 @@ class RandomBombPlacementTest {
      */
     @Test
     @Story("Bomb placement boundaries")
+    @DisplayName("Should accept the maximum number of bombs outside the safe area")
     @Description(
             "Verifies that the maximum allowed number of bombs "
                     + "can be placed when all cells outside the "
@@ -57,6 +58,7 @@ class RandomBombPlacementTest {
      */
     @Test
     @Story("Bomb distribution")
+    @DisplayName("Should distribute bombs randomly instead of selecting the first available cells")
     @Description(
             "Verifies that generated bomb coordinates are not "
                     + "simply the first available cells in board order, "
@@ -80,6 +82,7 @@ class RandomBombPlacementTest {
      */
     @Test
     @Story("Bomb placement")
+    @DisplayName("Should place exactly the requested number of bombs within the board")
     @Description(
             "Verifies that the placement algorithm generates "
                     + "exactly the requested number of bombs "
@@ -99,6 +102,7 @@ class RandomBombPlacementTest {
      */
     @Test
     @Story("Safe area protection")
+    @DisplayName("Should keep the entire safe area free of bombs")
     @Description(
             "Verifies that bomb placement excludes every coordinate "
                     + "belonging to the safe area around the first click."
@@ -120,6 +124,7 @@ class RandomBombPlacementTest {
      */
     @Test
     @Story("Deterministic bomb placement")
+    @DisplayName("Should produce identical bomb layouts for the same random seed")
     @Description(
             "Verifies that two placement operations using identical "
                     + "random seeds, board dimensions and safe coordinates "
@@ -141,6 +146,7 @@ class RandomBombPlacementTest {
      */
     @Test
     @Story("Bomb placement validation")
+    @DisplayName("Should reject a bomb count exceeding the available safe-area cells")
     @Description(
             "Verifies that attempting to place more bombs than "
                     + "the available cells outside the safe area "
@@ -156,4 +162,5 @@ class RandomBombPlacementTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }
+
 

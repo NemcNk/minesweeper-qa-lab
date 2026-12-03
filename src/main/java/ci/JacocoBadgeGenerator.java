@@ -47,7 +47,7 @@ public final class JacocoBadgeGenerator {
         thresholds.put("logging", 80);
         thresholds.put("session", 90);
         thresholds.put("model", 90);
-        thresholds.put("stats", 85);
+        thresholds.put("stats", 90);
 
         return thresholds;
     }

@@ -33,6 +33,7 @@
         <testfx.version>4.0.18</testfx.version>
         <monocle.version>21.0.2</monocle.version>
 
+        <jacoco.version>0.8.16</jacoco.version>
     </properties>
 
     <dependencyManagement>
@@ -121,6 +122,15 @@
             <groupId>org.testfx</groupId>
             <artifactId>openjfx-monocle</artifactId>
             <version>${monocle.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- JaCoCo Agent for child JVM processes -->
+        <dependency>
+            <groupId>org.jacoco</groupId>
+            <artifactId>org.jacoco.agent</artifactId>
+            <version>${jacoco.version}</version>
+            <classifier>runtime</classifier>
             <scope>test</scope>
         </dependency>
 
@@ -252,6 +262,7 @@
                 <version>3.6.1</version>
                 <configuration>
                     <useModulePath>true</useModulePath>
+                    <argLine>@{argLine}</argLine>
                 </configuration>
             </plugin>
 
@@ -259,23 +270,57 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.16</version>
+                <version>${jacoco.version}</version>
 
                 <executions>
+
+                    <!-- Instrument the Maven test JVM -->
                     <execution>
+                        <id>prepare-agent</id>
+                        <phase>initialize</phase>
                         <goals>
                             <goal>prepare-agent</goal>
                         </goals>
                     </execution>
 
+                    <!-- Merge parent and child JVM coverage -->
+                    <execution>
+                        <id>merge-coverage-data</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>merge</goal>
+                        </goals>
+                        <configuration>
+                            <fileSets>
+                                <fileSet>
+                                    <directory>${project.build.directory}</directory>
+                                    <includes>
+                                        <include>jacoco.exec</include>
+                                        <include>jacoco-child-*.exec</include>
+                                    </includes>
+                                </fileSet>
+                            </fileSets>
+                            <destFile>
+                                ${project.build.directory}/jacoco-merged.exec
+                            </destFile>
+                        </configuration>
+                    </execution>
+
+                    <!-- Generate HTML and XML reports -->
                     <execution>
                         <id>report</id>
                         <phase>verify</phase>
                         <goals>
                             <goal>report</goal>
                         </goals>
+                        <configuration>
+                            <dataFile>
+                                ${project.build.directory}/jacoco-merged.exec
+                            </dataFile>
+                        </configuration>
                     </execution>
 
+                    <!-- Check coverage thresholds -->
                     <execution>
                         <id>check</id>
                         <phase>verify</phase>
@@ -283,6 +328,10 @@
                             <goal>check</goal>
                         </goals>
                         <configuration>
+                            <dataFile>
+                                ${project.build.directory}/jacoco-merged.exec
+                            </dataFile>
+
                             <rules>
                                 <rule>
                                     <element>PACKAGE</element>
@@ -302,6 +351,7 @@
                                         </limit>
                                     </limits>
                                 </rule>
+
                                 <rule>
                                     <element>PACKAGE</element>
                                     <includes>
@@ -320,6 +370,7 @@
                                         </limit>
                                     </limits>
                                 </rule>
+
                                 <rule>
                                     <element>PACKAGE</element>
                                     <includes>
@@ -357,6 +408,7 @@
                                         </limit>
                                     </limits>
                                 </rule>
+
                                 <rule>
                                     <element>PACKAGE</element>
                                     <includes>
@@ -378,6 +430,7 @@
                             </rules>
                         </configuration>
                     </execution>
+
                 </executions>
             </plugin>
 

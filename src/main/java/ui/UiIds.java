@@ -90,7 +90,8 @@ public final class UiIds {
      * @param y row index, starting from 0
      * @return unique identifier of the specified board cell
      */
-    public static String cell(int x, int y) {
+    public static String cell(int x, int y)
+    {
         return "cell-" + x + "-" + y;
     }
 
@@ -102,7 +103,8 @@ public final class UiIds {
      * @param difficulty selected game difficulty
      * @return identifier of the corresponding difficulty button
      */
-    public static String difficultyButton(Difficulty difficulty) {
+    public static String difficultyButton(Difficulty difficulty)
+    {
         return "difficulty-" + name(difficulty);
     }
 
@@ -113,7 +115,8 @@ public final class UiIds {
      *
      * @param difficulty game difficulty
      * @return identifier of the wins value.*/
-    public static String statsWins(Difficulty difficulty) {
+    public static String statsWins(Difficulty difficulty)
+    {
         return "stats-" + name(difficulty) + "-wins";
     }
 
@@ -124,7 +127,8 @@ public final class UiIds {
      *
      * @param difficulty game difficulty
      * @return identifier of the losses value.*/
-    public static String statsLosses(Difficulty difficulty) {
+    public static String statsLosses(Difficulty difficulty)
+    {
         return "stats-" + name(difficulty) + "-losses";
     }
 
@@ -135,7 +139,8 @@ public final class UiIds {
      *
      * @param difficulty game difficulty
      * @return identifier of the best time value.*/
-    public static String statsBestTime(Difficulty difficulty) {
+    public static String statsBestTime(Difficulty difficulty)
+    {
         return "stats-" + name(difficulty) + "-best";
     }
 
@@ -144,7 +149,8 @@ public final class UiIds {
      *
      * @param difficulty game difficulty
      * @return lowercase difficulty name.*/
-    private static String name(Difficulty difficulty) {
+    private static String name(Difficulty difficulty)
+    {
         return difficulty.name().toLowerCase(Locale.ROOT);
     }
 }

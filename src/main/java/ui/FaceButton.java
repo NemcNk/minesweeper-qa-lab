@@ -5,6 +5,7 @@ import javafx.animation.ScaleTransition;
 import javafx.scene.Cursor;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.MouseButton;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.RadialGradient;
@@ -60,17 +61,24 @@ public final class FaceButton extends Canvas {
         setCursor(Cursor.HAND);
 
         setOnMousePressed(event -> {
-            setScaleX(0.92);
-            setScaleY(0.92);
+            if (event.getButton() == MouseButton.PRIMARY) {
+                setScaleX(0.92);
+                setScaleY(0.92);
+            }
         });
 
         setOnMouseReleased(event -> {
-            setScaleX(1);
-            setScaleY(1);
+            if (event.getButton() == MouseButton.PRIMARY) {
+                setScaleX(1);
+                setScaleY(1);
+            }
         });
 
-        setOnMouseClicked(event -> restartAction.run());
-
+        setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY) {
+                restartAction.run();
+            }
+        });
         draw();
     }
 

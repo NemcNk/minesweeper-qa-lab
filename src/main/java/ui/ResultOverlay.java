@@ -11,6 +11,8 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
+import java.util.Locale;
+
 /** Displays the victory or defeat screen over the game.*/
 public final class ResultOverlay extends StackPane {
 
@@ -146,7 +148,12 @@ public final class ResultOverlay extends StackPane {
         subtitleLabel.setText(subtitle);
 
         timeValueLabel.setText(
-                String.format("%02d:%02d", seconds / 60, seconds % 60)
+                String.format(
+                        Locale.ROOT,
+                        "%02d:%02d",
+                        seconds / 60,
+                        seconds % 60
+                )
         );
 
         // Set the primary button text according to the game result.

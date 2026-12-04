@@ -278,6 +278,7 @@ public final class GameSession {
         finish(state);
     }
 
+
     // The result is stored once: the "finished" flag blocks a second call
     // until the next restart.
     private void finish(GameState state) {
@@ -290,10 +291,18 @@ public final class GameSession {
                 timer.getElapsedSeconds()
         );
 
-        if (result.isWon()) {
-            stats.recordWin(difficulty, result.elapsedSeconds());
-        } else {
-            stats.recordLoss(difficulty);
+        try {
+            if (result.isWon()) {
+                stats.recordWin(difficulty, result.elapsedSeconds());
+            } else {
+                stats.recordLoss(difficulty);
+            }
+        } catch (RuntimeException e) {
+            System.getLogger(GameSession.class.getName()).log(
+                    System.Logger.Level.WARNING,
+                    "Cannot record game statistics",
+                    e
+            );
         }
 
         listener.pauseAvailabilityChanged(false);

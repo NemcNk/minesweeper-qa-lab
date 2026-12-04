@@ -1,5 +1,6 @@
 package ui;
 
+import java.util.Locale;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.function.BooleanSupplier;
@@ -237,7 +238,12 @@ public final class StatisticsView extends VBox {
         int value = seconds.getAsInt();
 
         // Convert seconds into minutes and remaining seconds.
-        return String.format("%d:%02d", value / 60, value % 60);
+        return String.format(
+                Locale.ROOT,
+                "%d:%02d",
+                value / 60,
+                value % 60
+        );
     }
 }
 

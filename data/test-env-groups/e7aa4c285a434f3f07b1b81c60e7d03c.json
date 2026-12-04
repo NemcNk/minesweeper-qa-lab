@@ -1,0 +1,1 @@
+{"id":"e7aa4c285a434f3f07b1b81c60e7d03c","fullName":"core.GameTest.firstClickIsAlwaysSafeAndBombCountIsExact","name":"Should keep the first click safe and generate the exact bomb count for every difficulty [3] HARD","status":"passed","testResultsByEnv":{"default":"5666b1f0be6d003c583fe78c77439593"}}

@@ -1,0 +1,1 @@
+{"id":"2c300edc22aa898df519192d3e9add64","fullName":"core.MatrixTest.nullValuesAreRejected","name":"Should reject null values assigned to matrix cells","status":"passed","testResultsByEnv":{"default":"541bace2d37732d23908dad81f581b2c"}}

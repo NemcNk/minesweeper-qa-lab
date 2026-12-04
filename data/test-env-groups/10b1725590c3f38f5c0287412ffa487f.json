@@ -1,0 +1,1 @@
+{"id":"10b1725590c3f38f5c0287412ffa487f","fullName":"stats.JsonStatsRepositoryTest.rootThatIsNotAnObjectIsTreatedAsDamagedFile","name":"Should reject JSON root that is not an object","status":"passed","testResultsByEnv":{"default":"9dd857a456ef382cdba45743a55c71e6"}}

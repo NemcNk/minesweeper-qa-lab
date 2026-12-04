@@ -1,0 +1,1 @@
+{"id":"8bbbb1b158c4b427af5647212da8423b","fullName":"core.GameTest.chordWithWrongFlagOpensBombAndLoses","name":"Should lose the game when a chord opens a bomb due to a wrong flag","status":"passed","testResultsByEnv":{"default":"9cad3bf378398f8492966cb86fc0da64"}}

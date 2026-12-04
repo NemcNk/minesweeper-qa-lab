@@ -1,0 +1,1 @@
+{"id":"ed4f53abe60b3bf2d4ffaa9304050142","fullName":"session.GameSessionTest.pauseStopsTimerAndBlocksClicksUntilResume","name":"Should stop timer and block clicks while paused","status":"passed","testResultsByEnv":{"default":"8263f7c3f3ec43a9ee4df286afdfd104"}}

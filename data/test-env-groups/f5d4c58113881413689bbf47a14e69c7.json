@@ -1,0 +1,1 @@
+{"id":"f5d4c58113881413689bbf47a14e69c7","fullName":"stats.JsonStatsRepositoryTest.failedMoveIsLoggedAndTemporaryFileIsDeleted","name":"Should log an error when statistics cannot be saved","status":"passed","testResultsByEnv":{"default":"f062f653c4e62136dc20856e2b63fd27"}}

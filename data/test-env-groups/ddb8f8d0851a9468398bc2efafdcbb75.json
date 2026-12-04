@@ -1,0 +1,1 @@
+{"id":"ddb8f8d0851a9468398bc2efafdcbb75","fullName":"stats.JsonStatsRepositoryTest.atomicMoveFallsBackToRegularMove","name":"Should fall back to regular move when atomic move is unsupported","status":"passed","testResultsByEnv":{"default":"5c221b16819fdc560bb1c4fb27c387d9"}}

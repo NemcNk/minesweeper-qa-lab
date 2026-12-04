@@ -1,0 +1,1 @@
+{"id":"daefeda22696f7c80aaa45864b0e3f6d","fullName":"model.CellSnapshotTest.shouldReturnFalseWhenComparingWithNull","name":"Should return false when comparing a snapshot with null","status":"passed","testResultsByEnv":{"default":"dee036b3e184584b0148ad52afbac389"}}

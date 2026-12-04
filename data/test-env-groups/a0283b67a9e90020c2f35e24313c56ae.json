@@ -1,0 +1,1 @@
+{"id":"a0283b67a9e90020c2f35e24313c56ae","fullName":"stats.JsonStatsRepositoryTest.wrongVersionTypeIsTreatedAsDamagedFile","name":"Should reject non-integer format version","status":"passed","testResultsByEnv":{"default":"8e50c26494969f1ceb72eaabacd83b18"}}

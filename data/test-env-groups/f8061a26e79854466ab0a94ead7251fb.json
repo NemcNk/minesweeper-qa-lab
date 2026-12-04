@@ -1,0 +1,1 @@
+{"id":"f8061a26e79854466ab0a94ead7251fb","fullName":"session.GameResultTest.shouldThrowExceptionWhenGameIsPlaying","name":"Should reject a result for a game that is still in progress","status":"passed","testResultsByEnv":{"default":"c145e1e497f8a10cd02b0e284e195904"}}

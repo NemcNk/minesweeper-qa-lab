@@ -1,0 +1,1 @@
+{"id":"35f3eee4e567390ce3624c467fea80dc","fullName":"stats.JsonStatsRepositoryTest.missingStatsIsTreatedAsDamagedFile","name":"Should reject JSON without statistics object","status":"passed","testResultsByEnv":{"default":"d3d06aaa4d25192e2f2d34e611697b14"}}

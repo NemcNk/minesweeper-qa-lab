@@ -1,0 +1,1 @@
+{"id":"abdec3e1722f77fde6f621c5d487c57b","fullName":"core.GameTest.getCellOutsideBoardThrows","name":"Should throw an exception when requesting a cell outside the board","status":"passed","testResultsByEnv":{"default":"8d3a04319d1fd42501047f33f31becc0"}}

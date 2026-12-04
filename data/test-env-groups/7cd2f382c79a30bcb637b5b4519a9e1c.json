@@ -1,0 +1,1 @@
+{"id":"7cd2f382c79a30bcb637b5b4519a9e1c","fullName":"core.MatrixTest.asksSupplierOncePerCell","name":"Should invoke the value supplier exactly once per cell","status":"passed","testResultsByEnv":{"default":"b908eafe63e4da13fe09b8386fe145bd"}}

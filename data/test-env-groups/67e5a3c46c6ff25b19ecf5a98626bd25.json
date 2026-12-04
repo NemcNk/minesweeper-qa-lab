@@ -1,0 +1,1 @@
+{"id":"67e5a3c46c6ff25b19ecf5a98626bd25","fullName":"stats.JsonStatsRepositoryTest.nonObjectStatsIsTreatedAsDamagedFile","name":"Should reject non-object statistics field","status":"passed","testResultsByEnv":{"default":"4b109b7dfe5accfa3258fde9a31f2dac"}}

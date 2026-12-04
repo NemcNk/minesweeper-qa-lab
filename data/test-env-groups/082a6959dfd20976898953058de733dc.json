@@ -1,0 +1,1 @@
+{"id":"082a6959dfd20976898953058de733dc","fullName":"core.GameTest.timeoutAfterLosingDoesNotChangeState","name":"Should preserve the LOST_BOMB state after timeout","status":"passed","testResultsByEnv":{"default":"6259fd1f59798990851bfd1c4906a418"}}

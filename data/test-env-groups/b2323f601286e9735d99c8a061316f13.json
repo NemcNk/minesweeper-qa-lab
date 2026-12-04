@@ -1,0 +1,1 @@
+{"id":"b2323f601286e9735d99c8a061316f13","fullName":"core.RandomBombPlacementTest.sameSeedGivesSameLayout","name":"Should produce identical bomb layouts for the same random seed","status":"passed","testResultsByEnv":{"default":"63f2365a52b9eb385db264c1c717904f"}}

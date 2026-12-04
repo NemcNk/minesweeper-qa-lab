@@ -57,6 +57,15 @@ class JsonStatsRepositoryResetTest {
         return new JsonStatsRepository(file(), logger);
     }
 
+    private boolean hasCorruptBackup() throws IOException {
+        try (var files = Files.list(dir)) {
+            return files.anyMatch(path ->
+                    path.getFileName().toString()
+                            .startsWith("statistics.json.corrupt.")
+            );
+        }
+    }
+
     @Test
     @DisplayName("Should clear statistics for every difficulty")
     @Story("Statistics reset")
@@ -217,8 +226,7 @@ class JsonStatsRepositoryResetTest {
 
         repository.reset();
 
-        assertThat(Files.exists(dir.resolve("statistics.json.corrupt")))
-                .isTrue();
+        assertThat(hasCorruptBackup()).isTrue();
         assertThat(open().get(Difficulty.EASY))
                 .isEqualTo(DifficultyStats.EMPTY);
 

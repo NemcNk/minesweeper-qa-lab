@@ -130,16 +130,6 @@ public final class MainMenuView extends VBox {
         playButton.setMaxWidth(Double.MAX_VALUE);
         applyCompactSize(playButton);
 
-        // Start the selected game after the icon explosion animation.
-        playButton.setOnAction(event -> {
-            if (selectedDifficulty == null) {
-                return;
-            }
-
-            Difficulty chosen = selectedDifficulty;
-            iconContainer.explodeThen(() -> onPlay.accept(chosen));
-        });
-
         // Create and configure the button for opening game statistics.
         Button statsButton = new Button("View Statistics");
 
@@ -159,6 +149,21 @@ public final class MainMenuView extends VBox {
 
         statsButton.setGraphic(chartIcon);
         statsButton.setGraphicTextGap(10);
+
+        // Start the selected game after the icon explosion animation.
+        // Both action buttons are disabled while the animation is running.
+        playButton.setOnAction(event -> {
+            if (selectedDifficulty == null || playButton.isDisabled()) {
+                return;
+            }
+
+            Difficulty chosen = selectedDifficulty;
+
+            playButton.setDisable(true);
+            statsButton.setDisable(true);
+
+            iconContainer.explodeThen(() -> onPlay.accept(chosen));
+        });
 
         // Open the statistics view when the button is clicked.
         statsButton.setOnAction(event -> onViewStatistics.run());

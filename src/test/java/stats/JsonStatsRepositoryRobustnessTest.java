@@ -14,6 +14,8 @@ import org.junit.jupiter.api.io.TempDir;
 import support.RecordingLogger;
 
 import java.io.IOException;
+import java.nio.file.CopyOption;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.OptionalInt;
@@ -49,6 +51,23 @@ class JsonStatsRepositoryRobustnessTest {
      */
     private Path file() {
         return dir.resolve("statistics.json");
+    }
+
+    private static final class FailingMoveOperations
+            implements StatsFileOperations {
+
+        @Override
+        public void move(
+                Path source,
+                Path target,
+                CopyOption... options
+        ) throws IOException {
+            throw new FileSystemException(
+                    source.toString(),
+                    target.toString(),
+                    "Simulated move failure"
+            );
+        }
     }
 
     @Test
@@ -201,32 +220,30 @@ class JsonStatsRepositoryRobustnessTest {
     @DisplayName("Should log failure to move damaged file without throwing exception")
     @Story("Statistics recovery")
     @Description(
-            "Verifies that when a damaged statistics file cannot "
-                    + "be moved to its backup location, the repository "
-                    + "logs both the read and backup failures, "
-                    + "does not throw an exception and returns empty "
-                    + "statistics."
+            "Verifies that a failure to move a damaged statistics file "
+                    + "is logged without throwing an exception."
     )
     void failureToMoveDamagedFileAsideIsLoggedAndDoesNotThrow()
             throws IOException {
 
         Files.writeString(file(), "{not json");
 
-        // a non-empty directory occupies the backup name
-        Path backup = dir.resolve("statistics.json.corrupt");
-        Files.createDirectory(backup);
-        Files.writeString(backup.resolve("keep.txt"), "x");
-
-        JsonStatsRepository repository =
-                new JsonStatsRepository(file(), recorder);
+        JsonStatsRepository repository = new JsonStatsRepository(
+                file(),
+                recorder,
+                new FailingMoveOperations()
+        );
 
         assertThat(repository.get(Difficulty.EASY))
                 .isEqualTo(DifficultyStats.EMPTY);
+
         assertThat(recorder.lines).hasSize(2);
         assertThat(recorder.lines.get(0))
                 .startsWith("WARNING Cannot read statistics from");
         assertThat(recorder.lines.get(1))
                 .startsWith("WARNING Cannot move the damaged file aside");
+
+        assertThat(file()).exists();
     }
 }
 

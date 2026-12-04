@@ -36,20 +36,31 @@ public final class BoardView {
      */
     private final BiConsumer<Coord, MouseEvent> clickHandler;
 
-    /** Creates a board view and initializes all cell components.
+    /**
+     * Creates a board view and initializes all cell components.
+     *
      * @param board the board data source
      * @param cellSize the size of each cell in pixels
-     * @param clickHandler the handler for cell click events*/
+     * @param clickHandler the handler for cell click events
+     * @throws NullPointerException if board or clickHandler is null
+     * @throws IllegalArgumentException if cellSize is not positive
+     */
     public BoardView(
             BoardReader board,
             int cellSize,
             BiConsumer<Coord, MouseEvent> clickHandler
     ) {
-        this.board = board;
-        this.cellSize = cellSize;
-        this.clickHandler = clickHandler;
+        this.board = java.util.Objects.requireNonNull(board);
+        this.clickHandler = java.util.Objects.requireNonNull(clickHandler);
 
-        // Initialize the cell array using the board dimensions.
+        if (cellSize <= 0) {
+            throw new IllegalArgumentException(
+                    "Cell size must be positive"
+            );
+        }
+
+        this.cellSize = cellSize;
+
         cells = new CellView[board.getColumns()][board.getRows()];
 
         createBoard();

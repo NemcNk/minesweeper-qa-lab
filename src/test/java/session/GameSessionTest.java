@@ -597,6 +597,29 @@ class GameSessionTest {
         assertThat(stats.wins).isEmpty();
     }
 
+    StatsRepository failingStats = new StatsRepository() {
+
+        @Override
+        public void recordWin(Difficulty difficulty, int seconds) {
+            throw new IllegalStateException("Save failed");
+        }
+
+        @Override
+        public void recordLoss(Difficulty difficulty) {
+            throw new IllegalStateException("Save failed");
+        }
+
+        @Override
+        public DifficultyStats get(Difficulty difficulty) {
+            return DifficultyStats.EMPTY;
+        }
+
+        @Override
+        public void reset() {
+            // Nothing to reset.
+        }
+    };
+
     // Dispose
 
     @Test
@@ -625,6 +648,21 @@ class GameSessionTest {
         assertThat(stateOf(session, 1, 0)).isEqualTo(CellState.CLOSED);
         assertThat(stats.losses).isZero();
         assertThat(stats.wins).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Should allow disposing session more than once")
+    void disposeCanBeCalledMultipleTimes() {
+
+        GameSession session = session2x2();
+
+        session.leftClick(at(1, 1));
+
+        session.dispose();
+        session.dispose();
+
+        assertThat(ticker.isRunning()).isFalse();
+        assertThat(session.isPauseAvailable()).isFalse();
     }
 
     // Test doubles

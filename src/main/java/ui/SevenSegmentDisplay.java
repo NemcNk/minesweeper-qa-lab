@@ -5,6 +5,8 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.paint.Color;
 
+import java.util.Locale;
+
 /** A seven-segment LED display for showing numbers and time.
  */
 public final class SevenSegmentDisplay extends Canvas {
@@ -115,6 +117,7 @@ public final class SevenSegmentDisplay extends Canvas {
 
         // Format the number with leading zeros when necessary.
         String text = String.format(
+                Locale.ROOT,
                 "%0" + digits + "d",
                 value
         );
@@ -135,6 +138,7 @@ public final class SevenSegmentDisplay extends Canvas {
 
         // Format the time with two digits for the seconds component.
         String timeText = String.format(
+                Locale.ROOT,
                 "%d%02d",
                 minutes,
                 seconds
@@ -229,7 +233,7 @@ public final class SevenSegmentDisplay extends Canvas {
             char character = text.charAt(i);
 
             // Skip empty positions without drawing a digit.
-            if (character == ' ') {
+            if (character < '0' || character > '9') {
                 continue;
             }
 

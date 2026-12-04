@@ -16,8 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import support.RecordingLogger;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.file.*;
 import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,8 +42,7 @@ class JsonStatsRepositoryTest {
 
     private final RecordingLogger logger = new RecordingLogger();
 
-    /**
-     * Returns the path to the statistics file in the temporary directory.
+    /** Returns the path to the statistics file in the temporary directory.
      *
      * @return statistics file path
      */
@@ -52,23 +50,98 @@ class JsonStatsRepositoryTest {
         return dir.resolve("statistics.json");
     }
 
-    /**
-     * Returns the path to the backup of a corrupted statistics file.
+    /** Returns the path to a backup of a corrupted statistics file.
      *
-     * @return corrupted file backup path
+     * <p>Searches for a file whose name starts with
+     * {@code statistics.json.corrupt.}.
+     *
+     * @return path to the corrupted file backup, or the expected backup
+     *         path if no backup exists
+     * @throws IllegalStateException if the backup directory cannot be listed
      */
     private Path backup() {
-        return dir.resolve("statistics.json.corrupt");
+        try (var files = Files.list(dir)) {
+            return files
+                    .filter(path -> path.getFileName().toString()
+                            .startsWith("statistics.json.corrupt."))
+                    .findFirst()
+                    .orElse(dir.resolve("statistics.json.corrupt"));
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Cannot list backup files", e
+            );
+        }
     }
 
-    /**
-     * Opens a repository using the temporary statistics file
+    /** Opens a repository using the temporary statistics file
      * and the recording logger.
      *
      * @return initialized JSON statistics repository
      */
     private JsonStatsRepository open() {
         return new JsonStatsRepository(file(), logger);
+    }
+
+    /** Test implementation of filesystem operations.
+     *
+     * <p>Simulates a specified number of move failures before
+     * allowing the operation to complete successfully.
+     */
+    private static final class TestFileOperations
+            implements StatsFileOperations {
+
+        /** Number of failed move attempts before success. */
+        private final int failuresBeforeSuccess;
+
+        /** Exception thrown during simulated failures. */
+        private final IOException exception;
+
+        /** Number of move attempts performed. */
+        private int attempts;
+
+        /** Creates filesystem operations with simulated failures.
+         *
+         * @param failuresBeforeSuccess number of failed attempts
+         * @param exception exception to throw during failed attempts
+         */
+        private TestFileOperations(
+                int failuresBeforeSuccess,
+                IOException exception
+        ) {
+            this.failuresBeforeSuccess = failuresBeforeSuccess;
+            this.exception = exception;
+        }
+
+        /** Moves a file or simulates a filesystem failure.
+         *
+         * @param source source file
+         * @param target destination file
+         * @param options move options
+         * @throws IOException if the configured failure occurs
+         */
+        @Override
+        public void move(
+                Path source,
+                Path target,
+                CopyOption... options
+        ) throws IOException {
+
+            attempts++;
+
+            if (attempts <= failuresBeforeSuccess) {
+                throw exception;
+            }
+
+            Files.move(source, target, options);
+        }
+
+        /** Returns the number of attempted move operations.
+         *
+         * @return number of move attempts
+         */
+        private int attempts() {
+            return attempts;
+        }
     }
 
     @Test
@@ -218,6 +291,298 @@ class JsonStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should fall back to regular move when atomic move is unsupported")
+    @Story("Statistics file management")
+    @Description(
+            "Verifies that the repository retries file replacement "
+                    + "using a regular move when the filesystem "
+                    + "does not support atomic moves, successfully "
+                    + "saving and restoring the statistics."
+    )
+    void atomicMoveFallsBackToRegularMove() {
+
+        TestFileOperations operations = new TestFileOperations(
+                1,
+                new AtomicMoveNotSupportedException(
+                        "source",
+                        "target",
+                        "Atomic move is unsupported"
+                )
+        );
+
+        JsonStatsRepository repository =
+                new JsonStatsRepository(file(), logger, operations);
+
+        repository.recordLoss(Difficulty.EASY);
+
+        assertThat(operations.attempts()).isEqualTo(2);
+        assertThat(file()).exists();
+
+        assertThat(open().get(Difficulty.EASY).losses())
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Should log an error when statistics cannot be saved")
+    @Story("Statistics file management")
+    @Description(
+            "Verifies that a failed atomic move and subsequent "
+                    + "regular move are logged as a save error, "
+                    + "that the exception does not propagate "
+                    + "to the caller and that temporary files "
+                    + "are deleted."
+    )
+    void failedMoveIsLoggedAndTemporaryFileIsDeleted()
+            throws IOException {
+
+        TestFileOperations operations = new TestFileOperations(
+                1,
+                new IOException("Simulated move failure")
+        );
+
+        JsonStatsRepository repository =
+                new JsonStatsRepository(file(), logger, operations);
+
+        repository.recordLoss(Difficulty.EASY);
+
+        assertThat(operations.attempts()).isEqualTo(1);
+        assertThat(file()).doesNotExist();
+
+        assertThat(logger.lines)
+                .contains(
+                        "ERROR Cannot save statistics to " + file()
+                );
+
+        try (var files = Files.list(dir)) {
+            assertThat(files)
+                    .noneMatch(path -> path.getFileName().toString()
+                            .endsWith(".tmp"));
+        }
+    }
+
+    @Test
+    @DisplayName("Should reject JSON without format version")
+    @Story("Statistics data validation")
+    @Description(
+            "Verifies that a JSON document without the required "
+                    + "version field is treated as corrupted data "
+                    + "and moved to a backup location."
+    )
+    void missingVersionIsTreatedAsDamagedFile() throws IOException {
+
+        Files.writeString(file(), """
+            {"stats":{}}
+            """);
+
+        JsonStatsRepository repository = open();
+
+        assertThat(repository.get(Difficulty.EASY))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(backup()).exists();
+    }
+
+    @Test
+    @DisplayName("Should reject non-integer format version")
+    @Story("Statistics data validation")
+    @Description(
+            "Verifies that a format version containing a string "
+                    + "instead of an integer is treated as corrupted "
+                    + "data and moved to a backup location."
+    )
+    void wrongVersionTypeIsTreatedAsDamagedFile() throws IOException {
+
+        Files.writeString(file(), """
+            {"version":"1","stats":{}}
+            """);
+
+        JsonStatsRepository repository = open();
+
+        assertThat(repository.get(Difficulty.EASY))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(backup()).exists();
+    }
+
+    @Test
+    @DisplayName("Should reject JSON without statistics object")
+    @Story("Statistics data validation")
+    @Description(
+            "Verifies that a JSON document without the required "
+                    + "stats object is treated as corrupted data "
+                    + "and moved to a backup location."
+    )
+    void missingStatsIsTreatedAsDamagedFile() throws IOException {
+
+        Files.writeString(file(), """
+            {"version":1}
+            """);
+
+        JsonStatsRepository repository = open();
+
+        assertThat(repository.get(Difficulty.EASY))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(backup()).exists();
+    }
+
+    @Test
+    @DisplayName("Should reject non-object statistics field")
+    @Story("Statistics data validation")
+    @Description(
+            "Verifies that a stats field containing an array "
+                    + "instead of a JSON object is treated as corrupted "
+                    + "data and moved to a backup location."
+    )
+    void nonObjectStatsIsTreatedAsDamagedFile() throws IOException {
+
+        Files.writeString(file(), """
+            {"version":1,"stats":[]}
+            """);
+
+        JsonStatsRepository repository = open();
+
+        assertThat(repository.get(Difficulty.EASY))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(backup()).exists();
+    }
+
+    @Test
+    @DisplayName("Should reject non-object difficulty entry")
+    @Story("Statistics data validation")
+    @Description(
+            "Verifies that a difficulty entry containing a numeric "
+                    + "value instead of a JSON object is treated "
+                    + "as corrupted data and moved to a backup location."
+    )
+    void nonObjectDifficultyEntryIsTreatedAsDamagedFile()
+            throws IOException {
+
+        Files.writeString(file(), """
+            {"version":1,"stats":{"EASY":42}}
+            """);
+
+        JsonStatsRepository repository = open();
+
+        assertThat(repository.get(Difficulty.EASY))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(backup()).exists();
+    }
+
+    @Test
+    @DisplayName("Should accept missing difficulty entries")
+    @Story("Statistics data validation")
+    @Description(
+            "Verifies that missing difficulty entries are treated "
+                    + "as empty statistics without marking the file "
+                    + "as corrupted or creating a backup."
+    )
+    void missingDifficultyEntriesMeanEmptyStatistics()
+            throws IOException {
+
+        Files.writeString(file(), """
+            {
+              "version": 1,
+              "stats": {
+                "EASY": {
+                  "wins": 3,
+                  "losses": 1,
+                  "bestTimeSeconds": 30
+                }
+              }
+            }
+            """);
+
+        JsonStatsRepository repository = open();
+
+        assertThat(repository.get(Difficulty.EASY))
+                .isEqualTo(new DifficultyStats(
+                        3, 1, OptionalInt.of(30)
+                ));
+
+        assertThat(repository.get(Difficulty.MEDIUM))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(repository.get(Difficulty.HARD))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(backup()).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("Should retry moving corrupted file when backup already exists")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that the repository retries moving a corrupted "
+                    + "statistics file when the generated backup name "
+                    + "already exists and successfully creates "
+                    + "a backup using another name."
+    )
+    void existingBackupNameCausesRetry() throws IOException {
+
+        Files.writeString(file(), "{broken json");
+
+        TestFileOperations operations = new TestFileOperations(
+                1,
+                new FileAlreadyExistsException("backup")
+        );
+
+        JsonStatsRepository repository =
+                new JsonStatsRepository(file(), logger, operations);
+
+        assertThat(repository.get(Difficulty.EASY))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(operations.attempts()).isEqualTo(2);
+        assertThat(file()).doesNotExist();
+
+        try (var files = Files.list(dir)) {
+            assertThat(files
+                    .filter(path -> path.getFileName().toString()
+                            .startsWith("statistics.json.corrupt."))
+                    .count())
+                    .isEqualTo(1);
+        }
+    }
+
+    @Test
+    @DisplayName("Should log an error when corrupted file cannot be moved")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that a failed attempt to move a corrupted "
+                    + "statistics file is logged as a warning, "
+                    + "does not interrupt repository initialization "
+                    + "and leaves the original file in place."
+    )
+    void failedCorruptFileMoveIsLogged() throws IOException {
+
+        Files.writeString(file(), "{broken json");
+
+        TestFileOperations operations = new TestFileOperations(
+                Integer.MAX_VALUE,
+                new IOException("Simulated backup failure")
+        );
+
+        JsonStatsRepository repository =
+                new JsonStatsRepository(file(), logger, operations);
+
+        assertThat(repository.get(Difficulty.EASY))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(file()).hasContent("{broken json");
+
+        assertThat(operations.attempts()).isEqualTo(1);
+
+        assertThat(logger.lines)
+                .contains(
+                        "WARNING Cannot move the damaged file aside: "
+                                + file()
+                );
+    }
+
+    @Test
     @DisplayName("Should recover from broken JSON and preserve backup")
     @Story("Statistics recovery")
     @Description(
@@ -284,20 +649,21 @@ class JsonStatsRepositoryTest {
     }
 
     @Test
-    @DisplayName("Should reject unsupported JSON format versions")
-    @Story("Statistics data validation")
+    @DisplayName("Should preserve unsupported future format versions")
+    @Story("Statistics file format validation")
     @Description(
-            "Verifies that a statistics file with an unsupported "
-                    + "format version is treated as corrupted "
-                    + "and moved to the backup location."
+            "Verifies that a future JSON format version is preserved "
+                    + "without moving the file to corrupted backups."
     )
-    void unknownFormatVersionIsTreatedAsDamagedFile() throws IOException {
+    void unknownFormatVersionIsPreserved() throws IOException {
 
-        Files.writeString(file(), "{\"version\":99,\"stats\":{}}");
+        String content = "{\"version\":99,\"stats\":{}}";
+        Files.writeString(file(), content);
 
         open();
 
-        assertThat(backup()).exists();
+        assertThat(file()).hasContent(content);
+        assertThat(backup()).doesNotExist();
     }
 
     @Test
@@ -532,6 +898,89 @@ class JsonStatsRepositoryTest {
                 ));
 
         assertThat(backup()).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("Should preserve previous corrupted file backups")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that moving another corrupted statistics file "
+                    + "does not overwrite an existing backup."
+    )
+    void corruptBackupDoesNotOverwritePreviousBackup() throws IOException {
+
+        Path previousBackup = dir.resolve(
+                "statistics.json.corrupt.20260101-120000-000"
+        );
+
+        Files.writeString(previousBackup, "previous damaged data");
+        Files.writeString(file(), "{new broken json");
+
+        open();
+
+        assertThat(previousBackup)
+                .hasContent("previous damaged data");
+
+        try (var files = Files.list(dir)) {
+            assertThat(files
+                    .filter(path -> path.getFileName().toString()
+                            .startsWith("statistics.json.corrupt."))
+                    .count())
+                    .isEqualTo(2);
+        }
+    }
+
+    @Test
+    @DisplayName("Should not overwrite unsupported future format")
+    @Story("Statistics file format validation")
+    @Description(
+            "Verifies that recording results does not overwrite "
+                    + "a statistics file using an unsupported "
+                    + "future format version."
+    )
+    void unsupportedVersionCannotBeOverwritten() throws IOException {
+
+        String content = """
+            {"version":99,"stats":{}}
+            """;
+
+        Files.writeString(file(), content);
+
+        JsonStatsRepository repository = open();
+
+        repository.recordLoss(Difficulty.EASY);
+        repository.reset();
+
+        assertThat(file()).hasContent(content);
+        assertThat(backup()).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("Should reject best time without recorded wins")
+    @Story("Statistics data validation")
+    @Description(
+            "Verifies that a best completion time with zero wins "
+                    + "is rejected as inconsistent statistics."
+    )
+    void bestTimeWithoutWinsIsTreatedAsDamagedFile() throws IOException {
+
+        Files.writeString(file(), """
+            {
+              "version": 1,
+              "stats": {
+                "EASY": {
+                  "wins": 0,
+                  "losses": 2,
+                  "bestTimeSeconds": 30
+                }
+              }
+            }
+            """);
+
+        assertThat(open().get(Difficulty.EASY))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(backup()).exists();
     }
 }
 

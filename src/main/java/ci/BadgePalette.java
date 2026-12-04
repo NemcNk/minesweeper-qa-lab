@@ -5,7 +5,7 @@ package ci;
 public final class BadgePalette {
 
     /** Color used for successful results. */
-    public static final String GREEN = "#3FB950";
+    public static final String GREEN = "#0e8a16";
 
     /** Color used for intermediate results. */
     public static final String YELLOW = "#D29922";

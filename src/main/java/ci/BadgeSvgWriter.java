@@ -43,7 +43,7 @@ public final class BadgeSvgWriter {
                 .append(": ").append(value).append("\">\n");
 
         svg.append("  <rect width=\"").append(width)
-                .append("\" height=\"20\" rx=\"3\" fill=\"#555\"/>\n");
+                .append("\" height=\"20\" rx=\"3\" fill=\"#24292f\"/>\n");
 
         svg.append("  <rect x=\"").append(labelWidth)
                 .append("\" width=\"").append(valueWidth)

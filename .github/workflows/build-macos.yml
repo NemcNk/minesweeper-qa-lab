@@ -1,10 +1,6 @@
 name: Build Portable Minesweeper App for macOS
 
 on:
-  push:
-    branches:
-      - main
-
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,126 @@
+name: Build Portable Minesweeper App for macOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-macos:
+    name: Build macOS ARM64
+    runs-on: macos-15
+
+    env:
+      TZ: Asia/Almaty
+      MAVEN_OPTS: "-Dmaven.wagon.http.retryHandler.count=5"
+
+    steps:
+      # CHECKOUT
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # INSTALL JAVA 25
+
+      - name: Setup Java 25
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Show Java and Maven versions
+        run: |
+          java -version
+          mvn -v
+
+
+      # BUILD AND TEST
+
+      - name: Build Maven project
+        shell: bash
+        run: |
+          success=false
+          
+          for attempt in 1 2 3; do
+            echo "Maven build attempt $attempt of 3"
+          
+            if mvn -B -ntp clean verify; then
+              success=true
+              break
+            fi
+          
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 60))
+              echo "Maven failed. Waiting ${delay}s before retry."
+              sleep "$delay"
+            fi
+          done
+          
+          if [ "$success" != true ]; then
+            echo "::error::Maven build failed after 3 attempts."
+            exit 1
+          fi
+
+      # MODULE CONFIGURATION
+
+      - name: Check module descriptor
+        shell: bash
+        run: |
+          test -s target/classes/module-info.class || {
+            echo "::error::module-info.java is required."
+            exit 1
+          }
+
+      # CREATE PORTABLE APPLICATION
+
+      - name: Create portable macOS application
+        shell: bash
+        run: |
+          jpackage \
+            --type app-image \
+            --name Minesweeper \
+            --app-version 1.2.0 \
+            --module-path "target/classes:target/mods" \
+            --module "minesweeper/app.Main" \
+            --dest dist \
+            --java-options "--enable-native-access=javafx.graphics"
+
+      # VERIFY APPLICATION
+
+      - name: Verify macOS application
+        shell: bash
+        run: |
+          set -e
+          
+          test -d "dist/Minesweeper.app"
+          test -x "dist/Minesweeper.app/Contents/MacOS/Minesweeper"
+          test -d "dist/Minesweeper.app/Contents/runtime"
+          
+          echo "macOS application verified."
+
+      # CREATE PORTABLE ZIP
+
+      - name: Package portable ZIP
+        shell: bash
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            "dist/Minesweeper.app" \
+            "Minesweeper-macOS-arm64-portable.zip"
+          
+          test -s "Minesweeper-macOS-arm64-portable.zip"
+
+      # UPLOAD ARTIFACT
+
+      - name: Upload macOS portable application
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: Minesweeper-macOS-arm64-portable
+          path: Minesweeper-macOS-arm64-portable.zip
+          if-no-files-found: error
+          retention-days: 15

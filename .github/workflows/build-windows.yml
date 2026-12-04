@@ -1,4 +1,4 @@
-name: Build of a Portable Minesweeper App for Windows
+name: Build Portable Minesweeper App for Windows
 
 on:
   workflow_dispatch:
@@ -6,40 +6,79 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-windows:
-    runs-on: windows-latest
+    name: Build Windows x64
+    runs-on: windows-2025
+
+    env:
+      TZ: Asia/Almaty
+      MAVEN_OPTS: "-Dmaven.wagon.http.retryHandler.count=5"
 
     steps:
-      # Download source code
+      # CHECKOUT
+
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-        env:
-          TZ: Asia/Almaty
+    # INSTALL JAVA 25
 
-    # Install Java 25
       - name: Setup Java 25
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
         with:
           distribution: temurin
           java-version: '25'
           cache: maven
 
-    # Build and test Maven project
-      - name: Build Maven project
-        run: mvn -B clean package
+      - name: Show Java and Maven versions
+        run: |
+          java -version
+          mvn -v
 
-    # Check Java module configuration
+    # BUILD AND TEST
+
+      - name: Build Maven project
+        shell: pwsh
+        run: |
+          $success = $false
+
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            Write-Host "Maven build attempt $attempt of 3"
+
+            mvn -B -ntp clean verify
+
+            if ($LASTEXITCODE -eq 0) {
+              $success = $true
+              break
+            }
+
+            if ($attempt -lt 3) {
+              $delay = $attempt * 60
+              Write-Host "Maven failed. Waiting ${delay}s before retry."
+              Start-Sleep -Seconds $delay
+            }
+          }
+
+          if (!$success) {
+            throw "Maven build failed after 3 attempts."
+          }
+
+      # MODULE CONFIGURATION
+
       - name: Check module descriptor
         shell: pwsh
         run: |
           if (!(Test-Path "target/classes/module-info.class")) {
-            throw "module-info.java is required for this modular build"
+            throw "module-info.java is required for this modular build."
           }
 
-    # Create portable Windows application
-      - name: Create portable application
+    # CREATE PORTABLE APPLICATION
+
+      - name: Create portable Windows application
         shell: pwsh
         run: |
           jpackage `
@@ -51,25 +90,36 @@ jobs:
             --dest dist `
             --java-options "--enable-native-access=javafx.graphics"
 
-    # Verify EXE
-      - name: Verify application
+    # VERIFY APPLICATION
+
+      - name: Verify Windows application
         shell: pwsh
         run: |
           if (!(Test-Path "dist/Minesweeper/Minesweeper.exe")) {
             throw "Minesweeper.exe was not created"
           }
+          
+          if (!(Test-Path "dist/Minesweeper/runtime")) {
+            throw "Bundled Java runtime was not created."
+          }
 
-    #  Create portable ZIP
+    #  CREATE PORTABLE ZIP
+
       - name: Package portable ZIP
         shell: pwsh
         run: |
           Compress-Archive `
             -Path "dist/Minesweeper" `
             -DestinationPath "Minesweeper-Windows-x64-portable.zip"
+          
+          if (!(Test-Path "Minesweeper-Windows-x64-portable.zip")) {
+            throw "Portable ZIP was not created."
+          }
 
-    # Upload artifact
+    # UPLOAD ARTIFACT
+
       - name: Upload Windows portable application
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: Minesweeper-Windows-x64-portable
           path: Minesweeper-Windows-x64-portable.zip

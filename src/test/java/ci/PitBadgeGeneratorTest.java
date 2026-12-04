@@ -15,6 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -301,11 +302,9 @@ class PitBadgeGeneratorTest {
      */
     private String getJacocoAgentArgument() {
 
-        return ProcessHandle.current()
-                .info()
-                .arguments()
+        return ManagementFactory.getRuntimeMXBean()
+                .getInputArguments()
                 .stream()
-                .flatMap(java.util.Arrays::stream)
                 .filter(argument ->
                         argument.startsWith("-javaagent:")
                                 && argument.contains("jacoco"))

@@ -47,29 +47,17 @@ jobs:
       # BUILD AND TEST
 
       - name: Build Maven project
-        shell: bash
-        run: |
-          success=false
-          
-          for attempt in 1 2 3; do
-            echo "Maven build attempt $attempt of 3"
-          
-            if mvn -B -ntp clean verify; then
-              success=true
-              break
-            fi
-          
-            if [ "$attempt" -lt 3 ]; then
-              delay=$((attempt * 60))
-              echo "Maven failed. Waiting ${delay}s before retry."
-              sleep "$delay"
-            fi
-          done
-          
-          if [ "$success" != true ]; then
-            echo "::error::Maven build failed after 3 attempts."
-            exit 1
-          fi
+        shell: pwsh
+        run: mvn -B -ntp clean verify
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: surefire-reports-macos
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 7
 
       # MODULE CONFIGURATION
 

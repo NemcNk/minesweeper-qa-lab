@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -170,11 +171,9 @@ class JacocoBadgeGeneratorTest {
      */
     private String getJacocoAgentArgument() {
 
-        return ProcessHandle.current()
-                .info()
-                .arguments()
+        return ManagementFactory.getRuntimeMXBean()
+                .getInputArguments()
                 .stream()
-                .flatMap(java.util.Arrays::stream)
                 .filter(argument ->
                         argument.startsWith("-javaagent:")
                                 && argument.contains("jacoco"))

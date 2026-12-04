@@ -149,6 +149,19 @@
                     <release>25</release>
                     <useModulePath>true</useModulePath>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>default-testCompile</id>
+                        <configuration>
+                            <compilerArgs>
+                                <arg>--add-modules</arg>
+                                <arg>java.management</arg>
+                                <arg>--add-reads</arg>
+                                <arg>minesweeper=java.management</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </execution>
+                </executions>
 
                 <dependencies>
                     <dependency>
@@ -262,7 +275,7 @@
                 <version>3.6.1</version>
                 <configuration>
                     <useModulePath>true</useModulePath>
-                    <argLine>@{argLine}</argLine>
+                    <argLine>@{argLine} --add-modules java.management --add-reads minesweeper=java.management</argLine>
                 </configuration>
             </plugin>
 

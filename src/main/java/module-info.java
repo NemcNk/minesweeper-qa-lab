@@ -6,6 +6,7 @@ module minesweeper {
 
     opens images;
     opens styles;
+    opens core;
 
     exports app;
     exports ui;

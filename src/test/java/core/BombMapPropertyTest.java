@@ -10,13 +10,7 @@ import io.qameta.allure.Story;
 import model.CellContent;
 import model.Coord;
 
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Label;
-import net.jqwik.api.Provide;
-import net.jqwik.api.Property;
-import net.jqwik.api.Tag;
+import net.jqwik.api.*;
 import net.jqwik.api.constraints.IntRange;
 
 import java.util.HashSet;
@@ -37,23 +31,29 @@ class BombMapPropertyTest {
 
     /** Provides valid board configurations.
      *
-     * @return arbitrary board dimensions and safe coordinates.*/
+     * <p>Generates random board dimensions between 4 and 20
+     * and safe coordinates within the generated board boundaries.
+     *
+     * @return arbitrary board dimensions and valid safe coordinates.
+     */
     @Provide
     Arbitrary<int[]> boardConfigurations() {
-        return Arbitraries.integers()
-                .between(4, 20)
-                .flatMap(columns -> Arbitraries.integers()
-                        .between(4, 20)
-                        .flatMap(rows -> Arbitraries.integers()
-                                .between(0, columns - 1)
-                                .flatMap(x -> Arbitraries.integers()
-                                        .between(0, rows - 1)
-                                        .map(y -> new int[]{
-                                                columns, rows, x, y
-                                        })
-                                )
-                        )
-                );
+        Arbitrary<Integer> dimensions =
+                Arbitraries.integers().between(4, 20);
+
+        return Combinators.combine(
+                dimensions,
+                dimensions,
+                Arbitraries.integers().between(0, 19),
+                Arbitraries.integers().between(0, 19)
+        ).as((columns, rows, x, y) ->
+                new int[]{
+                        columns,
+                        rows,
+                        x % columns,
+                        y % rows
+                }
+        );
     }
 
     /** Creates a deterministic bomb placement strategy.

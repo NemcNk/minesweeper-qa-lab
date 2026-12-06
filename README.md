@@ -2,9 +2,11 @@
 ![Core Coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/core-coverage.svg)
 ![Mutation](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/mutation.svg)
 
-A Java implementation of the classic Minesweeper game with a JavaFX graphical interface, developed as a practical environment for software quality assurance, automated testing, and test engineering.
+A test engineering pet project focused on software quality assurance and test automation, using a modular Java implementation of the classic Minesweeper game with a JavaFX graphical interface as the system under test.
 
-The project was created as a hands-on environment for practicing unit testing, integration testing, test design, automated quality checks, and continuous integration.
+The application follows a modular architecture with clearly defined component responsibilities, enabling isolated testing and supporting comprehensive quality validation.
+
+The project  provides a practical environment for applying unit and integration testing, property-based testing, mutation testing, code coverage analysis, static code analysis, automated quality checks, and CI workflows.
 
 ## Features
 
@@ -236,7 +238,7 @@ The generated report is available at:
 target/site/allure-maven-plugin/index.html
 
 #### Run the application
-Launch app.Main from your IDE
+Launch app/Main from your IDE
 
 ## Project Documentation
 

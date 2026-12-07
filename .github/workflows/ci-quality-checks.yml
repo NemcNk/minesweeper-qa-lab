@@ -139,25 +139,34 @@ jobs:
 
       - name: Generate JaCoCo badges
         run: |
+          set -e
+
+          echo "Generating JaCoCo badges..."
+
           java -cp target/classes ci.JacocoBadgeGenerator
+
+          echo "Generated badge files:"
+          find badges -type f -name '*.svg' -print
+
+          echo "Checking UI badge:"
+          ls -lah badges/jacoco/
+          test -s badges/jacoco/ui.svg
 
       - name: Verify JaCoCo badges
         run: |
           set -e
 
           test -s target/site/jacoco/jacoco.xml
-          
-          # Overall project and core coverage
+
+          # Overall project coverage
           test -s badges/coverage.svg
-          test -s badges/core-coverage.svg
-          
+
           # Package coverage
-          for package in core logging session model stats ui; 
-          do
+          for package in core logging session model stats ui; do
             test -s "badges/jacoco/${package}.svg"
           done
 
-          echo "All 6 JaCoCo badges generated."
+          echo "All 7 JaCoCo badges generated."
 
       - name: Upload JaCoCo reports
         if: always()
@@ -176,7 +185,6 @@ jobs:
           if-no-files-found: error
           path: |
             badges/coverage.svg
-            badges/core-coverage.svg
             badges/jacoco/
 
   # ==========================================
@@ -327,19 +335,40 @@ jobs:
           name: pit-badges
           path: badges
 
-      - name: Verify all 13 badges
+      - name: Verify all badges
         run: |
           set -e
-
-          test -s badges/core-coverage.svg
-          test -s badges/mutation.svg
-
-          for package in core logging session model stats; do
-            test -s "badges/jacoco/${package}.svg"
-            test -s "badges/pit/${package}.svg"
+          
+          echo "Checking overall badges..."
+          
+          for file in \
+            badges/core-coverage.svg \
+            badges/mutation.svg; do
+          
+            if [ -s "$file" ]; then
+              echo "OK: $file"
+            else
+              echo "MISSING OR EMPTY: $file"
+              exit 1
+            fi
           done
-
-          echo "All 13 badges are ready for publication."
+          
+          echo "Checking package badges..."
+          
+          for package in core logging session model stats; do
+            for type in jacoco pit; do
+              file="badges/${type}/${package}.svg"
+          
+              if [ -s "$file" ]; then
+                echo "OK: $file"
+              else
+                echo "MISSING OR EMPTY: $file"
+                exit 1
+              fi
+            done
+          done
+          
+          echo "All 12 badges are ready for publication."
 
       - name: Publish badges branch
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0

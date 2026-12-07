@@ -638,7 +638,7 @@ class JacocoBadgeGeneratorTest {
 
         Map<String, int[]> counters = Map.of(
                 "core", new int[]{0, 100},
-                "logging", new int[]{80, 10},
+                "logging", new int[]{90, 10},
                 "session", new int[]{90, 10},
                 "model", new int[]{90, 10},
                 "stats", new int[]{90, 10},

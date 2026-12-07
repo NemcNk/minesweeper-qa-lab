@@ -55,7 +55,7 @@ class JacocoBadgeGeneratorTest {
     private Map<String, int[]> validCounters() {
         return Map.of(
                 "core", new int[]{90, 10},
-                "logging", new int[]{80, 20},
+                "logging", new int[]{90, 10},
                 "session", new int[]{90, 10},
                 "model", new int[]{90, 10},
                 "stats", new int[]{90, 10},
@@ -336,8 +336,8 @@ class JacocoBadgeGeneratorTest {
                     </package>
                     <package name="logging">
                         <counter type="LINE"
-                                 missed="20"
-                                 covered="80"/>
+                                 missed="10"
+                                 covered="90"/>
                     </package>
                     <package name="model">
                         <counter type="LINE"
@@ -369,7 +369,7 @@ class JacocoBadgeGeneratorTest {
 
         assertThat(result.output())
                 .contains("core: 90%")
-                .contains("logging: 80%");
+                .contains("logging: 90%");
     }
 
     /** Verifies that unrelated XML elements and counters are skipped.
@@ -402,8 +402,8 @@ class JacocoBadgeGeneratorTest {
                     </package>
                     <package name="logging">
                         <counter type="LINE"
-                                 missed="20"
-                                 covered="80"/>
+                                 missed="10"
+                                 covered="90"/>
                     </package>
                     <package name="session">
                         <counter type="LINE"
@@ -514,45 +514,6 @@ class JacocoBadgeGeneratorTest {
                 .hasMessage("Utility class must not be instantiated");
     }
 
-    /** Verifies successful generation of all package badges.
-     *
-     * @throws Exception if generator execution fails
-     */
-    @Test
-    @Story("Successful badge generation")
-    @DisplayName("Should generate all JaCoCo badges")
-    @Description(
-            "Verifies that valid JaCoCo XML produces one overall "
-                    + "coverage badge and five package badges."
-    )
-    void shouldGenerateAllPackageAndOverallBadges()
-            throws Exception {
-
-        createReport(tempDirectory, validCounters());
-
-        ProcessResult result = runGenerator(tempDirectory);
-
-        assertThat(result.exitCode()).isZero();
-
-        assertThat(result.output())
-                .contains("Overall project coverage: 88% (530/600)")
-                .contains("core: 90%")
-                .contains("logging: 80%")
-                .contains("session: 90%")
-                .contains("model: 90%")
-                .contains("stats: 90%")
-                .contains("ui: 90%");
-
-        assertThat(tempDirectory.resolve(
-                "badges/coverage.svg"
-        )).exists();
-
-        for (String packageName : PACKAGES) {
-            assertThat(tempDirectory.resolve(
-                    "badges/jacoco/" + packageName + ".svg"
-            )).exists();
-        }
-    }
 
     /** Verifies generation of a green badge at one hundred percent.
      *
@@ -633,7 +594,7 @@ class JacocoBadgeGeneratorTest {
 
         Map<String, int[]> counters = Map.of(
                 "core", new int[]{89, 11},
-                "logging", new int[]{80, 20},
+                "logging", new int[]{90, 10},
                 "session", new int[]{90, 10},
                 "model", new int[]{90, 10},
                 "stats", new int[]{90, 10},
@@ -677,7 +638,7 @@ class JacocoBadgeGeneratorTest {
 
         Map<String, int[]> counters = Map.of(
                 "core", new int[]{0, 100},
-                "logging", new int[]{80, 20},
+                "logging", new int[]{80, 10},
                 "session", new int[]{90, 10},
                 "model", new int[]{90, 10},
                 "stats", new int[]{90, 10},

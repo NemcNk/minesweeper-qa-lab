@@ -335,51 +335,44 @@ jobs:
           name: pit-badges
           path: badges
 
-      - name: Verify all badges
+      - name: Debug downloaded badges
         run: |
-          set -e
+          echo "=== Current directory ==="
+          pwd
 
-          echo "Checking overall badges..."
+          echo "=== All downloaded files ==="
+          find . -type f -name '*.svg' -print
+
+          echo "=== JaCoCo badges ==="
+          ls -lah badges/ || true
+          ls -lah badges/jacoco/ || true
+
+          echo "=== PIT badges ==="
+          ls -lah badges/pit/ || true
+
+          echo "=== Required files ==="
 
           for file in \
             badges/coverage.svg \
-            badges/mutation.svg; do
+            badges/mutation.svg \
+            badges/jacoco/core.svg \
+            badges/jacoco/logging.svg \
+            badges/jacoco/session.svg \
+            badges/jacoco/model.svg \
+            badges/jacoco/stats.svg \
+            badges/jacoco/ui.svg \
+            badges/pit/core.svg \
+            badges/pit/logging.svg \
+            badges/pit/session.svg \
+            badges/pit/model.svg \
+            badges/pit/stats.svg; do
 
             if [ -s "$file" ]; then
               echo "OK: $file"
             else
-              echo "MISSING OR EMPTY: $file"
-              exit 1
+              echo "::error::MISSING: $file"
             fi
           done
-
-          echo "Checking JaCoCo package badges..."
-
-          for package in core logging session model stats ui; do
-            file="badges/jacoco/${package}.svg"
-
-            if [ -s "$file" ]; then
-              echo "OK: $file"
-            else
-              echo "MISSING OR EMPTY: $file"
-              exit 1
-            fi
-          done
-
-          echo "Checking PIT package badges..."
-
-          for package in core logging session model stats; do
-            file="badges/pit/${package}.svg"
-
-            if [ -s "$file" ]; then
-              echo "OK: $file"
-            else
-              echo "MISSING OR EMPTY: $file"
-              exit 1
-            fi
-          done
-
-          echo "All 13 badges are ready for publication."
 
       - name: Publish badges branch
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0

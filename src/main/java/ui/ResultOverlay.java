@@ -216,7 +216,7 @@ public final class ResultOverlay extends StackPane {
     private void showExplodingBomb() {
 
         // Create and display the bomb animation without automatic playback.
-        BombIconAnimation bomb = new BombIconAnimation(
+        MineIconAnimation bomb = new MineIconAnimation(
                 bombImage,
                 false
         );

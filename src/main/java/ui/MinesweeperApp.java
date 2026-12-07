@@ -75,7 +75,7 @@ public final class MinesweeperApp extends Application {
      *
      * @return configured statistics path or the default application path
      */
-    private Path resolveStatsPath() {
+    Path resolveStatsPath() {
         String configuredPath = System.getProperty(STATS_PATH_PROPERTY);
 
         if (configuredPath == null || configuredPath.isBlank()) {
@@ -90,7 +90,7 @@ public final class MinesweeperApp extends Application {
      * <p>The icon is updated only if the current platform supports
      * the required taskbar functionality.</p>
      */
-    private void setDockIcon() {
+    void setDockIcon() {
         try {
             if (Taskbar.isTaskbarSupported()) {
                 Taskbar taskbar = Taskbar.getTaskbar();

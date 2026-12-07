@@ -6,14 +6,19 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
+import org.testfx.util.WaitForAsyncUtils;
+import stats.DifficultyStats;
 import stats.StatsRepository;
 
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,6 +45,13 @@ class MinesweeperControllerTest extends ApplicationTest {
     /** Represents the controller under test. */
     private MinesweeperController controller;
 
+    /** Waits for the game screen to appear after the explosion animation. */
+    private void waitForGameScreen() {
+
+        WaitForAsyncUtils.sleep(1200, TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+    }
+
     /** Initializes the JavaFX stage and controller. */
     @Override
     public void start(Stage primaryStage) {
@@ -47,7 +59,16 @@ class MinesweeperControllerTest extends ApplicationTest {
         stage = primaryStage;
         stats = mock(StatsRepository.class);
 
+        for (Difficulty difficulty : Difficulty.values()) {
+            org.mockito.Mockito.when(stats.get(difficulty))
+                    .thenReturn(DifficultyStats.EMPTY);
+        }
+
         controller = new MinesweeperController(stage, stats);
+
+        stage.setScene(
+                new javafx.scene.Scene(controller.createContent())
+        );
 
         stage.show();
     }
@@ -142,9 +163,100 @@ class MinesweeperControllerTest extends ApplicationTest {
     )
     void configuresInitialWindowDimensions() {
 
-        interact(() -> controller.createContent());
-
         assertThat(stage.getWidth()).isEqualTo(420);
         assertThat(stage.getHeight()).isEqualTo(850);
+    }
+
+    @Test
+    @DisplayName("Should display statistics screen")
+    @Story("Statistics navigation")
+    @Description(
+            "Verifies that clicking the statistics button displays "
+                    + "the statistics screen and resizes the application window."
+    )
+    void displaysStatisticsScreen() {
+
+        Button statisticsButton = lookup(
+                "#" + UiIds.STATISTICS_BUTTON
+        ).queryButton();
+
+        interact(statisticsButton::fire);
+
+        assertThat(controller.getRoot().getChildren())
+                .hasSize(1)
+                .first()
+                .isInstanceOf(StatisticsView.class);
+
+        assertThat(stage.getWidth()).isEqualTo(520);
+        assertThat(stage.getHeight()).isEqualTo(420);
+    }
+
+    @Test
+    @DisplayName("Should start game with selected difficulty")
+    @Story("Game initialization")
+    @Description(
+            "Verifies that selecting a difficulty and activating "
+                    + "the play button displays the game screen."
+    )
+    void startsGameWithSelectedDifficulty() {
+
+        Difficulty difficulty = Difficulty.values()[0];
+
+        Button difficultyButton = lookup(
+                "#" + UiIds.difficultyButton(difficulty)
+        ).queryButton();
+
+        Button playButton = lookup(
+                "#" + UiIds.PLAY_BUTTON
+        ).queryButton();
+
+        interact(() -> {
+            difficultyButton.fire();
+            playButton.fire();
+        });
+
+        waitForGameScreen();
+
+        assertThat(controller.getRoot().getChildren())
+                .hasSize(1)
+                .first()
+                .isInstanceOf(GameScreen.class);
+    }
+
+    @Test
+    @DisplayName("Should resize window after game screen rendering")
+    @Story("Window configuration")
+    @Description(
+            "Verifies that the application window is resized "
+                    + "after the game screen has been rendered."
+    )
+    void resizesWindowAfterGameScreenRendering() {
+
+        Difficulty difficulty = Difficulty.values()[0];
+
+        Button difficultyButton = lookup(
+                "#" + UiIds.difficultyButton(difficulty)
+        ).queryButton();
+
+        Button playButton = lookup(
+                "#" + UiIds.PLAY_BUTTON
+        ).queryButton();
+
+        interact(() -> {
+            difficultyButton.fire();
+            playButton.fire();
+        });
+
+        waitForGameScreen();
+
+        GameScreen gameScreen = (GameScreen) controller.getRoot()
+                .getChildren()
+                .get(0);
+
+        assertThat(stage.getWidth())
+                .isEqualTo(gameScreen.getContentWidth() + 40);
+
+        assertThat(stage.getHeight())
+                .isEqualTo(gameScreen.getContentHeight() + 60);
     }
 }

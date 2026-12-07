@@ -2,6 +2,7 @@ package ui;
 
 import java.util.function.Consumer;
 
+import java.io.InputStream;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -23,6 +24,23 @@ public final class MainMenuView extends VBox {
     /** Stores the currently selected game difficulty. */
     private Difficulty selectedDifficulty = null;
 
+    /** Loads the application icon from the supplied input stream.
+     *
+     * @param iconStream stream containing the icon image
+     * @return loaded application icon
+     * @throws IllegalStateException if the icon resource is missing
+     */
+    static Image loadIcon(InputStream iconStream) {
+
+        if (iconStream == null) {
+            throw new IllegalStateException(
+                    "iconModern.png not found"
+            );
+        }
+
+        return new Image(iconStream);
+    }
+
     /** Creates the main menu with difficulty selection and action buttons.
      *
      * @param onPlay callback executed when a game starts
@@ -43,20 +61,12 @@ public final class MainMenuView extends VBox {
         getStyleClass().add("menu-root");
 
         // Load the application icon from the resources directory.
-        var iconStream = getClass().getResourceAsStream(
-                "/images/iconModern.png"
+        Image image = loadIcon(
+                getClass().getResourceAsStream("/images/iconModern.png")
         );
 
-        if (iconStream == null) {
-            throw new IllegalStateException(
-                    "iconModern.png not found"
-            );
-        }
-
-        Image image = new Image(iconStream);
-
         // Create the animated bomb icon displayed above the menu title.
-        BombIconAnimation iconContainer = new BombIconAnimation(image);
+        MineIconAnimation iconContainer = new MineIconAnimation(image);
         iconContainer.getStyleClass().add("menu-icon");
 
         // Create and configure the application title.
@@ -153,7 +163,8 @@ public final class MainMenuView extends VBox {
         // Start the selected game after the icon explosion animation.
         // Both action buttons are disabled while the animation is running.
         playButton.setOnAction(event -> {
-            if (selectedDifficulty == null || playButton.isDisabled()) {
+
+            if (selectedDifficulty == null) {
                 return;
             }
 

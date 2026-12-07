@@ -28,7 +28,7 @@ import javafx.util.Duration;
  * The component supports continuous idle animation, including
  * rotation and radar pulses, as well as a multi-stage explosion effect.
  */
-public final class BombIconAnimation extends StackPane {
+public final class MineIconAnimation extends StackPane {
 
     /** Defines the colors used for explosion fragments.*/
     private static final Color[] SHARD_COLORS = {
@@ -69,7 +69,7 @@ public final class BombIconAnimation extends StackPane {
     /** Creates a bomb icon with idle animation enabled.
      * @param image image displayed as the bomb icon
      */
-    public BombIconAnimation(Image image) {
+    public MineIconAnimation(Image image) {
         this(image, true);
     }
 
@@ -77,7 +77,7 @@ public final class BombIconAnimation extends StackPane {
      * @param image image displayed as the bomb icon
      * @param idleAnimation whether idle animation should start automatically
      */
-    public BombIconAnimation(Image image, boolean idleAnimation) {
+    public MineIconAnimation(Image image, boolean idleAnimation) {
         bomb = new ImageView(image);
         bomb.setFitWidth(85);
         bomb.setFitHeight(85);

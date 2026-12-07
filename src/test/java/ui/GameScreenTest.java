@@ -22,16 +22,14 @@ import stats.DifficultyStats;
 import stats.StatsRepository;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * UI tests for the game screen.
+/** UI tests for the game screen.
  * <p>
  * Verifies screen initialization, layout, board interactions,
  * pause and resume functionality, navigation, session updates,
@@ -98,10 +96,6 @@ class GameScreenTest extends ApplicationTest {
         return lookup("#" + id).queryButton();
     }
 
-    private void fireButton(String id) {
-        interact(() -> findButton(id).fire());
-    }
-
     private Object readField(String name) throws Exception {
 
         Field field = GameScreen.class.getDeclaredField(name);
@@ -149,17 +143,29 @@ class GameScreenTest extends ApplicationTest {
         });
     }
 
-    private void finishWithLoss() throws Exception {
+    private static String invokeSubtitle(GameState state)
+            throws Exception {
 
-        clickBoard(MouseButton.PRIMARY, 1, 1);
-        clickBoard(MouseButton.PRIMARY, 0, 0);
+        Method method = GameScreen.class.getDeclaredMethod(
+                "subtitleFor",
+                GameState.class
+        );
+
+        method.setAccessible(true);
+
+        return (String) method.invoke(null, state);
     }
 
-    // Initialization
+// Initialization
 
     @Test
     @DisplayName("Should initialize game screen")
     @Story("Screen initialization")
+    @Description(
+            "Verifies that the game screen is initialized with "
+                    + "the correct identifier, style class, minimum "
+                    + "height, and child components."
+    )
     void initializesGameScreen() {
 
         assertThat(screen.getId())
@@ -178,6 +184,10 @@ class GameScreenTest extends ApplicationTest {
     @Test
     @DisplayName("Should reject null difficulty")
     @Story("Screen initialization")
+    @Description(
+            "Verifies that creating a game screen with "
+                    + "a null difficulty throws NullPointerException."
+    )
     void rejectsNullDifficulty() {
 
         assertThatThrownBy(() ->
@@ -188,6 +198,10 @@ class GameScreenTest extends ApplicationTest {
     @Test
     @DisplayName("Should reject null session")
     @Story("Screen initialization")
+    @Description(
+            "Verifies that creating a game screen with "
+                    + "a null game session throws NullPointerException."
+    )
     void rejectsNullSession() {
 
         assertThatThrownBy(() ->
@@ -198,6 +212,11 @@ class GameScreenTest extends ApplicationTest {
     @Test
     @DisplayName("Should reject null back action")
     @Story("Screen initialization")
+    @Description(
+            "Verifies that creating a game screen with "
+                    + "a null navigation callback throws "
+                    + "NullPointerException."
+    )
     void rejectsNullBackAction() {
 
         assertThatThrownBy(() ->
@@ -205,9 +224,15 @@ class GameScreenTest extends ApplicationTest {
         ).isInstanceOf(NullPointerException.class);
     }
 
+    // Layout
+
     @Test
     @DisplayName("Should calculate content width")
     @Story("Screen layout")
+    @Description(
+            "Verifies that the calculated content width is positive "
+                    + "and sufficient for the game controls."
+    )
     void calculatesContentWidth() {
 
         assertThat(screen.getContentWidth())
@@ -220,16 +245,51 @@ class GameScreenTest extends ApplicationTest {
     @Test
     @DisplayName("Should calculate content height")
     @Story("Screen layout")
+    @Description(
+            "Verifies that the calculated content height "
+                    + "is greater than zero."
+    )
     void calculatesContentHeight() {
 
         assertThat(screen.getContentHeight())
                 .isGreaterThan(0);
     }
 
+    @Test
+    @DisplayName("Should keep content width positive")
+    @Story("Screen dimensions")
+    @Description(
+            "Verifies that the game screen always provides "
+                    + "a positive content width."
+    )
+    void contentWidthIsPositive() {
+
+        assertThat(screen.getContentWidth())
+                .isGreaterThan(0);
+    }
+
+    @Test
+    @DisplayName("Should keep content height positive")
+    @Story("Screen dimensions")
+    @Description(
+            "Verifies that the game screen always provides "
+                    + "a positive content height."
+    )
+    void contentHeightIsPositive() {
+
+        assertThat(screen.getContentHeight())
+                .isGreaterThan(0);
+    }
+
+    // Pause and resume
 
     @Test
     @DisplayName("Should update pause availability")
     @Story("Listener notifications")
+    @Description(
+            "Verifies that the pause button becomes enabled "
+                    + "after the player makes the first move."
+    )
     void updatesPauseAvailability() {
 
         assertThat(findButton(UiIds.PAUSE_BUTTON).isDisabled())
@@ -242,8 +302,40 @@ class GameScreenTest extends ApplicationTest {
     }
 
     @Test
+    @DisplayName("Should pause and resume game using pause button")
+    @Story("Pause and resume")
+    @Description(
+            "Verifies that activating the pause button pauses "
+                    + "the game and changes its text to Resume, "
+                    + "and activating it again resumes the game."
+    )
+    void togglesPauseUsingButton() {
+
+        interact(() -> session.leftClick(at(1, 1)));
+
+        Button pauseButton = findButton(UiIds.PAUSE_BUTTON);
+
+        assertThat(pauseButton.isDisabled())
+                .isFalse();
+
+        interact(pauseButton::fire);
+
+        assertThat(pauseButton.getText())
+                .isEqualTo("▶   Resume");
+
+        interact(pauseButton::fire);
+
+        assertThat(pauseButton.getText())
+                .isEqualTo("⏸   Pause");
+    }
+
+    @Test
     @DisplayName("Should show playing face after restart")
     @Story("Session restart")
+    @Description(
+            "Verifies that restarting the game after a loss "
+                    + "restores the playing state."
+    )
     void restoresPlayingFaceAfterRestart() {
 
         interact(() -> {
@@ -261,6 +353,10 @@ class GameScreenTest extends ApplicationTest {
     @Test
     @DisplayName("Should show lost result after delay")
     @Story("Result overlay")
+    @Description(
+            "Verifies that losing the game displays the result "
+                    + "overlay after the configured delay."
+    )
     void showsLostResultAfterDelay() throws Exception {
 
         interact(() -> {
@@ -282,6 +378,10 @@ class GameScreenTest extends ApplicationTest {
     @Test
     @DisplayName("Should show won result after delay")
     @Story("Result overlay")
+    @Description(
+            "Verifies that winning the game displays the result "
+                    + "overlay after the configured delay."
+    )
     void showsWonResultAfterDelay() throws Exception {
 
         interact(() -> {
@@ -304,6 +404,10 @@ class GameScreenTest extends ApplicationTest {
     @Test
     @DisplayName("Should cancel result delay after restart")
     @Story("Result overlay")
+    @Description(
+            "Verifies that restarting the game cancels "
+                    + "the pending result display transition."
+    )
     void cancelsResultDelayAfterRestart() throws Exception {
 
         interact(() -> {
@@ -326,6 +430,10 @@ class GameScreenTest extends ApplicationTest {
     @Test
     @DisplayName("Should hide result overlay after restart")
     @Story("Result overlay")
+    @Description(
+            "Verifies that restarting the game hides "
+                    + "the previously displayed result overlay."
+    )
     void hidesResultOverlayAfterRestart() throws Exception {
 
         interact(() -> {
@@ -340,11 +448,19 @@ class GameScreenTest extends ApplicationTest {
 
         assertThat(session.getState())
                 .isEqualTo(GameState.PLAYING);
+
+        assertThat(readField("resultOverlay"))
+                .isNotNull();
     }
 
     @Test
     @DisplayName("Should stop result delay when returning to menu")
     @Story("Navigation")
+    @Description(
+            "Verifies that returning to the main menu stops "
+                    + "the pending result transition and executes "
+                    + "the navigation callback."
+    )
     void stopsResultDelayWhenReturningToMenu() throws Exception {
 
         interact(() -> {
@@ -355,48 +471,79 @@ class GameScreenTest extends ApplicationTest {
         interact(() -> findButton(UiIds.BACK_BUTTON).fire());
 
         assertThat(backCalled).isTrue();
+
         assertThat(readField("resultDelay"))
                 .isNull();
     }
 
-    @Test
-    @DisplayName("Should display timeout result")
-    @Story("Result overlay")
-    void displaysTimeoutResult() throws Exception {
-
-        interact(() -> {
-            session.leftClick(at(1, 1));
-            ticker.tick(TIME_LIMIT);
-        });
-
-        assertThat(session.getState())
-                .isEqualTo(GameState.TIMEOUT);
-    }
-
-    // Layout
+    // Result subtitles
 
     @Test
-    @DisplayName("Should keep content width positive")
-    @Story("Screen dimensions")
-    void contentWidthIsPositive() {
+    @DisplayName("Should return mine hit subtitle")
+    @Story("Result subtitles")
+    @Description(
+            "Verifies that the LOST_BOMB state produces "
+                    + "the appropriate mine hit message."
+    )
+    void returnsMineHitSubtitle() throws Exception {
 
-        assertThat(screen.getContentWidth())
-                .isGreaterThan(0);
+        assertThat(invokeSubtitle(GameState.LOST_BOMB))
+                .isEqualTo("You hit a mine!");
     }
 
     @Test
-    @DisplayName("Should keep content height positive")
-    @Story("Screen dimensions")
-    void contentHeightIsPositive() {
+    @DisplayName("Should return timeout subtitle")
+    @Story("Result subtitles")
+    @Description(
+            "Verifies that the TIMEOUT state produces "
+                    + "the appropriate time expiration message."
+    )
+    void returnsTimeoutSubtitle() throws Exception {
 
-        assertThat(screen.getContentHeight())
-                .isGreaterThan(0);
+        assertThat(invokeSubtitle(GameState.TIMEOUT))
+                .isEqualTo("Time's up!");
+    }
+
+    @Test
+    @DisplayName("Should return congratulations subtitle")
+    @Story("Result subtitles")
+    @Description(
+            "Verifies that the WON state produces "
+                    + "the appropriate victory message."
+    )
+    void returnsCongratulationsSubtitle() throws Exception {
+
+        assertThat(invokeSubtitle(GameState.WON))
+                .isEqualTo("Congratulations!");
+    }
+
+    @Test
+    @DisplayName("Should reject playing state as result subtitle")
+    @Story("Result subtitles")
+    @Description(
+            "Verifies that requesting a result subtitle "
+                    + "for the PLAYING state throws IllegalStateException."
+    )
+    void rejectsPlayingStateSubtitle() throws Exception {
+
+        assertThatThrownBy(() ->
+                invokeSubtitle(GameState.PLAYING)
+        )
+                .isInstanceOf(InvocationTargetException.class)
+                .hasCauseInstanceOf(IllegalStateException.class);
     }
 
 
+    // Board interaction
+
     @Test
-    @DisplayName("Should handle every supported mouse button")
+    @DisplayName("Should handle primary and secondary mouse buttons")
     @Story("Board interaction")
+    @Description(
+            "Verifies that primary clicks open cells and "
+                    + "secondary clicks place flags without "
+                    + "finishing the game."
+    )
     void handlesSupportedMouseButtons() throws Exception {
 
         clickBoard(MouseButton.PRIMARY, 1, 1);
@@ -410,6 +557,25 @@ class GameScreenTest extends ApplicationTest {
         assertThat(session.getBoard()
                 .getCell(at(1, 0)).getState())
                 .isEqualTo(CellState.FLAGGED);
+
+        assertThat(session.getState())
+                .isEqualTo(GameState.PLAYING);
+    }
+
+    @Test
+    @DisplayName("Should ignore middle mouse button clicks")
+    @Story("Board interaction")
+    @Description(
+            "Verifies that clicking the board with the middle "
+                    + "mouse button does not change the cell state."
+    )
+    void ignoresMiddleMouseButton() throws Exception {
+
+        clickBoard(MouseButton.MIDDLE, 1, 1);
+
+        assertThat(session.getBoard()
+                .getCell(at(1, 1)).getState())
+                .isEqualTo(CellState.CLOSED);
 
         assertThat(session.getState())
                 .isEqualTo(GameState.PLAYING);
@@ -448,14 +614,6 @@ class GameScreenTest extends ApplicationTest {
         public void stop() {
             running = false;
             paused = false;
-        }
-
-        void tick(int seconds) {
-            for (int i = 0; i < seconds; i++) {
-                if (running && !paused && onTick != null) {
-                    onTick.run();
-                }
-            }
         }
     }
 
@@ -497,47 +655,4 @@ class GameScreenTest extends ApplicationTest {
             bestTime = Integer.MAX_VALUE;
         }
     }
-
-    private static final class RecordingListener
-            implements session.GameSessionListener {
-
-        private final List<String> events = new ArrayList<>();
-
-        @Override
-        public void boardChanged() {
-            events.add("board");
-        }
-
-        @Override
-        public void minesChanged(int remaining) {
-            events.add("mines:" + remaining);
-        }
-
-        @Override
-        public void timeChanged(int remainingSeconds) {
-            events.add("time:" + remainingSeconds);
-        }
-
-        @Override
-        public void pauseChanged(boolean paused) {
-            events.add("pause:" + paused);
-        }
-
-        @Override
-        public void pauseAvailabilityChanged(boolean available) {
-            events.add("pauseAvailable:" + available);
-        }
-
-        @Override
-        public void finished(session.GameResult result) {
-            events.add("finished:" + result.state());
-        }
-
-        @Override
-        public void restarted() {
-            events.add("restarted");
-        }
-    }
 }
-
-

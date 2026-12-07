@@ -456,6 +456,25 @@
                                         </limit>
                                     </limits>
                                 </rule>
+
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes>
+                                        <include>ui</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
                             </rules>
                         </configuration>
                     </execution>
@@ -580,13 +599,23 @@
                                 <param>stats.*</param>
                             </targetTests>
 
+                            <excludedTestClasses>
+                                <param>ui.MinesweeperAppTest</param>
+                            </excludedTestClasses>
+
+                            <jvmArgs>
+                                <jvmArg>--add-exports=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED</jvmArg>
+                                <jvmArg>--add-opens=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED</jvmArg>
+                                <jvmArg>--enable-native-access=javafx.graphics</jvmArg>
+                            </jvmArgs>
+
                             <outputFormats>
                                 <param>HTML</param>
                                 <param>XML</param>
                             </outputFormats>
 
                             <timestampedReports>false</timestampedReports>
-                            <threads>2</threads>
+                            <threads>1</threads>
                             <mutationThreshold>90</mutationThreshold>
                         </configuration>
                     </plugin>

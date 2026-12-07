@@ -34,6 +34,13 @@ final class FireworksLayer extends Pane {
     /** Controls the repeated launching of fireworks. */
     private Timeline launcher;
 
+    /** Invokes the rocket launch operation for testing purposes.
+     * Allows verifying the launch behavior when the layer has zero dimensions.
+     */
+    void launchForTesting() {
+        launch();
+    }
+
     /** Creates a fireworks layer and configures its mouse transparency
      * and clipping boundaries.*/
     FireworksLayer() {

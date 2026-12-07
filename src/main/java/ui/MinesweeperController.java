@@ -40,6 +40,14 @@ public final class MinesweeperController {
         return root;
     }
 
+    /** Returns the root container used to display application screens.
+     *
+     * @return the root container.
+     */
+    StackPane getRoot() {
+        return root;
+    }
+
     /** Displays the main menu.*/
     private void showMenu() {
         MainMenuView menu = new MainMenuView(

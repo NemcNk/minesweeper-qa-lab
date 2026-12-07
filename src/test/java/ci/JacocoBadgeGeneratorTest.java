@@ -45,7 +45,7 @@ class JacocoBadgeGeneratorTest {
 
     /** Configured package names. */
     private static final String[] PACKAGES = {
-            "core", "logging", "session", "model", "stats"
+            "core", "logging", "session", "model", "stats", "ui"
     };
 
     /** Creates valid package coverage counters.
@@ -58,7 +58,8 @@ class JacocoBadgeGeneratorTest {
                 "logging", new int[]{80, 20},
                 "session", new int[]{90, 10},
                 "model", new int[]{90, 10},
-                "stats", new int[]{90, 10}
+                "stats", new int[]{90, 10},
+                "ui", new int[]{90, 10}
         );
     }
 
@@ -353,6 +354,11 @@ class JacocoBadgeGeneratorTest {
                                  missed="10"
                                  covered="90"/>
                     </package>
+                    <package name="ui">
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="90"/>
+                    </package>
                 </report>
                 """
         );
@@ -410,6 +416,11 @@ class JacocoBadgeGeneratorTest {
                                  covered="90"/>
                     </package>
                     <package name="stats">
+                        <counter type="LINE"
+                                 missed="10"
+                                 covered="90"/>
+                    </package>
+                    <package name="ui">
                         <counter type="LINE"
                                  missed="10"
                                  covered="90"/>
@@ -524,15 +535,16 @@ class JacocoBadgeGeneratorTest {
         assertThat(result.exitCode()).isZero();
 
         assertThat(result.output())
-                .contains("Overall core coverage: 90%")
+                .contains("Overall project coverage: 88% (530/600)")
                 .contains("core: 90%")
                 .contains("logging: 80%")
                 .contains("session: 90%")
                 .contains("model: 90%")
-                .contains("stats: 90%");
+                .contains("stats: 90%")
+                .contains("ui: 90%");
 
         assertThat(tempDirectory.resolve(
-                "badges/core-coverage.svg"
+                "badges/coverage.svg"
         )).exists();
 
         for (String packageName : PACKAGES) {
@@ -561,7 +573,8 @@ class JacocoBadgeGeneratorTest {
                 "logging", new int[]{100, 0},
                 "session", new int[]{100, 0},
                 "model", new int[]{100, 0},
-                "stats", new int[]{100, 0}
+                "stats", new int[]{100, 0},
+                "ui", new int[]{100, 0}
         );
 
         createReport(tempDirectory, counters);
@@ -572,7 +585,7 @@ class JacocoBadgeGeneratorTest {
 
         String badge = readBadge(
                 tempDirectory,
-                "badges/core-coverage.svg"
+                "badges/coverage.svg"
         );
 
         assertThat(badge)
@@ -623,7 +636,8 @@ class JacocoBadgeGeneratorTest {
                 "logging", new int[]{80, 20},
                 "session", new int[]{90, 10},
                 "model", new int[]{90, 10},
-                "stats", new int[]{90, 10}
+                "stats", new int[]{90, 10},
+                "ui", new int[]{90, 10}
         );
 
         createReport(tempDirectory, counters);
@@ -666,7 +680,8 @@ class JacocoBadgeGeneratorTest {
                 "logging", new int[]{80, 20},
                 "session", new int[]{90, 10},
                 "model", new int[]{90, 10},
-                "stats", new int[]{90, 10}
+                "stats", new int[]{90, 10},
+                "ui", new int[]{90, 10}
         );
 
         createReport(tempDirectory, counters);

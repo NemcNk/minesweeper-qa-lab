@@ -338,13 +338,13 @@ jobs:
       - name: Verify all badges
         run: |
           set -e
-          
+
           echo "Checking overall badges..."
-          
+
           for file in \
-            badges/core-coverage.svg \
+            badges/coverage.svg \
             badges/mutation.svg; do
-          
+
             if [ -s "$file" ]; then
               echo "OK: $file"
             else
@@ -352,23 +352,34 @@ jobs:
               exit 1
             fi
           done
-          
-          echo "Checking package badges..."
-          
-          for package in core logging session model stats; do
-            for type in jacoco pit; do
-              file="badges/${type}/${package}.svg"
-          
-              if [ -s "$file" ]; then
-                echo "OK: $file"
-              else
-                echo "MISSING OR EMPTY: $file"
-                exit 1
-              fi
-            done
+
+          echo "Checking JaCoCo package badges..."
+
+          for package in core logging session model stats ui; do
+            file="badges/jacoco/${package}.svg"
+
+            if [ -s "$file" ]; then
+              echo "OK: $file"
+            else
+              echo "MISSING OR EMPTY: $file"
+              exit 1
+            fi
           done
-          
-          echo "All 12 badges are ready for publication."
+
+          echo "Checking PIT package badges..."
+
+          for package in core logging session model stats; do
+            file="badges/pit/${package}.svg"
+
+            if [ -s "$file" ]; then
+              echo "OK: $file"
+            else
+              echo "MISSING OR EMPTY: $file"
+              exit 1
+            fi
+          done
+
+          echo "All 13 badges are ready for publication."
 
       - name: Publish badges branch
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0

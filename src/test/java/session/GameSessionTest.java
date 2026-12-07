@@ -224,28 +224,6 @@ class GameSessionTest {
     }
 
     @Test
-    @DisplayName("Should not restart timer on subsequent left click")
-    @Story("Timer management")
-    @Description(
-            "Verifies that subsequent left clicks do not restart "
-                    + "the timer or emit duplicate pause availability events."
-    )
-    void subsequentLeftClickDoesNotRestartTimer() {
-
-        GameSession session = session2x2();
-
-        session.leftClick(at(1, 1));
-        ticker.tick(3);
-
-        session.leftClick(at(1, 0));
-
-        assertThat(session.getRemainingSeconds()).isEqualTo(LIMIT - 3);
-        assertThat(session.isPauseAvailable()).isTrue();
-        assertThat(listener.events)
-                .containsOnlyOnce("pauseAvailable:true");
-    }
-
-    @Test
     @DisplayName("Should not start timer when clicking flagged cell")
     @Story("Timer management")
     @Description(
@@ -559,6 +537,27 @@ class GameSessionTest {
     }
 
     @Test
+    @DisplayName("Should notify pause unavailable after finishing")
+    @Story("Game result handling")
+    @Description(
+            "Verifies that finishing a game notifies the listener "
+                    + "that the pause functionality is no longer available."
+    )
+    void finishingNotifiesPauseUnavailable() {
+
+        GameSession session = session2x2();
+
+        session.leftClick(at(1, 1));
+
+        listener.events.clear();
+
+        session.leftClick(at(0, 0));
+
+        assertThat(listener.events)
+                .contains("pauseAvailable:false");
+    }
+
+    @Test
     @DisplayName("Should clear pause state when restarting during pause")
     @Story("Session restart")
     @Description(
@@ -620,6 +619,91 @@ class GameSessionTest {
         }
     };
 
+    @Test
+    @DisplayName("Should not restart timer on subsequent left click")
+    @Story("Timer management")
+    @Description(
+            "Verifies that subsequent left clicks do not restart "
+                    + "the timer or emit duplicate pause availability events."
+    )
+    void subsequentLeftClickDoesNotRestartTimer() {
+
+        GameSession session = session2x2();
+
+        session.leftClick(at(1, 1));
+        ticker.tick(3);
+
+        session.leftClick(at(1, 0));
+
+        assertThat(session.getRemainingSeconds()).isEqualTo(LIMIT - 3);
+        assertThat(session.isPauseAvailable()).isTrue();
+        assertThat(listener.events)
+                .containsOnlyOnce("pauseAvailable:true");
+    }
+
+    @Test
+    @DisplayName("Should notify that pause is unavailable after restart")
+    @Story("Session restart")
+    @Description(
+            "Verifies that restarting a game notifies the listener "
+                    + "that the pause functionality is unavailable "
+                    + "until the first move of the new game."
+    )
+    void restartNotifiesPauseAvailabilityChanged() {
+
+        GameSession session = session2x2();
+
+        session.leftClick(at(1, 1));
+
+        listener.events.clear();
+
+        session.restart();
+
+        assertThat(listener.events)
+                .contains("pauseAvailable:false");
+    }
+
+    @Test
+    @DisplayName("Should notify board change after restart")
+    @Story("Session restart")
+    @Description(
+            "Verifies that restarting a game notifies the listener "
+                    + "about the board reset so that the view "
+                    + "can render the initial board state."
+    )
+    void restartNotifiesBoardChanged() {
+
+        GameSession session = session2x2();
+
+        listener.events.clear();
+
+        session.restart();
+
+        assertThat(listener.events)
+                .contains("board");
+    }
+
+    @Test
+    @DisplayName("Should notify remaining bombs after restart")
+    @Story("Session restart")
+    @Description(
+            "Verifies that restarting a game notifies the listener "
+                    + "about the restored number of remaining bombs."
+    )
+    void restartNotifiesRemainingBombsChanged() {
+
+        GameSession session = session2x2();
+
+        session.rightClick(at(1, 0));
+
+        listener.events.clear();
+
+        session.restart();
+
+        assertThat(listener.events)
+                .contains("mines:1");
+    }
+
     // Dispose
 
     @Test
@@ -651,6 +735,60 @@ class GameSessionTest {
     }
 
     @Test
+    @DisplayName("Should handle statistics repository failure")
+    @Story("Game result handling")
+    @Description(
+            "Verifies that a runtime exception thrown by the statistics "
+                    + "repository is handled without interrupting "
+                    + "game completion or preventing listener notification."
+    )
+    void shouldHandleStatisticsRepositoryFailure() {
+
+        GameSession session = new GameSession(
+                Difficulty.EASY,
+                new FixedLayoutGameFactory("*.", ".."),
+                failingStats,
+                ticker,
+                LIMIT
+        );
+
+        session.setListener(listener);
+
+        session.leftClick(at(1, 1));
+        session.leftClick(at(0, 0));
+
+        assertThat(session.getState())
+                .isEqualTo(GameState.LOST_BOMB);
+
+        assertThat(listener.results)
+                .containsExactly(
+                        new GameResult(GameState.LOST_BOMB, 0)
+                );
+    }
+
+    @Test
+    @DisplayName("Should notify board change after left click")
+    @Story("Board updates")
+    @Description(
+            "Verifies that an accepted left-click action notifies "
+                    + "the listener about the board change "
+                    + "so that the view can be refreshed."
+    )
+    void leftClickNotifiesBoardChanged() {
+
+        GameSession session = session2x2();
+
+        listener.events.clear();
+
+        session.leftClick(at(1, 1));
+
+        assertThat(listener.events)
+                .contains("board");
+    }
+
+
+
+    @Test
     @DisplayName("Should allow disposing session more than once")
     void disposeCanBeCalledMultipleTimes() {
 
@@ -663,6 +801,28 @@ class GameSessionTest {
 
         assertThat(ticker.isRunning()).isFalse();
         assertThat(session.isPauseAvailable()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Should notify board change after timeout")
+    @Story("Timer management")
+    @Description(
+            "Verifies that expiration of the time limit notifies "
+                    + "the listener about the board change "
+                    + "after the game enters the timeout state."
+    )
+    void timeoutNotifiesBoardChanged() {
+
+        GameSession session = session(2, "*.", "..");
+
+        session.leftClick(at(1, 1));
+
+        listener.events.clear();
+
+        ticker.tick(2);
+
+        assertThat(listener.events)
+                .contains("board");
     }
 
     // Test doubles

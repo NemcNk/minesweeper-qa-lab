@@ -323,6 +323,94 @@ class JsonStatsRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should log warning for unsupported format version")
+    @Story("Statistics file format validation")
+    @Description(
+            "Verifies that opening a statistics file with an unsupported "
+                    + "format version produces a warning through the logger "
+                    + "while preserving the original file."
+    )
+    void unsupportedVersionIsLogged() throws IOException {
+
+        Files.writeString(file(), """
+        {"version":99,"stats":{}}
+        """);
+
+        open();
+
+        assertThat(logger.lines)
+                .anyMatch(line -> line.startsWith(
+                        "WARNING Unsupported statistics format in "
+                                + file()
+                ));
+    }
+
+    @Test
+    @DisplayName("Should clear previously loaded statistics for unsupported version")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that previously loaded statistics are cleared "
+                    + "when the repository encounters an unsupported "
+                    + "format version during a subsequent loading operation."
+    )
+    void unsupportedVersionClearsPreviouslyLoadedStats()
+            throws Exception {
+
+        Files.writeString(file(), """
+        {"version":1,"stats":{
+          "EASY":{"wins":3,"losses":1,"bestTimeSeconds":30}
+        }}
+        """);
+
+        JsonStatsRepository repository = open();
+
+        assertThat(repository.get(Difficulty.EASY).wins())
+                .isEqualTo(3);
+
+        Files.writeString(file(), """
+        {"version":99,"stats":{}}
+        """);
+
+        var load = JsonStatsRepository.class.getDeclaredMethod("load");
+        load.setAccessible(true);
+        load.invoke(repository);
+
+        assertThat(repository.get(Difficulty.EASY))
+                .isEqualTo(DifficultyStats.EMPTY);
+    }
+
+    @Test
+    @DisplayName("Should log warning when saving unsupported format")
+    @Story("Statistics error handling")
+    @Description(
+            "Verifies that attempting to save statistics when the "
+                    + "existing file uses an unsupported format version "
+                    + "produces a warning and preserves the original "
+                    + "file contents without overwriting them."
+    )
+    void unsupportedVersionSaveIsLogged() throws IOException {
+
+        String content = """
+        {"version":99,"stats":{}}
+        """;
+
+        Files.writeString(file(), content);
+
+        JsonStatsRepository repository = open();
+
+        repository.recordLoss(Difficulty.EASY);
+
+        assertThat(logger.lines)
+                .anyMatch(line -> line.startsWith(
+                        "WARNING Statistics were not saved because "
+                                + "the existing file uses an unsupported "
+                                + "format: " + file()
+                ));
+
+        assertThat(file()).hasContent(content);
+    }
+
+    @Test
     @DisplayName("Should log an error when statistics cannot be saved")
     @Story("Statistics file management")
     @Description(
@@ -981,6 +1069,69 @@ class JsonStatsRepositoryTest {
                 .isEqualTo(DifficultyStats.EMPTY);
 
         assertThat(backup()).exists();
+    }
+
+    @Test
+    @DisplayName("Should retry multiple existing backup names")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that the repository retries moving a corrupted "
+                    + "statistics file when several generated backup "
+                    + "names already exist and eventually creates "
+                    + "a backup using another available name."
+    )
+    void multipleExistingBackupNamesCauseRetry() throws IOException {
+
+        Files.writeString(file(), "{broken json");
+
+        TestFileOperations operations = new TestFileOperations(
+                3,
+                new FileAlreadyExistsException("backup")
+        );
+
+        JsonStatsRepository repository =
+                new JsonStatsRepository(file(), logger, operations);
+
+        assertThat(repository.get(Difficulty.EASY))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(operations.attempts()).isEqualTo(4);
+        assertThat(file()).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("Should use unsuffixed name for first backup")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that the first corrupted statistics file backup "
+                    + "uses the timestamped base name without an additional "
+                    + "numeric suffix when no backup with that name exists."
+    )
+    void firstBackupUsesBaseName() throws IOException {
+
+        Files.writeString(file(), "{broken json");
+
+        class RecordingOperations implements StatsFileOperations {
+
+            private Path target;
+
+            @Override
+            public void move(
+                    Path source,
+                    Path destination,
+                    CopyOption... options
+            ) throws IOException {
+                target = destination;
+                Files.move(source, destination, options);
+            }
+        }
+
+        RecordingOperations operations = new RecordingOperations();
+
+        new JsonStatsRepository(file(), logger, operations);
+
+        assertThat(operations.target.getFileName().toString())
+                .matches("statistics\\.json\\.corrupt\\.\\d{8}-\\d{6}-\\d{3}");
     }
 }
 

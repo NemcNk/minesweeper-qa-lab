@@ -139,25 +139,34 @@ jobs:
 
       - name: Generate JaCoCo badges
         run: |
+          set -e
+
+          echo "Generating JaCoCo badges..."
+
           java -cp target/classes ci.JacocoBadgeGenerator
+
+          echo "Generated badge files:"
+          find badges -type f -name '*.svg' -print
+
+          echo "Checking UI badge:"
+          ls -lah badges/jacoco/
+          test -s badges/jacoco/ui.svg
 
       - name: Verify JaCoCo badges
         run: |
           set -e
 
           test -s target/site/jacoco/jacoco.xml
-          
-          # Overall project and core coverage
+
+          # Overall project coverage
           test -s badges/coverage.svg
-          test -s badges/core-coverage.svg
-          
+
           # Package coverage
-          for package in core logging session model stats ui; 
-          do
+          for package in core logging session model stats ui; do
             test -s "badges/jacoco/${package}.svg"
           done
 
-          echo "All 6 JaCoCo badges generated."
+          echo "All 7 JaCoCo badges generated."
 
       - name: Upload JaCoCo reports
         if: always()
@@ -176,7 +185,6 @@ jobs:
           if-no-files-found: error
           path: |
             badges/coverage.svg
-            badges/core-coverage.svg
             badges/jacoco/
 
   # ==========================================

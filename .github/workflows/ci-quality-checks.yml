@@ -139,20 +139,34 @@ jobs:
 
       - name: Generate JaCoCo badges
         run: |
+          set -e
+
+          echo "Generating JaCoCo badges..."
+
           java -cp target/classes ci.JacocoBadgeGenerator
+
+          echo "Generated badge files:"
+          find badges -type f -name '*.svg' -print
+
+          echo "Checking UI badge:"
+          ls -lah badges/jacoco/
+          test -s badges/jacoco/ui.svg
 
       - name: Verify JaCoCo badges
         run: |
           set -e
 
           test -s target/site/jacoco/jacoco.xml
-          test -s badges/core-coverage.svg
 
-          for package in core logging session model stats; do
+          # Overall project coverage
+          test -s badges/coverage.svg
+
+          # Package coverage
+          for package in core logging session model stats ui; do
             test -s "badges/jacoco/${package}.svg"
           done
 
-          echo "All 5 JaCoCo badges generated."
+          echo "All 7 JaCoCo badges generated."
 
       - name: Upload JaCoCo reports
         if: always()
@@ -170,7 +184,7 @@ jobs:
           name: jacoco-badges
           if-no-files-found: error
           path: |
-            badges/core-coverage.svg
+            badges/coverage.svg
             badges/jacoco/
 
   # ==========================================
@@ -284,7 +298,7 @@ jobs:
           mvn -B -ntp pmd:check
 
   # ==========================================
-  # 4. PUBLISH ALL 12 BADGES
+  # 4. PUBLISH ALL 13 BADGES
   # ==========================================
 
   badges:
@@ -321,7 +335,7 @@ jobs:
           name: pit-badges
           path: badges
 
-      - name: Verify all 12 badges
+      - name: Verify all 13 badges
         run: |
           set -e
 
@@ -333,7 +347,7 @@ jobs:
             test -s "badges/pit/${package}.svg"
           done
 
-          echo "All 12 badges are ready for publication."
+          echo "All 13 badges are ready for publication."
 
       - name: Publish badges branch
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0

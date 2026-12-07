@@ -215,7 +215,7 @@ class ResultOverlayTest extends ApplicationTest {
         assertThat(iconBox.getChildren()).hasSize(1);
 
         assertThat(iconBox.getChildren().get(0))
-                .isInstanceOf(BombIconAnimation.class);
+                .isInstanceOf(MineIconAnimation.class);
 
         assertThat(readField("bombDelay")).isNotNull();
     }

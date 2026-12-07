@@ -167,7 +167,7 @@ public final class StatisticsView extends VBox {
      *
      * @return true if the player chose Reset, otherwise false
      */
-    private static boolean askToConfirmReset() {
+    static boolean askToConfirmReset() {
 
         // Define the confirmation button.
         ButtonType reset = new ButtonType(

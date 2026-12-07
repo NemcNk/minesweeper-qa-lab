@@ -1,5 +1,5 @@
 # Minesweeper (QA Lab)
-![Core Coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/core-coverage.svg)
+![Coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/coverage.svg)
 ![Mutation](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/mutation.svg)
 
 A test engineering pet project focused on software quality assurance and test automation, using a modular Java implementation of the classic Minesweeper game with a JavaFX graphical interface as the system under test.
@@ -93,13 +93,14 @@ The classification is based on the responsibility of each test class and the act
 
 JaCoCo measures line coverage across application packages.
 
-| Package   | Coverage                                                                                           |
-|-----------|----------------------------------------------------------------------------------------------------|
-| `core`    | ![Core](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/core.svg)        |
-| `logging` | ![Logging](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/logging.svg)  |
-| `session` | ![Session](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/session.svg)  |
-| `model`   | ![Model](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/model.svg)      |
-| `stats`   | ![Stats](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/stats.svg)      |
+| Package   | Coverage                                                                                          |
+|-----------|---------------------------------------------------------------------------------------------------|
+| `core`    | ![Core](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/core.svg)       |
+| `logging` | ![Logging](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/logging.svg) |
+| `session` | ![Session](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/session.svg) |
+| `model`   | ![Model](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/model.svg)     |
+| `stats`   | ![Stats](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/stats.svg)     |
+| `ui`      | ![Ui](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/ui.svg)           |
 
 Coverage reports are generated during the Maven verification lifecycle.
 

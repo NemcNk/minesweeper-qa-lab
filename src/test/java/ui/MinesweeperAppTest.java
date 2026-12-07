@@ -13,9 +13,16 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.testfx.framework.junit5.ApplicationTest;
+import stats.JsonStatsRepository;
+
+import java.awt.*;
+import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.Mockito.*;
 
 /** UI tests for {@link MinesweeperApp}.
  *
@@ -138,5 +145,133 @@ class MinesweeperAppTest extends ApplicationTest {
         assertThat(stage.getIcons())
                 .isNotEmpty()
                 .noneMatch(Image::isError);
+    }
+
+
+    @Test
+    @DisplayName("Should resolve configured statistics file path")
+    @Story("Statistics configuration")
+    @Description(
+            "Verifies that the configured statistics file path "
+                    + "is correctly converted into a Path."
+    )
+    void resolvesConfiguredStatisticsFilePath() {
+
+        String configuredPath = "target/test-statistics.json";
+
+        System.setProperty(
+                "minesweeper.stats.path",
+                configuredPath
+        );
+
+        assertThat(application.resolveStatsPath())
+                .isEqualTo(Path.of(configuredPath));
+    }
+
+    @Test
+    @DisplayName("Should use default statistics file path")
+    @Story("Statistics configuration")
+    @Description(
+            "Verifies that the default statistics file path is used "
+                    + "when the system property is missing."
+    )
+    void usesDefaultStatisticsFilePath() {
+
+        System.clearProperty("minesweeper.stats.path");
+
+        assertThat(application.resolveStatsPath())
+                .isEqualTo(JsonStatsRepository.defaultFile());
+    }
+
+    @Test
+    @DisplayName("Should use default path when configured path is blank")
+    @Story("Statistics configuration")
+    @Description(
+            "Verifies that the default statistics file path is used "
+                    + "when the configured system property is blank."
+    )
+    void usesDefaultPathWhenConfiguredPathIsBlank() {
+
+        System.setProperty("minesweeper.stats.path", "   ");
+
+        assertThat(application.resolveStatsPath())
+                .isEqualTo(JsonStatsRepository.defaultFile());
+    }
+
+
+    @Test
+    @DisplayName("Should handle Dock icon configuration exception")
+    @Story("Application initialization")
+    @Description(
+            "Verifies that an exception during Dock icon configuration "
+                    + "is handled without interrupting application execution."
+    )
+    void handlesDockIconConfigurationException() {
+
+        try (MockedStatic<Taskbar> taskbarMock =
+                     mockStatic(Taskbar.class)) {
+
+            taskbarMock.when(Taskbar::isTaskbarSupported)
+                    .thenThrow(new RuntimeException("Test exception"));
+
+            assertThatCode(() -> application.setDockIcon())
+                    .doesNotThrowAnyException();
+        }
+    }
+
+
+    @Test
+    @DisplayName("Should skip Dock icon when Taskbar is unsupported")
+    @Story("Application initialization")
+    @Description(
+            "Verifies that Dock icon configuration is skipped "
+                    + "when Taskbar is not supported."
+    )
+    void skipsDockIconWhenTaskbarIsUnsupported() {
+
+        try (MockedStatic<Taskbar> taskbarMock =
+                     mockStatic(Taskbar.class)) {
+
+            taskbarMock.when(Taskbar::isTaskbarSupported)
+                    .thenReturn(false);
+
+            assertThatCode(() -> application.setDockIcon())
+                    .doesNotThrowAnyException();
+
+            taskbarMock.verify(Taskbar::isTaskbarSupported);
+            taskbarMock.verifyNoMoreInteractions();
+        }
+    }
+
+
+    @Test
+    @DisplayName("Should skip Dock icon when icon feature is unsupported")
+    @Story("Application initialization")
+    @Description(
+            "Verifies that Dock icon configuration is skipped "
+                    + "when the ICON_IMAGE feature is unsupported."
+    )
+    void skipsDockIconWhenIconFeatureIsUnsupported() {
+
+        Taskbar taskbar = mock(Taskbar.class);
+
+        try (MockedStatic<Taskbar> taskbarMock =
+                     mockStatic(Taskbar.class)) {
+
+            taskbarMock.when(Taskbar::isTaskbarSupported)
+                    .thenReturn(true);
+
+            taskbarMock.when(Taskbar::getTaskbar)
+                    .thenReturn(taskbar);
+
+            when(taskbar.isSupported(Taskbar.Feature.ICON_IMAGE))
+                    .thenReturn(false);
+
+            assertThatCode(() -> application.setDockIcon())
+                    .doesNotThrowAnyException();
+
+            verify(taskbar).isSupported(Taskbar.Feature.ICON_IMAGE);
+            verifyNoMoreInteractions(taskbar);
+        }
     }
 }

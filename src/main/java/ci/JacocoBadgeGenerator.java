@@ -15,12 +15,12 @@ import java.util.Map;
 
 import org.xml.sax.SAXException;
 
-/** Generates JaCoCo line coverage badges for project packages
- * and an overall core coverage badge.
+/** Generates JaCoCo line coverage badges for all project packages
+ * and an overall project coverage badge.
  *
  * <p>The generator reads one JaCoCo XML report and creates
- * five package badges in {@code badges/jacoco} and one
- * overall badge in {@code badges/core-coverage.svg}.</p>
+ * six package badges in {@code badges/jacoco} and one
+ * overall badge in {@code badges/coverage.svg}.</p>
  */
 public final class JacocoBadgeGenerator {
 
@@ -32,13 +32,13 @@ public final class JacocoBadgeGenerator {
     private static final Path OUTPUT_DIRECTORY =
             Path.of("badges/jacoco");
 
-    /** Path to the overall core coverage badge. */
-    private static final Path CORE_BADGE =
-            Path.of("badges/core-coverage.svg");
-
     /** Minimum required line coverage percentage for each package. */
     private static final Map<String, Integer> THRESHOLDS =
             createThresholds();
+
+    /** Path to the SVG badge representing overall project coverage. */
+    private static final Path PROJECT_BADGE =
+            Path.of("badges/coverage.svg");
 
     private static Map<String, Integer> createThresholds() {
         Map<String, Integer> thresholds = new LinkedHashMap<>();
@@ -48,6 +48,7 @@ public final class JacocoBadgeGenerator {
         thresholds.put("session", 90);
         thresholds.put("model", 90);
         thresholds.put("stats", 90);
+        thresholds.put("ui", 90);
 
         return thresholds;
     }
@@ -72,13 +73,7 @@ public final class JacocoBadgeGenerator {
 
         Files.createDirectories(OUTPUT_DIRECTORY);
 
-        Path coreBadgeParent = CORE_BADGE.getParent();
-
-        if (coreBadgeParent != null) {
-            Files.createDirectories(coreBadgeParent);
-        }
-
-        generateCoreBadge(document);
+        generateOverallBadge(document);
 
         boolean thresholdFailed = false;
 
@@ -125,18 +120,24 @@ public final class JacocoBadgeGenerator {
         }
     }
 
-    private static void generateCoreBadge(
+    private static void generateOverallBadge(
             Document document
     ) throws IOException {
 
-        Element corePackage = findPackage(document, "core");
+        int covered = 0;
+        int missed = 0;
 
-        int[] counters = getLineCounter(corePackage);
+        for (String packageName : THRESHOLDS.keySet()) {
+            Element packageElement =
+                    findPackage(document, packageName);
 
-        int covered = counters[0];
-        int missed = counters[1];
+            int[] counters = getLineCounter(packageElement);
+
+            covered += counters[0];
+            missed += counters[1];
+        }
+
         int total = covered + missed;
-
         int percentage = calculatePercentage(covered, total);
 
         String color = BadgePalette.colorFor(
@@ -146,14 +147,14 @@ public final class JacocoBadgeGenerator {
         );
 
         BadgeSvgWriter.write(
-                "core coverage",
+                "coverage",
                 percentage + "%",
                 color,
-                CORE_BADGE
+                PROJECT_BADGE
         );
 
         System.out.printf(
-                "Overall core coverage: %d%% (%d/%d)%n",
+                "Overall project coverage: %d%% (%d/%d)%n",
                 percentage,
                 covered,
                 total

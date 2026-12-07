@@ -6,10 +6,10 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import model.Difficulty;
@@ -40,22 +40,23 @@ import static org.mockito.Mockito.when;
 @Tag("UI")
 class StatisticsViewTest extends ApplicationTest {
 
-    /** Represents the primary application stage. */
     private Stage stage;
 
-    /** Represents the statistics repository. */
     private StatsRepository stats;
 
-    /** Represents the statistics view under test. */
     private StatisticsView view;
 
-    /** Determines whether the reset operation is confirmed. */
-    private final AtomicBoolean confirmReset = new AtomicBoolean(false);
+    private final AtomicBoolean confirmReset =
+            new AtomicBoolean(false);
 
-    /** Indicates whether the back action was executed. */
-    private final AtomicBoolean backRequested = new AtomicBoolean(false);
+    private final AtomicBoolean backRequested =
+            new AtomicBoolean(false);
 
-    /** Initializes the JavaFX stage and statistics view. */
+    /** Initializes the JavaFX stage, configures mock statistics
+     * and creates the statistics view under test.
+     *
+     * @param primaryStage primary application stage
+     */
     @Override
     public void start(Stage primaryStage) {
 
@@ -64,17 +65,30 @@ class StatisticsViewTest extends ApplicationTest {
 
         configureStatistics();
 
-        view = new StatisticsView(
+        view = createView();
+
+        stage.setScene(new Scene(view));
+        stage.show();
+    }
+
+    /** Creates a statistics view with the configured repository,
+     * navigation callback and confirmation handler.
+     *
+     * @return initialized statistics view
+     */
+    private StatisticsView createView() {
+
+        return new StatisticsView(
                 stats,
                 () -> backRequested.set(true),
                 confirmReset::get
         );
-
-        stage.setScene(new javafx.scene.Scene(view));
-        stage.show();
     }
 
-    /** Configures mock statistics for every difficulty level. */
+    /** Configures mock statistics for every difficulty level.
+     * Each difficulty receives five wins, two losses
+     * and a best completion time of 125 seconds.
+     */
     private void configureStatistics() {
 
         DifficultyStats entry = mock(DifficultyStats.class);
@@ -89,6 +103,9 @@ class StatisticsViewTest extends ApplicationTest {
         }
     }
 
+    /** Verifies that the statistics view is initialized
+     * with the expected layout properties and CSS identifier.
+     */
     @Test
     @DisplayName("Should initialize statistics view")
     @Story("Statistics initialization")
@@ -124,6 +141,7 @@ class StatisticsViewTest extends ApplicationTest {
         Label title = (Label) view.getChildren().get(0);
 
         assertThat(title.getText()).isEqualTo("Statistics");
+
         assertThat(title.getStyleClass())
                 .contains("statistics-title");
     }
@@ -169,7 +187,9 @@ class StatisticsViewTest extends ApplicationTest {
                 "Best time"
         };
 
-        for (int column = 0; column < expectedHeaders.length; column++) {
+        for (int column = 0;
+             column < expectedHeaders.length;
+             column++) {
 
             Label header = findCell(table, column, 0);
 
@@ -195,7 +215,9 @@ class StatisticsViewTest extends ApplicationTest {
         assertThat(table.getChildren())
                 .hasSize((Difficulty.values().length + 1) * 4);
 
-        for (int row = 1; row <= Difficulty.values().length; row++) {
+        for (int row = 1;
+             row <= Difficulty.values().length;
+             row++) {
 
             Difficulty difficulty = Difficulty.values()[row - 1];
 
@@ -250,7 +272,8 @@ class StatisticsViewTest extends ApplicationTest {
                     UiIds.statsBestTime(difficulty)
             );
 
-            assertThat(bestTime.getText()).isEqualTo("2:05");
+            assertThat(bestTime.getText())
+                    .isEqualTo("2:05");
         }
     }
 
@@ -275,23 +298,19 @@ class StatisticsViewTest extends ApplicationTest {
         }
 
         interact(() -> {
-            StatisticsView updatedView = new StatisticsView(
-                    stats,
-                    () -> { },
-                    () -> false
+            view = createView();
+            stage.getScene().setRoot(view);
+        });
+
+        for (Difficulty difficulty : Difficulty.values()) {
+
+            Label bestTime = (Label) findNode(
+                    UiIds.statsBestTime(difficulty)
             );
 
-            stage.getScene().setRoot(updatedView);
-
-            for (Difficulty difficulty : Difficulty.values()) {
-
-                Label bestTime = (Label) updatedView.lookup(
-                        "#" + UiIds.statsBestTime(difficulty)
-                );
-
-                assertThat(bestTime.getText()).isEqualTo("—");
-            }
-        });
+            assertThat(bestTime.getText())
+                    .isEqualTo("—");
+        }
     }
 
     @Test
@@ -353,13 +372,19 @@ class StatisticsViewTest extends ApplicationTest {
 
         confirmReset.set(false);
 
-        Button resetButton = lookup(
+        interact(() -> lookup(
                 "#" + UiIds.STATISTICS_RESET_BUTTON
-        ).queryButton();
-
-        interact(resetButton::fire);
+        ).queryButton().fire());
 
         verify(stats, times(0)).reset();
+
+        for (Difficulty difficulty : Difficulty.values()) {
+            Label wins = (Label) findNode(
+                    UiIds.statsWins(difficulty)
+            );
+
+            assertThat(wins.getText()).isEqualTo("5");
+        }
     }
 
     @Test
@@ -373,43 +398,97 @@ class StatisticsViewTest extends ApplicationTest {
 
         confirmReset.set(true);
 
-        Button resetButton = lookup(
+        interact(() -> lookup(
                 "#" + UiIds.STATISTICS_RESET_BUTTON
-        ).queryButton();
-
-        interact(resetButton::fire);
+        ).queryButton().fire());
 
         verify(stats).reset();
 
         for (Difficulty difficulty : Difficulty.values()) {
+
             verify(stats, times(2)).get(difficulty);
+
+            assertThat(
+                    ((Label) findNode(
+                            UiIds.statsWins(difficulty)
+                    )).getText()
+            ).isEqualTo("5");
         }
     }
 
     @Test
-    @DisplayName("Should preserve statistics when reset is cancelled")
-    @Story("Statistics reset")
+    @DisplayName("Should confirm reset in confirmation dialog")
+    @Story("Statistics reset dialog")
     @Description(
-            "Verifies that cancelling the reset leaves "
-                    + "the displayed statistics unchanged."
+            "Verifies that the real confirmation dialog returns true "
+                    + "when the Reset button is selected."
     )
-    void preservesStatisticsWhenResetIsCancelled() {
+    void confirmsResetInConfirmationDialog() {
 
-        clickOn("#" + UiIds.STATISTICS_RESET_BUTTON);
+        AtomicBoolean result = new AtomicBoolean(false);
 
-        for (Difficulty difficulty : Difficulty.values()) {
-
-            Label wins = (Label) findNode(
-                    UiIds.statsWins(difficulty)
+        interact(() -> {
+            javafx.application.Platform.runLater(
+                    () -> result.set(
+                            StatisticsView.askToConfirmReset()
+                    )
             );
+        });
 
-            assertThat(wins.getText()).isEqualTo("5");
-        }
+        Button resetButton = lookup(".dialog-pane .button")
+                .queryAll()
+                .stream()
+                .filter(Button.class::isInstance)
+                .map(Button.class::cast)
+                .filter(button -> "Reset".equals(button.getText()))
+                .findFirst()
+                .orElseThrow();
+
+        interact(resetButton::fire);
+
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+
+        assertThat(result.get()).isTrue();
     }
 
-    /** Returns the statistics table from the view. 
+    @Test
+    @DisplayName("Should cancel reset in confirmation dialog")
+    @Story("Statistics reset dialog")
+    @Description(
+            "Verifies that the real confirmation dialog returns false "
+                    + "when the Cancel button is selected."
+    )
+    void cancelsResetInConfirmationDialog() {
+
+        AtomicBoolean result = new AtomicBoolean(true);
+
+        interact(() -> {
+            javafx.application.Platform.runLater(
+                    () -> result.set(
+                            StatisticsView.askToConfirmReset()
+                    )
+            );
+        });
+
+        Button cancelButton = lookup(".dialog-pane .button")
+                .queryAll()
+                .stream()
+                .filter(Button.class::isInstance)
+                .map(Button.class::cast)
+                .filter(button -> "Cancel".equals(button.getText()))
+                .findFirst()
+                .orElseThrow();
+
+        interact(cancelButton::fire);
+
+        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
+
+        assertThat(result.get()).isFalse();
+    }
+
+    /** Returns the statistics table from the current view.
      *
-     * @return current statistics grid
+     * @return statistics table grid
      */
     private GridPane getTable() {
 
@@ -418,14 +497,19 @@ class StatisticsViewTest extends ApplicationTest {
         return (GridPane) card.getChildren().get(0);
     }
 
-    /** Finds a statistics cell by its grid coordinates.
+    /** Finds a statistics table cell using its grid coordinates.
      *
-     * @param table statistics grid
-     * @param column column index
-     * @param row row index
+     * @param table statistics table
+     * @param column zero-based column index
+     * @param row zero-based row index
      * @return label located at the specified coordinates
+     * @throws java.util.NoSuchElementException if the cell is not found
      */
-    private Label findCell(GridPane table, int column, int row) {
+    private Label findCell(
+            GridPane table,
+            int column,
+            int row
+    ) {
 
         return table.getChildren().stream()
                 .filter(node ->
@@ -439,13 +523,15 @@ class StatisticsViewTest extends ApplicationTest {
                 .orElseThrow();
     }
 
-    /** Finds a node by its identifier.
+    /** Finds a JavaFX node using its identifier.
      *
-     * @param id node identifier
+     * @param id identifier of the requested node
      * @return matching JavaFX node
+     * @throws org.testfx.api.FxRobotException if the node is not found
      */
     private javafx.scene.Node findNode(String id) {
 
         return lookup("#" + id).query();
     }
 }
+

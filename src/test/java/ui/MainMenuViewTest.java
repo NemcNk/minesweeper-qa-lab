@@ -6,22 +6,22 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
 import model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
+import org.testfx.util.WaitForAsyncUtils;
 
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** UI tests for {@link MainMenuView}.
  *
@@ -322,21 +322,52 @@ class MainMenuViewTest extends ApplicationTest {
     }
 
     @Test
-    @DisplayName("Should not start game without difficulty")
+    @DisplayName("Should not start game without selected difficulty")
     @Story("Game initialization")
     @Description(
-            "Verifies that clicking the play button without "
-                    + "selecting a difficulty does not start a game."
+            "Verifies that activating the play button without selecting "
+                    + "a difficulty does not start the animation, invoke "
+                    + "the game callback or disable action buttons."
     )
     void doesNotStartGameWithoutDifficulty() {
 
-        Button button = lookup("#" + UiIds.PLAY_BUTTON)
+        Button playButton = lookup("#" + UiIds.PLAY_BUTTON)
                 .queryButton();
 
-        clickOn(button);
+        Button statsButton = lookup("#" + UiIds.STATISTICS_BUTTON)
+                .queryButton();
+
+        interact(playButton::fire);
 
         assertThat(selectedDifficulty.get()).isNull();
-        assertThat(button.isDisabled()).isFalse();
+        assertThat(playButton.isDisabled()).isFalse();
+        assertThat(statsButton.isDisabled()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Should ignore play action when button is disabled")
+    @Story("Game initialization")
+    @Description(
+            "Verifies that activating an already disabled play button "
+                    + "does not invoke the game initialization callback."
+    )
+    void ignoresPlayActionWhenButtonIsDisabled() {
+
+        Button difficultyButton = lookup(
+                "#" + UiIds.difficultyButton(Difficulty.EASY)
+        ).queryButton();
+
+        Button playButton = lookup("#" + UiIds.PLAY_BUTTON)
+                .queryButton();
+
+        interact(() -> {
+            difficultyButton.fire();
+            playButton.setDisable(true);
+            playButton.fire();
+        });
+
+        assertThat(selectedDifficulty.get()).isNull();
+        assertThat(playButton.isDisabled()).isTrue();
     }
 
     @Test
@@ -372,6 +403,49 @@ class MainMenuViewTest extends ApplicationTest {
     }
 
     @Test
+    @DisplayName("Should start game with selected difficulty")
+    @Story("Game initialization")
+    @Description(
+            "Verifies that selecting a difficulty and activating "
+                    + "the play button starts the animation and invokes "
+                    + "the game initialization callback with the selected difficulty."
+    )
+    void startsGameWithSelectedDifficulty() {
+
+        Difficulty difficulty = Difficulty.values()[0];
+
+        Button difficultyButton = lookup(
+                "#" + UiIds.difficultyButton(difficulty)
+        ).queryButton();
+
+        Button playButton = lookup(
+                "#" + UiIds.PLAY_BUTTON
+        ).queryButton();
+
+        interact(() -> {
+            difficultyButton.fire();
+            playButton.fire();
+        });
+
+        try {
+            Thread.sleep(3000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
+
+        WaitForAsyncUtils.waitForFxEvents();
+
+        assertThat(selectedDifficulty.get())
+                .isEqualTo(difficulty);
+
+        assertThat(playButton.isDisabled()).isTrue();
+
+        assertThat(lookup("#" + UiIds.STATISTICS_BUTTON)
+                .queryButton().isDisabled()).isTrue();
+    }
+
+    @Test
     @DisplayName("Should preserve menu dimensions")
     @Story("Menu initialization")
     @Description(
@@ -383,5 +457,19 @@ class MainMenuViewTest extends ApplicationTest {
         assertThat(menu.getMinWidth()).isEqualTo(360);
         assertThat(menu.getPrefWidth()).isEqualTo(380);
         assertThat(menu.getMaxWidth()).isEqualTo(380);
+    }
+
+    @Test
+    @DisplayName("Should throw exception when icon resource is missing")
+    @Story("Menu initialization")
+    @Description(
+            "Verifies that loading the application icon "
+                    + "throws an exception when the resource is missing."
+    )
+    void throwsExceptionWhenIconResourceIsMissing() {
+
+        assertThatThrownBy(() -> MainMenuView.loadIcon(null))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("iconModern.png not found");
     }
 }

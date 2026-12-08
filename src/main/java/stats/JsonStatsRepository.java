@@ -235,7 +235,12 @@ public final class JsonStatsRepository implements StatsRepository {
         }
     }
 
+
     /** Validates the root JSON object and reads statistics for each difficulty.
+     *
+     * <p>Invalid difficulty entries are skipped independently. Valid entries
+     * remain available, and the original file is backed up if any entry
+     * contains invalid data.
      *
      * @param root root JSON node containing repository data
      */
@@ -269,17 +274,45 @@ public final class JsonStatsRepository implements StatsRepository {
             );
         }
 
+        boolean hasCorruptedEntries = false;
+
         for (Difficulty difficulty : Difficulty.values()) {
             JsonNode node = entries.path(difficulty.name());
 
-            if (node.isObject()) {
-                stats.put(difficulty, readEntry(node));
-            } else if (!node.isMissingNode()) {
-                throw new IllegalArgumentException(
-                        "Statistics entry must be an object: "
-                                + difficulty.name()
+            if (node.isMissingNode()) {
+                continue;
+            }
+
+            if (!node.isObject()) {
+                hasCorruptedEntries = true;
+
+                log.log(
+                        System.Logger.Level.WARNING,
+                        "Skipping invalid statistics entry for "
+                                + difficulty.name() + " in " + file
+                );
+
+                continue;
+            }
+
+            try {
+                DifficultyStats entry = readEntry(node);
+                stats.put(difficulty, entry);
+
+            } catch (IllegalArgumentException e) {
+                hasCorruptedEntries = true;
+
+                log.log(
+                        System.Logger.Level.WARNING,
+                        "Skipping invalid statistics entry for "
+                                + difficulty.name() + " in " + file,
+                        e
                 );
             }
+        }
+
+        if (hasCorruptedEntries) {
+            moveCorruptFileAside();
         }
     }
 

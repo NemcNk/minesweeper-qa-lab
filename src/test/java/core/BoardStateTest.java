@@ -352,7 +352,7 @@ class BoardStateTest {
     @Test
     @Tag("Regression")
     @Issue("BUG-001")
-    @Story("Flag counter regression")
+    @Story("Game completion")
     @DisplayName("Should not change the flag counter when marking a wrong flag")
     @Description(
             "Regression test for BUG-001. Verifies that changing "

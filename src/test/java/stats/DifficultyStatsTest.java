@@ -41,6 +41,31 @@ class DifficultyStatsTest {
     }
 
     @Test
+    @DisplayName("Should prevent wins counter overflow")
+    @Story("Statistics overflow protection")
+    @Description(
+            "Verifies that recording another win when the wins "
+                    + "counter reaches Integer.MAX_VALUE does not "
+                    + "cause integer overflow."
+    )
+    void winsCounterDoesNotOverflow() {
+
+        DifficultyStats stats = new DifficultyStats(
+                Integer.MAX_VALUE,
+                0,
+                OptionalInt.of(30)
+        );
+
+        DifficultyStats updated = stats.withWin(20);
+
+        assertThat(updated.wins())
+                .isEqualTo(Integer.MAX_VALUE);
+
+        assertThat(updated.bestTimeSeconds())
+                .isEqualTo(OptionalInt.of(20));
+    }
+
+    @Test
     @DisplayName("Should keep the fastest completion time")
     @Story("Best completion time")
     @Description(
@@ -137,6 +162,51 @@ class DifficultyStatsTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() ->
                 new DifficultyStats(0, 0, OptionalInt.of(-5)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("Should not overflow losses counter at Integer.MAX_VALUE")
+    @Story("Statistics overflow protection")
+    @Description(
+            "Verifies that recording another loss when the losses "
+                    + "counter is already Integer.MAX_VALUE keeps "
+                    + "the counter unchanged."
+    )
+    void withLossDoesNotOverflowAtMaxValue() {
+
+        DifficultyStats stats = new DifficultyStats(
+                1,
+                Integer.MAX_VALUE,
+                OptionalInt.of(30)
+        );
+
+        DifficultyStats updated = stats.withLoss();
+
+        assertThat(updated.losses())
+                .isEqualTo(Integer.MAX_VALUE);
+
+        assertThat(updated.wins()).isEqualTo(1);
+        assertThat(updated.bestTimeSeconds())
+                .isEqualTo(OptionalInt.of(30));
+    }
+
+    @Test
+    @DisplayName("Should reject best time when wins counter is zero")
+    @Story("Statistics validation")
+    @Description(
+            "Verifies that the constructor rejects statistics "
+                    + "containing a best completion time when "
+                    + "there are no recorded wins."
+    )
+    void constructorRejectsBestTimeWithoutWins() {
+
+        assertThatThrownBy(() ->
+                new DifficultyStats(
+                        0,
+                        5,
+                        OptionalInt.of(30)
+                ))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -8,12 +8,10 @@ import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Unit tests for the {@link Difficulty} enum.
  *
@@ -26,56 +24,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @Tag("Unit")
 public class DifficultyTest {
 
-    /** Verifies that every difficulty level has a non-blank display title.
-     *
-     * @param difficulty difficulty level to test
-     */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
-    @DisplayName("Should provide a non-blank title for every difficulty")
     @Story("Difficulty properties")
+    @DisplayName("Should return the expected title for every difficulty")
     @Description(
-            "Verifies that every difficulty level provides "
-                    + "a non-blank display title."
+            "Verifies that every difficulty level returns "
+                    + "its exact expected display title."
     )
-    void everyDifficultyHasTitle(Difficulty difficulty) {
-        assertThat(difficulty.getTitle()).isNotBlank();
-    }
-
-    /** Verifies that every difficulty level has a positive board size.
-     *
-     * @param difficulty difficulty level to test
-     */
-    @ParameterizedTest
-    @EnumSource(Difficulty.class)
-    @DisplayName("Should define a positive board size for every difficulty")
-    @Story("Difficulty properties")
-    @Description(
-            "Verifies that every difficulty level defines "
-                    + "a positive board size."
-    )
-    void everyDifficultyHasPositiveSize(Difficulty difficulty) {
-        assertThat(difficulty.getSize()).isPositive();
-    }
-
-    /** Verifies that every difficulty level has a valid positive
-     * bomb count smaller than the total number of board cells.
-     *
-     * @param difficulty difficulty level to test
-     */
-    @ParameterizedTest
-    @EnumSource(Difficulty.class)
-    @DisplayName("Should define a valid bomb count for every difficulty")
-    @Story("Difficulty properties")
-    @Description(
-            "Verifies that every difficulty level has a positive "
-                    + "bomb count that is smaller than the total "
-                    + "number of board cells."
-    )
-    void everyDifficultyHasValidMineCount(Difficulty difficulty) {
-        assertThat(difficulty.getMines()).isPositive();
-        assertThat(difficulty.getMines())
-                .isLessThan(difficulty.getSize() * difficulty.getSize());
+    void returnsExpectedTitle(Difficulty difficulty) {
+        assertThat(difficulty.getTitle())
+                .isEqualTo(switch (difficulty) {
+                    case EASY -> "Easy";
+                    case MEDIUM -> "Medium";
+                    case HARD -> "Hard";
+                    case EXPERT -> "Expert";
+                    case GOD -> "God";
+                });
     }
 
     /** Verifies that every difficulty level creates a correctly
@@ -101,38 +66,53 @@ public class DifficultyTest {
         assertThat(config.getTotalBombs()).isEqualTo(difficulty.getMines());
     }
 
-    /** Verifies that each difficulty level returns its expected
-     * display title.
-     */
-    @Test
-    @Story("Difficulty titles")
-    @DisplayName("Should return the expected title for every difficulty")
-    @Description(
-            "Verifies the exact display titles for all difficulty levels: "
-                    + "Easy, Medium, Hard, Expert and God."
-    )
-    void testGetTitle() {
-        assertEquals("Easy", Difficulty.EASY.getTitle());
-        assertEquals("Medium", Difficulty.MEDIUM.getTitle());
-        assertEquals("Hard", Difficulty.HARD.getTitle());
-        assertEquals("Expert", Difficulty.EXPERT.getTitle());
-        assertEquals("God", Difficulty.GOD.getTitle());
-    }
-
-    /** Verifies that every difficulty level has a positive time limit.
-     *
-     * @param difficulty difficulty level to test
-     */
     @ParameterizedTest
     @EnumSource(Difficulty.class)
-    @DisplayName("Should define a positive time limit for every difficulty")
-    @Story("Difficulty time limits")
+    @Story("Difficulty configuration")
+    @DisplayName("Should have valid parameters for every difficulty")
     @Description(
-            "Verifies that every difficulty level defines "
-                    + "a positive game time limit in minutes."
+            "Verifies the exact board size, bomb count and time limit "
+                    + "for every difficulty level."
     )
-    void everyDifficultyHasPositiveTimeLimit(Difficulty difficulty) {
-        assertThat(difficulty.getTimeMinutes()).isPositive();
+    void everyDifficultyHasValidParameters(Difficulty difficulty) {
+        int expectedSize;
+        int expectedMines;
+        int expectedTime;
+
+        switch (difficulty) {
+            case EASY -> {
+                expectedSize = 8;
+                expectedMines = 10;
+                expectedTime = 10;
+            }
+            case MEDIUM -> {
+                expectedSize = 12;
+                expectedMines = 20;
+                expectedTime = 20;
+            }
+            case HARD -> {
+                expectedSize = 16;
+                expectedMines = 40;
+                expectedTime = 40;
+            }
+            case EXPERT -> {
+                expectedSize = 20;
+                expectedMines = 80;
+                expectedTime = 80;
+            }
+            case GOD -> {
+                expectedSize = 24;
+                expectedMines = 150;
+                expectedTime = 150;
+            }
+            default -> throw new IllegalStateException(
+                    "Unexpected difficulty: " + difficulty
+            );
+        }
+
+        assertThat(difficulty.getSize()).isEqualTo(expectedSize);
+        assertThat(difficulty.getMines()).isEqualTo(expectedMines);
+        assertThat(difficulty.getTimeMinutes()).isEqualTo(expectedTime);
     }
 
     /** Verifies that every difficulty level has its expected

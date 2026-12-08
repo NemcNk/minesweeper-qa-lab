@@ -47,7 +47,8 @@ class GameConfigTest {
         assertThat(config.getTotalBombs()).isEqualTo(10);
     }
 
-    /** Verifies that zero and negative board dimensions are rejected.
+    /** Verifies that zero and negative board dimensions are rejected
+     * by the dimension validation rather than bomb count validation.
      *
      * @param columns number of columns
      * @param rows number of rows
@@ -63,14 +64,18 @@ class GameConfigTest {
     @Story("Dimension validation")
     @Description(
             "Verifies that GameConfig rejects zero or negative "
-                    + "column and row dimensions with "
-                    + "IllegalArgumentException."
+                    + "column and row dimensions using the dedicated "
+                    + "dimension validation condition."
     )
     void rejectsInvalidDimensions(int columns, int rows) {
+
         assertThatThrownBy(() ->
                 new GameConfig(columns, rows, 0)
-        ).isInstanceOf(IllegalArgumentException.class);
+        )
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Board dimensions must be positive");
     }
+
 
     /** Verifies that a bomb count equal to the total number
      * of board cells is rejected.

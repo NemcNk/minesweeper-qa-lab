@@ -14,11 +14,14 @@ import org.junit.jupiter.api.io.TempDir;
 import support.RecordingLogger;
 
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.CopyOption;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.OptionalInt;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -44,8 +47,7 @@ class JsonStatsRepositoryRobustnessTest {
 
     private final RecordingLogger recorder = new RecordingLogger();
 
-    /**
-     * Returns the path to the statistics file in the temporary directory.
+    /** Returns the path to the statistics file in the temporary directory.
      *
      * @return statistics file path
      */
@@ -53,15 +55,117 @@ class JsonStatsRepositoryRobustnessTest {
         return dir.resolve("statistics.json");
     }
 
-    private static final class FailingMoveOperations
+    /** Checks whether a backup of the corrupted statistics file exists.
+     *
+     * @return true if at least one corrupted backup exists
+     * @throws IOException if directory contents cannot be read
+     */
+    private boolean hasCorruptBackup() throws IOException {
+
+        try (Stream<Path> files = Files.list(dir)) {
+            return files.anyMatch(path ->
+                    path.getFileName().toString()
+                            .startsWith("statistics.json.corrupt.")
+            );
+        }
+    }
+
+
+    /** Simulates an atomic move failure and records both move attempts.
+     *
+     * <p>The second attempt delegates to the real filesystem operation.
+     */
+    private static final class AtomicMoveFallbackOperations
             implements StatsFileOperations {
 
+        private int moveAttempts;
+
+        private CopyOption[] firstMoveOptions;
+
+        private CopyOption[] secondMoveOptions;
+
+        /**
+         * Performs a simulated atomic move failure on the first attempt.
+         *
+         * @param source source file
+         * @param target destination file
+         * @param options move options
+         * @throws IOException if the move fails
+         */
         @Override
         public void move(
                 Path source,
                 Path target,
                 CopyOption... options
         ) throws IOException {
+
+            moveAttempts++;
+
+            if (moveAttempts == 1) {
+                firstMoveOptions = options.clone();
+
+                throw new AtomicMoveNotSupportedException(
+                        source.toString(),
+                        target.toString(),
+                        "Atomic move is not supported"
+                );
+            }
+
+            secondMoveOptions = options.clone();
+            Files.move(source, target, options);
+        }
+    }
+
+    /** Captures the temporary file path and simulates a move failure.
+     */
+    private static final class CapturingFailingMoveOperations
+            implements StatsFileOperations {
+
+        private Path temporaryFile;
+
+        /** Captures the source path and throws a simulated filesystem error.
+         *
+         * @param source source file
+         * @param target destination file
+         * @param options move options
+         * @throws IOException always, to simulate a move failure
+         */
+        @Override
+        public void move(
+                Path source,
+                Path target,
+                CopyOption... options
+        ) throws IOException {
+
+            temporaryFile = source;
+
+            throw new FileSystemException(
+                    source.toString(),
+                    target.toString(),
+                    "Simulated move failure"
+            );
+        }
+    }
+
+    /** Simulates a failure for all move operations.
+     */
+    private static final class FailingMoveOperations
+            implements StatsFileOperations {
+
+        /** Throws an exception instead of moving the file.
+         *
+         * @param source source file
+         * @param target destination file
+         * @param options move options
+         * @throws IOException always, to simulate a move failure
+         */
+        @Override
+        public void move(
+                Path source,
+                Path target,
+                CopyOption... options
+        ) throws IOException {
+
             throw new FileSystemException(
                     source.toString(),
                     target.toString(),
@@ -88,7 +192,7 @@ class JsonStatsRepositoryRobustnessTest {
         assertThat(path.getParent().getFileName().toString())
                 .isEqualTo(".minesweeper-qa-lab");
         assertThat(path.startsWith(Path.of(System.getProperty("user.home"))))
-                .isTrue();;
+                .isTrue();
     }
 
     @Test
@@ -136,34 +240,120 @@ class JsonStatsRepositoryRobustnessTest {
     )
     void validFileLogsNothing() {
 
-        new JsonStatsRepository(file(), recorder).recordLoss(Difficulty.EASY);
+        new JsonStatsRepository(file(), recorder)
+                .recordLoss(Difficulty.EASY);
+
         new JsonStatsRepository(file(), recorder);
 
         assertThat(recorder.lines).isEmpty();
     }
 
     @Test
-    @DisplayName("Should discard partially loaded statistics after read failure")
+    @DisplayName("Should restore valid entries when another entry is corrupted")
     @Story("Statistics recovery")
     @Description(
-            "Verifies that when one difficulty entry contains invalid "
-                    + "data, previously parsed entries are not retained "
-                    + "as partially loaded statistics."
+            "Verifies that valid difficulty statistics are restored "
+                    + "even when another difficulty entry contains "
+                    + "invalid data. The corrupted original file "
+                    + "must be preserved as a backup."
     )
-    void partiallyReadFileDoesNotLeaveHalfLoadedStats() throws IOException {
+    void partiallyDamagedFileRestoresValidEntries() throws IOException {
 
-        // EASY is valid, MEDIUM is damaged: nothing must be kept
         Files.writeString(file(), """
                 {"version":1,"stats":{
                 "EASY":{"wins":5,"losses":1,"bestTimeSeconds":20},
-                "MEDIUM":{"wins":"x","losses":0}}}
+                "MEDIUM":{"wins":"x","losses":0},
+                "HARD":{"wins":10,"losses":3,"bestTimeSeconds":45}}}
                 """);
 
         JsonStatsRepository repository =
                 new JsonStatsRepository(file(), recorder);
 
-        assertThat(repository.get(Difficulty.EASY))
+        DifficultyStats easy = repository.get(Difficulty.EASY);
+        DifficultyStats medium = repository.get(Difficulty.MEDIUM);
+        DifficultyStats hard = repository.get(Difficulty.HARD);
+
+        assertThat(easy.wins()).isEqualTo(5);
+        assertThat(easy.losses()).isEqualTo(1);
+        assertThat(easy.bestTimeSeconds())
+                .isEqualTo(OptionalInt.of(20));
+
+        assertThat(medium).isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(hard.wins()).isEqualTo(10);
+        assertThat(hard.losses()).isEqualTo(3);
+        assertThat(hard.bestTimeSeconds())
+                .isEqualTo(OptionalInt.of(45));
+
+        assertThat(hasCorruptBackup()).isTrue();
+
+        assertThat(recorder.lines).hasSize(1);
+        assertThat(recorder.lines.get(0))
+                .startsWith(
+                        "WARNING Skipping invalid statistics entry for MEDIUM"
+                );
+    }
+
+    @Test
+    @DisplayName("Should return empty statistics when all entries are corrupted")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that when all difficulty entries contain invalid "
+                    + "data, the repository starts with empty statistics "
+                    + "and preserves the original file as a backup."
+    )
+    void allDamagedEntriesProduceEmptyStatistics() throws IOException {
+
+        Files.writeString(file(), """
+                {"version":1,"stats":{
+                "EASY":{"wins":"invalid","losses":0},
+                "MEDIUM":{"wins":2,"losses":"invalid"},
+                "HARD":{"wins":-1,"losses":0}}}
+                """);
+
+        JsonStatsRepository repository =
+                new JsonStatsRepository(file(), recorder);
+
+        for (Difficulty difficulty : Difficulty.values()) {
+            assertThat(repository.get(difficulty))
+                    .isEqualTo(DifficultyStats.EMPTY);
+        }
+
+        assertThat(hasCorruptBackup()).isTrue();
+
+        assertThat(recorder.lines).hasSize(3);
+    }
+
+    @Test
+    @DisplayName("Should allow missing difficulty entries without recovery")
+    @Story("Statistics recovery")
+    @Description(
+            "Verifies that missing difficulty entries are treated "
+                    + "as empty statistics rather than corrupted data "
+                    + "and do not trigger backup creation."
+    )
+    void missingDifficultyEntryDoesNotTriggerRecovery()
+            throws IOException {
+
+        Files.writeString(file(), """
+                {"version":1,"stats":{
+                "EASY":{"wins":5,"losses":1,"bestTimeSeconds":20}}}
+                """);
+
+        JsonStatsRepository repository =
+                new JsonStatsRepository(file(), recorder);
+
+        assertThat(repository.get(Difficulty.EASY).wins())
+                .isEqualTo(5);
+
+        assertThat(repository.get(Difficulty.MEDIUM))
                 .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(repository.get(Difficulty.HARD))
+                .isEqualTo(DifficultyStats.EMPTY);
+
+        assertThat(hasCorruptBackup()).isFalse();
+        assertThat(recorder.lines).isEmpty();
     }
 
     @Test
@@ -200,7 +390,6 @@ class JsonStatsRepositoryRobustnessTest {
     )
     void failedSaveIsLoggedAndDoesNotThrow() throws IOException {
 
-        // "blocker" is a regular file, so its "directory" cannot be created
         Path blocker = dir.resolve("blocker");
         Files.writeString(blocker, "x");
 
@@ -209,11 +398,94 @@ class JsonStatsRepositoryRobustnessTest {
 
         repository.recordLoss(Difficulty.EASY);
 
-        // the result is still available in memory for this session
         assertThat(repository.get(Difficulty.EASY).losses()).isEqualTo(1);
         assertThat(recorder.lines).hasSize(1);
         assertThat(recorder.lines.get(0))
                 .startsWith("ERROR Cannot save statistics to");
+    }
+
+    @Test
+    @DisplayName("Should fall back to regular move when atomic move is unsupported")
+    @Story("Statistics persistence")
+    @Description(
+            "Verifies that the repository retries file replacement "
+                    + "using REPLACE_EXISTING when the filesystem does "
+                    + "not support atomic moves. Also verifies that "
+                    + "the existing statistics file is successfully replaced."
+    )
+    void unsupportedAtomicMoveFallsBackToRegularMove()
+            throws IOException {
+
+        Files.writeString(file(), """
+                {"version":1,"stats":{
+                "EASY":{"wins":2,"losses":0,"bestTimeSeconds":30}}}
+                """);
+
+        AtomicMoveFallbackOperations operations =
+                new AtomicMoveFallbackOperations();
+
+        JsonStatsRepository repository = new JsonStatsRepository(
+                file(),
+                recorder,
+                operations
+        );
+
+        repository.recordLoss(Difficulty.EASY);
+
+        assertThat(operations.moveAttempts).isEqualTo(2);
+
+        assertThat(operations.firstMoveOptions)
+                .contains(StandardCopyOption.ATOMIC_MOVE);
+
+        assertThat(operations.secondMoveOptions)
+                .contains(StandardCopyOption.REPLACE_EXISTING);
+
+        assertThat(file()).exists();
+
+        JsonStatsRepository restored =
+                new JsonStatsRepository(file(), recorder);
+
+        assertThat(restored.get(Difficulty.EASY).wins()).isEqualTo(2);
+        assertThat(restored.get(Difficulty.EASY).losses()).isEqualTo(1);
+        assertThat(restored.get(Difficulty.EASY).bestTimeSeconds())
+                .isEqualTo(OptionalInt.of(30));
+
+        assertThat(recorder.lines).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Should delete temporary file when move operation fails")
+    @Story("Statistics error handling")
+    @Description(
+            "Verifies that the temporary statistics file is deleted "
+                    + "when replacing the target file fails. Also "
+                    + "verifies that the failure is logged and does "
+                    + "not interrupt the current game session."
+    )
+    void temporaryFileIsDeletedWhenMoveFails() {
+
+        CapturingFailingMoveOperations operations =
+                new CapturingFailingMoveOperations();
+
+        JsonStatsRepository repository = new JsonStatsRepository(
+                file(),
+                recorder,
+                operations
+        );
+
+        repository.recordLoss(Difficulty.EASY);
+
+        assertThat(operations.temporaryFile).isNotNull();
+        assertThat(operations.temporaryFile).doesNotExist();
+
+        assertThat(repository.get(Difficulty.EASY).losses())
+                .isEqualTo(1);
+
+        assertThat(recorder.lines).hasSize(1);
+        assertThat(recorder.lines.get(0))
+                .startsWith("ERROR Cannot save statistics to");
+
+        assertThat(file()).doesNotExist();
     }
 
     @Test
@@ -246,4 +518,5 @@ class JsonStatsRepositoryRobustnessTest {
         assertThat(file()).exists();
     }
 }
+
 

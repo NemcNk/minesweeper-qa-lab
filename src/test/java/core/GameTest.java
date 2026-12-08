@@ -109,12 +109,16 @@ class GameTest {
     @Test
     @Story("Game initialization")
     @DisplayName("Should create a playable game using the selected difficulty")
-    @Description("Verifies that the public constructor creates a playable game using the selected difficulty configuration.")
+    @Description(
+            "Verifies that the public constructor creates a playable "
+                    + "game using the selected difficulty configuration."
+    )
     void publicConstructorCreatesPlayableGame() {
         Game game = new Game(Difficulty.EASY.createConfig());
 
         assertThat(game.getState()).isEqualTo(GameState.PLAYING);
-        assertThat(game.getColumns()).isPositive();
+        assertThat(game.getColumns()).isEqualTo(8);
+        assertThat(game.getRows()).isEqualTo(8);
     }
 
     // opening cells
@@ -191,6 +195,32 @@ class GameTest {
 
         assertThat(game.getState()).isEqualTo(GameState.LOST_BOMB);
         assertThat(stateOf(game, 0, 0)).isEqualTo(CellState.EXPLODED);
+    }
+
+    @Test
+    @Story("Game completion")
+    @DisplayName("Should reveal all remaining bombs after opening a bomb")
+    @Description(
+            "Verifies that all bombs are revealed after the player "
+                    + "opens a bomb and loses the game."
+    )
+    void openingBombRevealsAllRemainingBombs() {
+        Game game = TestBoards.game(
+                "*...",
+                "....",
+                "...*"
+        );
+
+        game.pressLeftButton(at(1, 0));
+        game.pressLeftButton(at(0, 0));
+
+        assertThat(game.getState()).isEqualTo(GameState.LOST_BOMB);
+
+        assertThat(stateOf(game, 0, 0))
+                .isEqualTo(CellState.EXPLODED);
+
+        assertThat(stateOf(game, 3, 2))
+                .isEqualTo(CellState.OPENED);
     }
 
     @Test
@@ -275,6 +305,30 @@ class GameTest {
         assertThat(stateOf(game, 0, 0)).isEqualTo(CellState.OPENED);
     }
 
+    @Test
+    @Story("Timeout handling")
+    @DisplayName("Should mark incorrectly placed flags after timeout")
+    @Description(
+            "Verifies that incorrectly placed flags are marked "
+                    + "as WRONG_FLAG when the game ends due to timeout."
+    )
+    void wrongFlagIsMarkedAfterTimeout() {
+        Game game = board2x2();
+
+        game.pressLeftButton(at(1, 1));
+        game.pressRightButton(at(1, 0));
+
+        game.timeout();
+
+        assertThat(game.getState()).isEqualTo(GameState.TIMEOUT);
+
+        assertThat(stateOf(game, 1, 0))
+                .isEqualTo(CellState.WRONG_FLAG);
+
+        assertThat(stateOf(game, 0, 0))
+                .isEqualTo(CellState.OPENED);
+    }
+
     // flags
 
     @Test
@@ -307,6 +361,31 @@ class GameTest {
 
         assertThat(stateOf(game, 2, 2)).isEqualTo(CellState.CLOSED);
         assertThat(game.getRemainingBombs()).isZero();
+    }
+
+    @Test
+    @Story("Game completion")
+    @DisplayName("Should ignore all input after winning")
+    @Description(
+            "Verifies that left and right clicks do not modify "
+                    + "the board after the player has won."
+    )
+    void inputIsIgnoredAfterWinning() {
+        Game game = board3x3();
+
+        game.pressLeftButton(at(2, 2));
+
+        assertThat(game.getState()).isEqualTo(GameState.WON);
+
+        CellState bombState = stateOf(game, 0, 0);
+        int remainingBombs = game.getRemainingBombs();
+
+        game.pressLeftButton(at(0, 0));
+        game.pressRightButton(at(0, 0));
+
+        assertThat(game.getState()).isEqualTo(GameState.WON);
+        assertThat(stateOf(game, 0, 0)).isEqualTo(bombState);
+        assertThat(game.getRemainingBombs()).isEqualTo(remainingBombs);
     }
 
     @Test
@@ -415,27 +494,70 @@ class GameTest {
     }
 
     @Test
-    @Story("Chord operation")
-    @DisplayName("Should open the reachable safe area using flood fill")
-    @Description("Verifies that chord activation on an empty area triggers flood-fill and opens all reachable safe cells.")
-    void chordOpensEmptyAreaWithFloodFill() {
-        Game game = TestBoards.game(
-                "*...",
-                "....",
-                "...."
-        );
+    @Story("Cell opening")
+    @DisplayName("Should open a large board using flood fill without stack overflow")
+    @Description(
+            "Verifies that flood fill opens all reachable safe cells "
+                    + "on a 24x24 board without causing StackOverflowError."
+    )
+    void floodFillOpensLargeBoardWithoutStackOverflow() {
 
-        game.pressLeftButton(at(1, 0));
-        game.pressRightButton(at(0, 0));
-        game.pressLeftButton(at(1, 0));
+        String[] board = new String[24];
 
-        assertThat(stateOf(game, 2, 0)).isEqualTo(CellState.OPENED);
-        assertThat(stateOf(game, 3, 0)).isEqualTo(CellState.OPENED);
-        assertThat(stateOf(game, 3, 2)).isEqualTo(CellState.OPENED);
+        board[0] = "*" + ".".repeat(23);
+
+        for (int row = 1; row < 24; row++) {
+            board[row] = ".".repeat(24);
+        }
+
+        Game game = TestBoards.game(board);
+
+        assertThatCode(() ->
+                game.pressLeftButton(at(23, 23))
+        ).doesNotThrowAnyException();
 
         assertThat(game.getState()).isEqualTo(GameState.WON);
+
+        assertThat(game.getCell(at(0, 0)).getContent())
+                .isEqualTo(CellContent.BOMB);
+
+        assertThat(game.getCell(at(0, 0)).getState())
+                .isEqualTo(CellState.CLOSED);
+
+        assertThat(game.getCell(at(23, 23)).getState())
+                .isEqualTo(CellState.OPENED);
     }
 
+    @Test
+    @Story("Cell opening")
+    @DisplayName("Should flood fill a large 24x24 empty board")
+    @Description(
+            "Verifies that flood fill correctly opens all safe cells "
+                    + "on a large 24x24 board without stack overflow."
+    )
+    void floodFillHandlesLarge24x24Board() {
+        Game game = new Game(
+                new GameConfig(24, 24, 1),
+                new RandomBombPlacement(new Random(1))
+        );
+
+        game.pressLeftButton(at(12, 12));
+
+        assertThat(game.getState()).isEqualTo(GameState.WON);
+
+        for (int y = 0; y < 24; y++) {
+            for (int x = 0; x < 24; x++) {
+                CellState state = stateOf(game, x, y);
+
+                if (game.getCell(at(x, y)).getContent()
+                        == CellContent.BOMB) {
+                    assertThat(state).isEqualTo(CellState.CLOSED);
+                } else {
+                    assertThat(state).isEqualTo(CellState.OPENED);
+                }
+            }
+        }
+    }
 
     // invalid input
 

@@ -10,7 +10,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Unit tests for {@link CellContent}.
  *
@@ -34,14 +35,22 @@ class CellContentTest {
                     + "CellContent value for every number from ZERO to NUM7."
     )
     void shouldReturnNextNumberForEveryNumericContent() {
-        assertEquals(CellContent.NUM1, CellContent.ZERO.getNextNumber());
-        assertEquals(CellContent.NUM2, CellContent.NUM1.getNextNumber());
-        assertEquals(CellContent.NUM3, CellContent.NUM2.getNextNumber());
-        assertEquals(CellContent.NUM4, CellContent.NUM3.getNextNumber());
-        assertEquals(CellContent.NUM5, CellContent.NUM4.getNextNumber());
-        assertEquals(CellContent.NUM6, CellContent.NUM5.getNextNumber());
-        assertEquals(CellContent.NUM7, CellContent.NUM6.getNextNumber());
-        assertEquals(CellContent.NUM8, CellContent.NUM7.getNextNumber());
+        assertThat(CellContent.ZERO.getNextNumber())
+                .isEqualTo(CellContent.NUM1);
+        assertThat(CellContent.NUM1.getNextNumber())
+                .isEqualTo(CellContent.NUM2);
+        assertThat(CellContent.NUM2.getNextNumber())
+                .isEqualTo(CellContent.NUM3);
+        assertThat(CellContent.NUM3.getNextNumber())
+                .isEqualTo(CellContent.NUM4);
+        assertThat(CellContent.NUM4.getNextNumber())
+                .isEqualTo(CellContent.NUM5);
+        assertThat(CellContent.NUM5.getNextNumber())
+                .isEqualTo(CellContent.NUM6);
+        assertThat(CellContent.NUM6.getNextNumber())
+                .isEqualTo(CellContent.NUM7);
+        assertThat(CellContent.NUM7.getNextNumber())
+                .isEqualTo(CellContent.NUM8);
     }
 
     /** Verifies that requesting the next number after NUM8
@@ -56,10 +65,8 @@ class CellContentTest {
                     + "higher numeric content exists."
     )
     void shouldThrowExceptionWhenCurrentContentIsNum8() {
-        assertThrows(
-                IllegalStateException.class,
-                () -> CellContent.NUM8.getNextNumber()
-        );
+        assertThatThrownBy(CellContent.NUM8::getNextNumber)
+                .isInstanceOf(IllegalStateException.class);
     }
 
     /** Verifies that requesting the next number for a bomb
@@ -74,9 +81,8 @@ class CellContentTest {
                     + "content cannot be incremented."
     )
     void shouldThrowExceptionWhenCurrentContentIsBomb() {
-        assertThrows(
-                IllegalStateException.class,
-                () -> CellContent.BOMB.getNextNumber()
-        );
+        assertThatThrownBy(CellContent.BOMB::getNextNumber)
+                .isInstanceOf(IllegalStateException.class);
     }
 }
+

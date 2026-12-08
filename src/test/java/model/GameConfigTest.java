@@ -63,9 +63,9 @@ class GameConfigTest {
     @DisplayName("Should reject zero and negative board dimensions")
     @Story("Dimension validation")
     @Description(
-            "Verifies that GameConfig rejects zero or negative "
-                    + "column and row dimensions using the dedicated "
-                    + "dimension validation condition."
+            "Verifies that GameConfig rejects configurations "
+                    + "with zero or negative column or row dimensions. "
+                    + "The test covers both dimensions independently."
     )
     void rejectsInvalidDimensions(int columns, int rows) {
 

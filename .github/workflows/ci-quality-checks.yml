@@ -128,7 +128,7 @@ jobs:
 
       - name: Upload Allure Report
         if: always() && steps.generate_allure.outputs.available == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: allure-report
           path: target/site/allure-maven-plugin/
@@ -170,7 +170,7 @@ jobs:
 
       - name: Upload JaCoCo reports
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: jacoco-reports
           if-no-files-found: ignore
@@ -179,7 +179,7 @@ jobs:
             target/site/jacoco/
 
       - name: Upload JaCoCo badges
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: jacoco-badges
           if-no-files-found: error
@@ -244,14 +244,14 @@ jobs:
 
       - name: Upload PIT report
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: pit-report
           if-no-files-found: ignore
           path: target/pit-reports/
 
       - name: Upload PIT badges
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: pit-badges
           if-no-files-found: error

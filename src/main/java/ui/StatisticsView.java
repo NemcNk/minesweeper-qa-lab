@@ -46,7 +46,7 @@ public final class StatisticsView extends VBox {
      * @param backAction action to execute when returning to the menu
      * @param confirmReset returns true if the player confirms the reset
      */
-    StatisticsView(
+    public StatisticsView(
             StatsRepository stats,
             Runnable backAction,
             BooleanSupplier confirmReset

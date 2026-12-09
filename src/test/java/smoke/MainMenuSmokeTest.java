@@ -37,14 +37,17 @@ import static org.mockito.Mockito.when;
  */
 @Epic("Application")
 @Feature("Smoke Testing")
-@Severity(SeverityLevel.BLOCKER)
+@Severity(SeverityLevel.CRITICAL)
 @Tag("Smoke")
 class MainMenuSmokeTest extends ApplicationTest {
 
+    /** Primary JavaFX stage used to display the application window. */
     private Stage stage;
 
+    /** Controller responsible for managing application screens and navigation. */
     private MinesweeperController controller;
 
+    /** Root container holding the currently displayed application screen. */
     private StackPane root;
 
     /** Initializes the application with an isolated

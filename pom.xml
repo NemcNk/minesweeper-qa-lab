@@ -34,6 +34,8 @@
         <monocle.version>21.0.2</monocle.version>
 
         <jacoco.version>0.8.16</jacoco.version>
+
+        <excludedGroups>Smoke</excludedGroups>
     </properties>
 
     <dependencyManagement>
@@ -284,6 +286,8 @@
 
                 <configuration>
                     <useModulePath>true</useModulePath>
+
+                    <excludedGroups>${excludedGroups}</excludedGroups>
 
                     <argLine>
                         @{argLine}

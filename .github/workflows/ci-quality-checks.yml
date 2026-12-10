@@ -22,7 +22,7 @@ jobs:
   # ==========================================
 
   test:
-    name: Build, Test, Jacoco and Allure
+    name: Build, Test, JaCoCo and Allure
     runs-on: ubuntu-26.04
 
     outputs:
@@ -34,22 +34,18 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # ALLURE HISTORY
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Checkout Allure history
         if: github.ref == 'refs/heads/main'
         continue-on-error: true
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: gh-pages
           path: gh-pages
 
-      # JAVA
-
       - name: Set up JDK 25
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '25'
@@ -60,75 +56,68 @@ jobs:
           java -version
           mvn -v
 
-      # JAVAFX VIRTUAL DISPLAY
-
       - name: Install Xvfb
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb
 
-      # JUNIT + JACOCO
-
       - name: Build and test
-        id: maven_verify
         run: |
-          for attempt in 1 2 3; do
-            echo "Maven Verify attempt $attempt of 3"
-          
-            if xvfb-run --auto-servernum mvn \
-              -B -ntp \
-              verify; then
-              echo "success=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          
-            if [ "$attempt" -lt 3 ]; then
-              delay=$((attempt * 60))
-              echo "Maven failed. Waiting ${delay}s before retry."
-              sleep "$delay"
-            fi
-          done
-          
-          echo "success=false" >> "$GITHUB_OUTPUT"
-          echo "::error::Maven Verify failed after 3 attempts."
-          exit 1
+          xvfb-run --auto-servernum mvn \
+            -B -ntp \
+            verify
 
-      # ALLURE REPORT
+      # ALLURE
 
-      - name: Generate Allure Report
-        id: generate_allure
+      - name: Check Allure Results
+        id: check_allure
         if: always()
         run: |
-          if [ -d target/allure-results ] && \
-             find target/allure-results -name '*-result.json' \
-             -print -quit | grep -q .; then
-
+          set -e
+          
+          if find minesweeper-app/target/allure-results \
+                  quality-tools/target/allure-results \
+                  -name '*-result.json' \
+                  -print -quit 2>/dev/null | grep -q .; then
+          
             echo "Allure results found."
-
-            if [ -d gh-pages/history ]; then
-              echo "Restoring previous Allure history."
-
-              mkdir -p target/allure-results/history
-
-              cp -R gh-pages/history/. \
-                target/allure-results/history/
-            fi
-
-            xvfb-run --auto-servernum mvn \
-              -B -ntp allure:report
-
-            test -s target/site/allure-maven-plugin/index.html
-
             echo "available=true" >> "$GITHUB_OUTPUT"
-
+          
           else
             echo "No Allure results found."
             echo "available=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Generate Allure Report
+        id: generate_allure
+        if: always() && steps.check_allure.outputs.available == 'true'
+        run: |
+          set -e
+
+          mkdir -p target/allure-results
+
+          cp -R minesweeper-app/target/allure-results/. \
+            target/allure-results/ 2>/dev/null || true
+
+          cp -R quality-tools/target/allure-results/. \
+            target/allure-results/ 2>/dev/null || true
+
+          if [ -d gh-pages/history ]; then
+            mkdir -p target/allure-results/history
+
+            cp -R gh-pages/history/. \
+              target/allure-results/history/
+          fi
+
+          mvn -B -ntp allure:report
+
+          test -s target/site/allure-maven-plugin/index.html
+
+          echo "available=true" >> "$GITHUB_OUTPUT"
+
       - name: Upload Allure Report
         if: always() && steps.generate_allure.outputs.available == 'true'
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: allure-report
           path: target/site/allure-maven-plugin/
@@ -141,51 +130,45 @@ jobs:
         run: |
           set -e
 
-          echo "Generating JaCoCo badges..."
+          java -cp quality-tools/target/classes \
+            ci.JacocoBadgeGenerator
 
-          java -cp target/classes ci.JacocoBadgeGenerator
-
-          echo "Generated badge files:"
           find badges -type f -name '*.svg' -print
 
-          echo "Checking UI badge:"
-          ls -lah badges/jacoco/
-          test -s badges/jacoco/ui.svg
-
-      - name: Verify JaCoCo badges
-        run: |
-          set -e
-
-          test -s target/site/jacoco/jacoco.xml
-
-          # Overall project coverage
           test -s badges/coverage.svg
 
-          # Package coverage
           for package in core logging session model stats ui; do
             test -s "badges/jacoco/${package}.svg"
           done
 
-          echo "All 7 JaCoCo badges generated."
+      - name: Verify JaCoCo report
+        run: |
+          set -e
+
+          test -s minesweeper-app/target/site/jacoco/jacoco.xml
+
+          echo "JaCoCo report verified."
 
       - name: Upload JaCoCo reports
         if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: jacoco-reports
-          if-no-files-found: ignore
           path: |
-            target/surefire-reports/
-            target/site/jacoco/
+            minesweeper-app/target/surefire-reports/
+            minesweeper-app/target/site/jacoco/
+            quality-tools/target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload JaCoCo badges
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: jacoco-badges
-          if-no-files-found: error
           path: |
             badges/coverage.svg
             badges/jacoco/
+          if-no-files-found: error
 
   # ==========================================
   # 2. PIT MUTATION TESTING
@@ -195,8 +178,7 @@ jobs:
     name: Mutation Testing
     runs-on: ubuntu-26.04
 
-    needs:
-      - test
+    needs: test
 
     env:
       TZ: Asia/Almaty
@@ -204,10 +186,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up JDK 25
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '25'
@@ -221,43 +203,46 @@ jobs:
       - name: Run PIT
         run: |
           xvfb-run --auto-servernum mvn \
-            -B -ntp -Pmutation \
+            -B -ntp \
+            -pl quality-tools \
+            -am \
+            -Pmutation \
             test-compile \
             org.pitest:pitest-maven:mutationCoverage
 
       - name: Generate PIT badges
         run: |
-          java -cp target/classes ci.PitBadgeGenerator
+          java -cp quality-tools/target/classes \
+            ci.PitBadgeGenerator
 
       - name: Verify PIT badges
         run: |
           set -e
 
-          test -s target/pit-reports/mutations.xml
+          test -s quality-tools/target/pit-reports/mutations.xml
           test -s badges/mutation.svg
 
           for package in core logging session model stats; do
             test -s "badges/pit/${package}.svg"
           done
 
-          echo "All 5 PIT badges generated."
-
       - name: Upload PIT report
         if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: pit-report
+          path: quality-tools/target/pit-reports/
           if-no-files-found: ignore
-          path: target/pit-reports/
+          retention-days: 14
 
       - name: Upload PIT badges
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: pit-badges
-          if-no-files-found: error
           path: |
             badges/mutation.svg
             badges/pit/
+          if-no-files-found: error
 
   # ==========================================
   # 3. STATIC ANALYSIS
@@ -267,8 +252,7 @@ jobs:
     name: Static Analysis
     runs-on: ubuntu-26.04
 
-    needs:
-      - mutation
+    needs: mutation
 
     env:
       TZ: Asia/Almaty
@@ -276,10 +260,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up JDK 25
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '25'
@@ -305,8 +289,7 @@ jobs:
     name: Smoke Testing
     runs-on: ubuntu-26.04
 
-    needs:
-      - static-analysis
+    needs: static-analysis
 
     env:
       TZ: Asia/Almaty
@@ -314,43 +297,38 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up JDK 25
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '25'
           cache: maven
-
-      # JAVAFX VIRTUAL DISPLAY
 
       - name: Install Xvfb
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb
 
-      # SMOKE TESTS
-
       - name: Run Smoke Tests
         run: |
           xvfb-run --auto-servernum mvn \
             -B -ntp \
+            -pl minesweeper-app \
             -DexcludedGroups= \
             '-Dtest=smoke.ApplicationStartupSmokeTest,smoke.GamePlaySmokeTest,smoke.GameResultSmokeTest,smoke.MainMenuSmokeTest,smoke.PauseResumeSmokeTest,smoke.StatisticsResetSmokeTest' \
             -Dsurefire.failIfNoSpecifiedTests=true \
             test
 
-      # TEST REPORTS
-
       - name: Upload Smoke Test Results
         if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: smoke-test-reports
           path: |
-            target/surefire-reports/
-            target/allure-results/
+            minesweeper-app/target/surefire-reports/
+            minesweeper-app/target/allure-results/
           if-no-files-found: ignore
           retention-days: 14
 
@@ -365,6 +343,7 @@ jobs:
     needs:
       - test
       - mutation
+      - static-analysis
       - smoke-tests
 
     if: >
@@ -381,36 +360,23 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Download JaCoCo badges
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: jacoco-badges
           path: badges
 
       - name: Download PIT badges
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: pit-badges
           path: badges
 
-      - name: Debug downloaded badges
+      - name: Verify all badges
         run: |
-          echo "=== Current directory ==="
-          pwd
-
-          echo "=== All downloaded files ==="
-          find . -type f -name '*.svg' -print
-
-          echo "=== JaCoCo badges ==="
-          ls -lah badges/ || true
-          ls -lah badges/jacoco/ || true
-
-          echo "=== PIT badges ==="
-          ls -lah badges/pit/ || true
-
-          echo "=== Required files ==="
+          set -e
 
           for file in \
             badges/coverage.svg \
@@ -427,16 +393,12 @@ jobs:
             badges/pit/model.svg \
             badges/pit/stats.svg; do
 
-            if [ -s "$file" ]; then
-              echo "OK: $file"
-            else
-              echo "::error::MISSING: $file"
-              exit 1
-            fi
+            test -s "$file"
+            echo "OK: $file"
           done
 
       - name: Publish badges branch
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: badges
@@ -474,7 +436,7 @@ jobs:
       - name: Download Allure Report
         id: download
         continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: allure-report
           path: allure-report
@@ -485,11 +447,10 @@ jobs:
           set -e
           test -s allure-report/index.html
           touch allure-report/.nojekyll
-          echo "Allure report verified."
 
       - name: Publish Allure Report
         if: steps.download.outcome == 'success'
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages

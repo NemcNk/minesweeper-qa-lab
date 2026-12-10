@@ -2,44 +2,97 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
-         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- Project coordinates -->
     <groupId>io.github.NemcNk</groupId>
-    <artifactId>minesweeper</artifactId>
+    <artifactId>minesweeper-qa-lab</artifactId>
     <version>1.2.0</version>
+    <packaging>pom</packaging>
 
     <name>Minesweeper QA Lab</name>
-    <description>JavaFX Minesweeper with a testable core
-        and a QA portfolio around it</description>
+    <description>
+        JavaFX Minesweeper with a testable core
+        and a QA portfolio around it
+    </description>
+
+    <!-- Modules -->
+
+    <modules>
+        <module>minesweeper-app</module>
+        <module>quality-tools</module>
+    </modules>
+
+    <!-- Shared Properties -->
 
     <properties>
+
+        <!-- Java -->
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
+        <!-- Application -->
         <javafx.version>25</javafx.version>
         <jackson.version>2.21.8</jackson.version>
 
-        <pitest.version>1.30.2</pitest.version>
-        <pitest-junit5.version>1.2.3</pitest-junit5.version>
-
+        <!-- Testing -->
+        <junit.version>6.1.3</junit.version>
+        <assertj.version>3.27.7</assertj.version>
         <mockito.version>5.25.0</mockito.version>
-
         <jqwik.version>1.10.2</jqwik.version>
 
+        <!-- Reporting -->
         <allure.version>3.0.0</allure.version>
+        <allure-maven.version>3.2.0</allure-maven.version>
+        <allure-report.version>3.17.0</allure-report.version>
 
+        <!-- JavaFX Testing -->
         <testfx.version>4.0.18</testfx.version>
         <monocle.version>21.0.2</monocle.version>
 
+        <!-- Coverage -->
         <jacoco.version>0.8.16</jacoco.version>
 
+        <!-- Mutation Testing -->
+        <pitest.version>1.30.2</pitest.version>
+        <pitest-junit5.version>1.2.3</pitest-junit5.version>
+
+        <!-- Logging -->
+        <logback.version>1.6.8</logback.version>
+
+        <!-- Static Analysis -->
+        <checkstyle.version>14.3.0</checkstyle.version>
+        <spotbugs.version>4.10.5.0</spotbugs.version>
+        <pmd.version>3.28.0</pmd.version>
+
+        <!-- Testing Configuration -->
         <excludedGroups>Smoke</excludedGroups>
+
+        <!-- Maven Plugins -->
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
+        <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
+        <maven-site-plugin.version>3.21.0</maven-site-plugin.version>
+        <maven-project-info-reports-plugin.version>3.9.0</maven-project-info-reports-plugin.version>
+        <javafx-maven-plugin.version>0.0.8</javafx-maven-plugin.version>
+
+        <!-- Compiler Dependency -->
+        <asm.version>9.11.1</asm.version>
+
+        <!-- Testing Dependency -->
+        <objenesis.version>3.6</objenesis.version>
+
     </properties>
+
+    <!-- Dependency Management -->
 
     <dependencyManagement>
         <dependencies>
+
+            <!-- Allure BOM -->
             <dependency>
                 <groupId>io.qameta.allure</groupId>
                 <artifactId>allure-bom</artifactId>
@@ -47,6 +100,8 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+
+            <!-- JUnit BOM -->
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
@@ -54,464 +109,250 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+
+            <!-- JavaFX -->
+            <dependency>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-controls</artifactId>
+                <version>${javafx.version}</version>
+            </dependency>
+
+            <!-- Jackson -->
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+
+            <!-- AssertJ -->
+            <dependency>
+                <groupId>org.assertj</groupId>
+                <artifactId>assertj-core</artifactId>
+                <version>3.27.7</version>
+            </dependency>
+
+            <!-- Mockito -->
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-core</artifactId>
+                <version>${mockito.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-junit-jupiter</artifactId>
+                <version>${mockito.version}</version>
+            </dependency>
+
+            <!-- jqwik -->
+            <dependency>
+                <groupId>net.jqwik</groupId>
+                <artifactId>jqwik</artifactId>
+                <version>${jqwik.version}</version>
+            </dependency>
+
+            <!-- TestFX -->
+            <dependency>
+                <groupId>org.testfx</groupId>
+                <artifactId>testfx-junit5</artifactId>
+                <version>${testfx.version}</version>
+            </dependency>
+
+            <!-- Monocle -->
+            <dependency>
+                <groupId>org.testfx</groupId>
+                <artifactId>openjfx-monocle</artifactId>
+                <version>${monocle.version}</version>
+            </dependency>
+
+            <!-- JaCoCo Agent -->
+            <dependency>
+                <groupId>org.jacoco</groupId>
+                <artifactId>org.jacoco.agent</artifactId>
+                <version>${jacoco.version}</version>
+                <classifier>runtime</classifier>
+            </dependency>
+
+            <!-- Logback -->
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>1.6.8</version>
+            </dependency>
+
+            <!-- Objenesis -->
             <dependency>
                 <groupId>org.objenesis</groupId>
                 <artifactId>objenesis</artifactId>
                 <version>3.6</version>
             </dependency>
+
         </dependencies>
     </dependencyManagement>
 
-    <dependencies>
-
-        <!-- JavaFX -->
-        <dependency>
-            <groupId>org.openjfx</groupId>
-            <artifactId>javafx-controls</artifactId>
-            <version>${javafx.version}</version>
-        </dependency>
-
-        <!-- Jackson -->
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
-        </dependency>
-
-        <!-- JUnit 6 -->
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- AssertJ -->
-        <dependency>
-            <groupId>org.assertj</groupId>
-            <artifactId>assertj-core</artifactId>
-            <version>3.27.7</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- Mockito -->
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-junit-jupiter</artifactId>
-            <version>${mockito.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- Property-Based Testing -->
-        <dependency>
-            <groupId>net.jqwik</groupId>
-            <artifactId>jqwik</artifactId>
-            <version>${jqwik.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- Allure JUnit Jupiter (JUnit 6 support) -->
-        <dependency>
-            <groupId>io.qameta.allure</groupId>
-            <artifactId>allure-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- TestFX -->
-        <dependency>
-            <groupId>org.testfx</groupId>
-            <artifactId>testfx-junit5</artifactId>
-            <version>${testfx.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- Headless JavaFX -->
-        <dependency>
-            <groupId>org.testfx</groupId>
-            <artifactId>openjfx-monocle</artifactId>
-            <version>${monocle.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- JaCoCo Agent for child JVM processes -->
-        <dependency>
-            <groupId>org.jacoco</groupId>
-            <artifactId>org.jacoco.agent</artifactId>
-            <version>${jacoco.version}</version>
-            <classifier>runtime</classifier>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- Mockito Java Agent -->
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-core</artifactId>
-            <version>${mockito.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- SLF4J -->
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-classic</artifactId>
-            <version>1.6.8</version>
-            <scope>test</scope>
-        </dependency>
-
-    </dependencies>
+    <!-- Build  -->
 
     <build>
-        <plugins>
+        <pluginManagement>
+            <plugins>
 
-            <!-- Compiler -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.16.0</version>
+                <!-- Compiler -->
 
-                <configuration>
-                    <release>25</release>
-                    <useModulePath>true</useModulePath>
-                </configuration>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
 
-                <dependencies>
-                    <dependency>
-                        <groupId>org.ow2.asm</groupId>
-                        <artifactId>asm</artifactId>
-                        <version>9.11.1</version>
-                    </dependency>
-                </dependencies>
-            </plugin>
+                    <configuration>
+                        <release>${maven.compiler.release}</release>
+                    </configuration>
 
-            <!-- Copy runtime dependencies -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.11.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.ow2.asm</groupId>
+                            <artifactId>asm</artifactId>
+                            <version>${asm.version}</version>
+                        </dependency>
+                    </dependencies>
+                </plugin>
 
-                <executions>
-                    <execution>
-                        <id>copy-deps</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>copy-dependencies</goal>
-                            <goal>properties</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>
-                                ${project.build.directory}/mods
-                            </outputDirectory>
-                            <includeScope>runtime</includeScope>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
+                <!-- Surefire -->
 
-            <!-- Checkstyle -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-checkstyle-plugin</artifactId>
-                <version>3.6.0</version>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${maven-surefire-plugin.version}</version>
+                </plugin>
 
-                <configuration>
-                    <consoleOutput>true</consoleOutput>
-                    <failOnViolation>true</failOnViolation>
-                    <configLocation>checkstyle.xml</configLocation>
-                    <outputFileFormat>xml</outputFileFormat>
-                </configuration>
+                <!-- Dependency Plugin -->
 
-                <dependencies>
-                    <dependency>
-                        <groupId>com.puppycrawl.tools</groupId>
-                        <artifactId>checkstyle</artifactId>
-                        <version>14.3.0</version>
-                    </dependency>
-                </dependencies>
-            </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>${maven-dependency-plugin.version}</version>
+                </plugin>
 
-            <!-- SpotBugs -->
-            <plugin>
-                <groupId>com.github.spotbugs</groupId>
-                <artifactId>spotbugs-maven-plugin</artifactId>
-                <version>4.10.5.0</version>
+                <!-- JaCoCo -->
 
-                <configuration>
-                    <effort>Max</effort>
-                    <threshold>Low</threshold>
-                    <failOnError>true</failOnError>
-                    <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
+                <plugin>
+                    <groupId>org.jacoco</groupId>
+                    <artifactId>jacoco-maven-plugin</artifactId>
+                    <version>${jacoco.version}</version>
+                </plugin>
 
-                    <!-- HTML report -->
-                    <htmlOutput>true</htmlOutput>
-                </configuration>
-            </plugin>
+                <!-- Checkstyle -->
 
-            <!-- PMD -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-pmd-plugin</artifactId>
-                <version>3.28.0</version>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-checkstyle-plugin</artifactId>
+                    <version>${maven-checkstyle-plugin.version}</version>
 
-                <configuration>
-                    <printFailingErrors>true</printFailingErrors>
-                    <failOnViolation>true</failOnViolation>
-                </configuration>
-            </plugin>
+                    <configuration>
+                        <consoleOutput>true</consoleOutput>
+                        <failOnViolation>true</failOnViolation>
+                        <outputFileFormat>xml</outputFileFormat>
+                    </configuration>
 
-            <!-- JavaFX -->
-            <plugin>
-                <groupId>org.openjfx</groupId>
-                <artifactId>javafx-maven-plugin</artifactId>
-                <version>0.0.8</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>com.puppycrawl.tools</groupId>
+                            <artifactId>checkstyle</artifactId>
+                            <version>${checkstyle.version}</version>
+                        </dependency>
+                    </dependencies>
+                </plugin>
 
-                <configuration>
-                    <mainClass>minesweeper/app.Main</mainClass>
+                <!-- SpotBugs -->
 
-                    <options>
-                        <option>-Xdock:icon=${project.basedir}/src/main/resources/images/iconModern.png</option>
-                        <option>-Xdock:name=Minesweeper</option>
-                        <option>--enable-native-access=javafx.graphics</option>
-                    </options>
+                <plugin>
+                    <groupId>com.github.spotbugs</groupId>
+                    <artifactId>spotbugs-maven-plugin</artifactId>
+                    <version>${spotbugs.version}</version>
 
-                    <launcher>minesweeper</launcher>
-                    <jlinkImageName>minesweeper</jlinkImageName>
-                    <jlinkZipName>minesweeper</jlinkZipName>
-                </configuration>
-            </plugin>
+                    <configuration>
+                        <effort>Max</effort>
+                        <threshold>Low</threshold>
+                        <failOnError>true</failOnError>
+                        <htmlOutput>true</htmlOutput>
+                    </configuration>
+                </plugin>
 
-            <!-- Surefire -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.1</version>
+                <!-- PMD -->
 
-                <configuration>
-                    <useModulePath>true</useModulePath>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-pmd-plugin</artifactId>
+                    <version>${pmd.version}</version>
 
-                    <excludedGroups>${excludedGroups}</excludedGroups>
+                    <configuration>
+                        <printFailingErrors>true</printFailingErrors>
+                        <failOnViolation>true</failOnViolation>
+                    </configuration>
+                </plugin>
 
-                    <argLine>
-                        @{argLine}
-                        -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar
-                        --add-exports=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
-                        --add-opens=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
-                        --enable-native-access=javafx.graphics
-                    </argLine>
-                </configuration>
-            </plugin>
+                <!-- JavaFX -->
 
-            <!-- JaCoCo -->
-            <plugin>
-                <groupId>org.jacoco</groupId>
-                <artifactId>jacoco-maven-plugin</artifactId>
-                <version>${jacoco.version}</version>
+                <plugin>
+                    <groupId>org.openjfx</groupId>
+                    <artifactId>javafx-maven-plugin</artifactId>
+                    <version>${javafx-maven-plugin.version}</version>
+                </plugin>
 
-                <executions>
+                <!-- Maven Site -->
 
-                    <!-- Instrument the Maven test JVM -->
-                    <execution>
-                        <id>prepare-agent</id>
-                        <phase>initialize</phase>
-                        <goals>
-                            <goal>prepare-agent</goal>
-                        </goals>
-                    </execution>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-site-plugin</artifactId>
+                    <version>${maven-site-plugin.version}</version>
+                </plugin>
 
-                    <!-- Merge parent and child JVM coverage -->
-                    <execution>
-                        <id>merge-coverage-data</id>
-                        <phase>prepare-package</phase>
-                        <goals>
-                            <goal>merge</goal>
-                        </goals>
-                        <configuration>
-                            <fileSets>
-                                <fileSet>
-                                    <directory>${project.build.directory}</directory>
-                                    <includes>
-                                        <include>jacoco.exec</include>
-                                        <include>jacoco-child-*.exec</include>
-                                    </includes>
-                                </fileSet>
-                            </fileSets>
-                            <destFile>
-                                ${project.build.directory}/jacoco-merged.exec
-                            </destFile>
-                        </configuration>
-                    </execution>
+                <!-- Allure Maven -->
 
-                    <!-- Generate HTML and XML reports -->
-                    <execution>
-                        <id>report</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>report</goal>
-                        </goals>
-                        <configuration>
-                            <dataFile>
-                                ${project.build.directory}/jacoco-merged.exec
-                            </dataFile>
-                        </configuration>
-                    </execution>
+                <plugin>
+                    <groupId>io.qameta.allure</groupId>
+                    <artifactId>allure-maven</artifactId>
+                    <version>${allure-maven.version}</version>
 
-                    <!-- Check coverage thresholds -->
-                    <execution>
-                        <id>check</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                        <configuration>
-                            <dataFile>
-                                ${project.build.directory}/jacoco-merged.exec
-                            </dataFile>
+                    <configuration>
+                        <reportVersion>${allure-report.version}</reportVersion>
+                        <resultsDirectory>allure-results</resultsDirectory>
+                        <reportDirectory>
+                            ${project.build.directory}/site/allure-maven-plugin
+                        </reportDirectory>
+                    </configuration>
+                </plugin>
 
-                            <rules>
-                                <rule>
-                                    <element>PACKAGE</element>
-                                    <includes>
-                                        <include>core</include>
-                                    </includes>
-                                    <limits>
-                                        <limit>
-                                            <counter>LINE</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.90</minimum>
-                                        </limit>
-                                        <limit>
-                                            <counter>BRANCH</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.80</minimum>
-                                        </limit>
-                                    </limits>
-                                </rule>
+                <!-- Maven Project Info Reports -->
 
-                                <rule>
-                                    <element>PACKAGE</element>
-                                    <includes>
-                                        <include>logging</include>
-                                    </includes>
-                                    <limits>
-                                        <limit>
-                                            <counter>LINE</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.90</minimum>
-                                        </limit>
-                                        <limit>
-                                            <counter>BRANCH</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.80</minimum>
-                                        </limit>
-                                    </limits>
-                                </rule>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-project-info-reports-plugin</artifactId>
+                    <version>${maven-project-info-reports-plugin.version}</version>
+                </plugin>
 
-                                <rule>
-                                    <element>PACKAGE</element>
-                                    <includes>
-                                        <include>session</include>
-                                    </includes>
-                                    <limits>
-                                        <limit>
-                                            <counter>LINE</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.90</minimum>
-                                        </limit>
-                                        <limit>
-                                            <counter>BRANCH</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.80</minimum>
-                                        </limit>
-                                    </limits>
-                                </rule>
+                <!-- PIT -->
 
-                                <rule>
-                                    <element>PACKAGE</element>
-                                    <includes>
-                                        <include>model</include>
-                                    </includes>
-                                    <limits>
-                                        <limit>
-                                            <counter>LINE</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.90</minimum>
-                                        </limit>
-                                        <limit>
-                                            <counter>BRANCH</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.80</minimum>
-                                        </limit>
-                                    </limits>
-                                </rule>
+                <plugin>
+                    <groupId>org.pitest</groupId>
+                    <artifactId>pitest-maven</artifactId>
+                    <version>${pitest.version}</version>
 
-                                <rule>
-                                    <element>PACKAGE</element>
-                                    <includes>
-                                        <include>stats</include>
-                                    </includes>
-                                    <limits>
-                                        <limit>
-                                            <counter>LINE</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.90</minimum>
-                                        </limit>
-                                        <limit>
-                                            <counter>BRANCH</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.80</minimum>
-                                        </limit>
-                                    </limits>
-                                </rule>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.pitest</groupId>
+                            <artifactId>pitest-junit5-plugin</artifactId>
+                            <version>${pitest-junit5.version}</version>
+                        </dependency>
+                    </dependencies>
+                </plugin>
 
-                                <rule>
-                                    <element>PACKAGE</element>
-                                    <includes>
-                                        <include>ui</include>
-                                    </includes>
-                                    <limits>
-                                        <limit>
-                                            <counter>LINE</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.90</minimum>
-                                        </limit>
-                                        <limit>
-                                            <counter>BRANCH</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.80</minimum>
-                                        </limit>
-                                    </limits>
-                                </rule>
-                            </rules>
-                        </configuration>
-                    </execution>
+            </plugins>
+        </pluginManagement>
 
-                </executions>
-            </plugin>
-
-            <!-- Maven Site -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-site-plugin</artifactId>
-                <version>3.21.0</version>
-            </plugin>
-
-            <!-- Allure Report -->
-            <plugin>
-                <groupId>io.qameta.allure</groupId>
-                <artifactId>allure-maven</artifactId>
-                <version>3.2.0</version>
-
-                <configuration>
-                    <reportVersion>3.17.0</reportVersion>
-                    <resultsDirectory>allure-results</resultsDirectory>
-                    <reportDirectory>
-                        ${project.build.directory}/site/allure-maven-plugin
-                    </reportDirectory>
-                </configuration>
-            </plugin>
-
-        </plugins>
     </build>
 
     <!-- Maven Site Reports -->
+
     <reporting>
         <plugins>
 
@@ -528,7 +369,11 @@
                 <artifactId>maven-checkstyle-plugin</artifactId>
                 <version>3.6.0</version>
                 <configuration>
-                    <configLocation>checkstyle.xml</configLocation>
+                    <configLocation>
+                        ${maven.multiModuleProjectDirectory}/config/checkstyle.xml
+                    </configLocation>
+                    <consoleOutput>true</consoleOutput>
+                    <failOnViolation>true</failOnViolation>
                 </configuration>
             </plugin>
 
@@ -541,7 +386,9 @@
                     <effort>Max</effort>
                     <threshold>Low</threshold>
                     <htmlOutput>true</htmlOutput>
-                    <excludeFilterFile>spotbugs-exclude.xml</excludeFilterFile>
+                    <excludeFilterFile>
+                        ${maven.multiModuleProjectDirectory}/config/spotbugs-exclude.xml
+                    </excludeFilterFile>
                 </configuration>
             </plugin>
 
@@ -565,68 +412,5 @@
         </plugins>
     </reporting>
 
-    <profiles>
-
-        <!-- Mutation testing -->
-        <profile>
-            <id>mutation</id>
-
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.pitest</groupId>
-                        <artifactId>pitest-maven</artifactId>
-                        <version>${pitest.version}</version>
-
-                        <dependencies>
-                            <dependency>
-                                <groupId>org.pitest</groupId>
-                                <artifactId>pitest-junit5-plugin</artifactId>
-                                <version>${pitest-junit5.version}</version>
-                            </dependency>
-                        </dependencies>
-
-                        <configuration>
-                            <targetClasses>
-                                <param>core.*</param>
-                                <param>logging.*</param>
-                                <param>model.*</param>
-                                <param>session.*</param>
-                                <param>stats.*</param>
-                            </targetClasses>
-
-                            <targetTests>
-                                <param>core.*</param>
-                                <param>logging.*</param>
-                                <param>model.*</param>
-                                <param>session.*</param>
-                                <param>stats.*</param>
-                            </targetTests>
-
-                            <excludedTestClasses>
-                                <param>ui.MinesweeperAppTest</param>
-                            </excludedTestClasses>
-
-                            <jvmArgs>
-                                <jvmArg>--add-exports=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED</jvmArg>
-                                <jvmArg>--add-opens=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED</jvmArg>
-                                <jvmArg>--enable-native-access=javafx.graphics</jvmArg>
-                            </jvmArgs>
-
-                            <outputFormats>
-                                <param>HTML</param>
-                                <param>XML</param>
-                            </outputFormats>
-
-                            <timestampedReports>false</timestampedReports>
-                            <threads>1</threads>
-                            <mutationThreshold>90</mutationThreshold>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-
-    </profiles>
-
 </project>
+

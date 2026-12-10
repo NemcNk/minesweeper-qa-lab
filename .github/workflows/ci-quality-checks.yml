@@ -124,6 +124,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # JACOCO REPORT
+
+      - name: Verify JaCoCo report
+        run: |
+          set -e
+
+          echo "Searching for JaCoCo report..."
+
+          find . -path '*/target/site/jacoco/jacoco.xml' -print
+
+          test -s minesweeper-app/target/site/jacoco/jacoco.xml
+
+          echo "JaCoCo report verified."
+
       # JACOCO BADGES
 
       - name: Generate JaCoCo badges
@@ -140,14 +154,6 @@ jobs:
           for package in core logging session model stats ui; do
             test -s "badges/jacoco/${package}.svg"
           done
-
-      - name: Verify JaCoCo report
-        run: |
-          set -e
-
-          test -s minesweeper-app/target/site/jacoco/jacoco.xml
-
-          echo "JaCoCo report verified."
 
       - name: Upload JaCoCo reports
         if: always()

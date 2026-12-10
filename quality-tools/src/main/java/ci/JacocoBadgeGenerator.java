@@ -56,7 +56,7 @@ public final class JacocoBadgeGenerator {
 
     /** Path to the JaCoCo XML coverage report. */
     private static final Path REPORT =
-            Path.of("target/site/jacoco/jacoco.xml");
+            Path.of("minesweeper-app/target/site/jacoco/jacoco.xml");
 
     /** Directory where package coverage badges are generated. */
     private static final Path OUTPUT_DIRECTORY =

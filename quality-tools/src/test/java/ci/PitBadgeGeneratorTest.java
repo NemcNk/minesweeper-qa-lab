@@ -221,7 +221,7 @@ class PitBadgeGeneratorTest {
     private void writeReport(String report) throws IOException {
 
         Path reportPath = tempDirectory.resolve(
-                "target/pit-reports/mutations.xml"
+                "minesweeper-app/target/pit-reports/mutations.xml"
         );
 
         Files.createDirectories(reportPath.getParent());
@@ -295,23 +295,28 @@ class PitBadgeGeneratorTest {
     }
 
     /**
-     * Finds the JaCoCo Java agent argument used by the current JVM.
+     * Retrieves the JaCoCo Java agent argument from the current JVM.
      *
-     * @return JaCoCo agent argument
-     * @throws IllegalStateException if the agent argument is unavailable
+     * @return JaCoCo Java agent argument
+     * @throws IllegalStateException if JaCoCo agent is not configured
      */
     private String getJacocoAgentArgument() {
 
-        return ManagementFactory.getRuntimeMXBean()
-                .getInputArguments()
-                .stream()
+        List<String> arguments = ManagementFactory
+                .getRuntimeMXBean()
+                .getInputArguments();
+
+        return arguments.stream()
                 .filter(argument ->
                         argument.startsWith("-javaagent:")
-                                && argument.contains("jacoco"))
+                                && argument.toLowerCase(Locale.ROOT)
+                                .contains("jacoco")
+                )
                 .findFirst()
                 .orElseThrow(() ->
                         new IllegalStateException(
-                                "JaCoCo Java agent is not configured"
+                                "JaCoCo Java agent is not configured. "
+                                        + "JVM arguments: " + arguments
                         )
                 );
     }
@@ -319,9 +324,8 @@ class PitBadgeGeneratorTest {
     /**
      * Executes the PIT badge generator in a separate JVM process.
      *
-     * <p>The current JaCoCo agent configuration is propagated
-     * to the child process so generator execution is included
-     * in the coverage report.</p>
+     * <p>The JaCoCo Java agent is propagated to the child process
+     * to ensure that generator execution is included in coverage data.</p>
      *
      * @return generator process exit code and console output
      * @throws Exception if process execution or output reading fails
@@ -334,12 +338,10 @@ class PitBadgeGeneratorTest {
                 isWindows() ? "java.exe" : "java"
         ).toString();
 
-        String agentArgument = getJacocoAgentArgument();
-
         List<String> command = new ArrayList<>();
 
         command.add(executable);
-        command.add(agentArgument);
+        command.add(getJacocoAgentArgument());
         command.add("-cp");
         command.add(buildClasspath());
         command.add("ci.PitBadgeGenerator");

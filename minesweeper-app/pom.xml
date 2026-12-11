@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Parent -->
+    <parent>
+        <groupId>io.github.NemcNk</groupId>
+        <artifactId>minesweeper-qa-lab</artifactId>
+        <version>1.2.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>minesweeper-app</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Minesweeper Application</name>
+    <description>
+        JavaFX Minesweeper application with a testable core
+    </description>
+
+    <!-- Dependencies -->
+    <dependencies>
+
+        <!-- JavaFX -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+        </dependency>
+
+        <!-- Jackson -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <!-- JUnit 6 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- AssertJ -->
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Mockito -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Mockito Java Agent -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Property-Based Testing -->
+        <dependency>
+            <groupId>net.jqwik</groupId>
+            <artifactId>jqwik</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Allure JUnit Jupiter -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- TestFX -->
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>testfx-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Headless JavaFX -->
+        <dependency>
+            <groupId>org.testfx</groupId>
+            <artifactId>openjfx-monocle</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- JaCoCo Agent for Child JVM Processes -->
+        <dependency>
+            <groupId>org.jacoco</groupId>
+            <artifactId>org.jacoco.agent</artifactId>
+            <classifier>runtime</classifier>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- SLF4J / Logback -->
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!-- Build -->
+    <build>
+        <plugins>
+
+            <!-- Copy Runtime Dependencies -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-deps</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                            <goal>properties</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>
+                                ${project.build.directory}/mods
+                            </outputDirectory>
+                            <includeScope>runtime</includeScope>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- JavaFX -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>minesweeper/app.Main</mainClass>
+
+                    <options>
+                        <option>
+                            -Xdock:icon=${project.basedir}/src/main/resources/images/iconModern.png
+                        </option>
+                        <option>-Xdock:name=Minesweeper</option>
+                        <option>--enable-native-access=javafx.graphics</option>
+                    </options>
+
+                    <launcher>minesweeper</launcher>
+                    <jlinkImageName>minesweeper</jlinkImageName>
+                    <jlinkZipName>minesweeper</jlinkZipName>
+                </configuration>
+            </plugin>
+
+            <!-- Surefire -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+
+                <configuration>
+                    <useModulePath>true</useModulePath>
+
+                    <excludedGroups>${excludedGroups}</excludedGroups>
+
+                    <argLine>
+                        @{argLine}
+                        -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar
+                        --add-exports=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
+                        --add-opens=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
+                        --enable-native-access=javafx.graphics
+                    </argLine>
+                </configuration>
+            </plugin>
+
+            <!-- JaCoCo -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+
+                <executions>
+
+                    <!-- Instrument Maven Test JVM -->
+                    <execution>
+                        <id>prepare-agent</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+
+                    <!-- Merge Parent and Child JVM Coverage -->
+                    <execution>
+                        <id>merge-coverage-data</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>merge</goal>
+                        </goals>
+                        <configuration>
+                            <fileSets>
+                                <fileSet>
+                                    <directory>
+                                        ${project.build.directory}
+                                    </directory>
+                                    <includes>
+                                        <include>jacoco.exec</include>
+                                        <include>jacoco-child-*.exec</include>
+                                    </includes>
+                                </fileSet>
+                            </fileSets>
+
+                            <destFile>
+                                ${project.build.directory}/jacoco-merged.exec
+                            </destFile>
+                        </configuration>
+                    </execution>
+
+                    <!-- Generate HTML and XML Reports -->
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <dataFile>
+                                ${project.build.directory}/jacoco-merged.exec
+                            </dataFile>
+                        </configuration>
+                    </execution>
+
+                    <!-- Check Coverage Thresholds -->
+                    <execution>
+                        <id>check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+
+                        <configuration>
+                            <dataFile>
+                                ${project.build.directory}/jacoco-merged.exec
+                            </dataFile>
+
+                            <rules>
+
+                                <!-- Core -->
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes>
+                                        <include>core</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+
+                                <!-- Logging -->
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes>
+                                        <include>logging</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+
+                                <!-- Session -->
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes>
+                                        <include>session</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+
+                                <!-- Model -->
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes>
+                                        <include>model</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+
+                                <!-- Statistics -->
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes>
+                                        <include>stats</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+
+                                <!-- UI -->
+                                <rule>
+                                    <element>PACKAGE</element>
+                                    <includes>
+                                        <include>ui</include>
+                                    </includes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.90</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+
+                            </rules>
+                        </configuration>
+                    </execution>
+
+                </executions>
+            </plugin>
+
+            <!-- Maven Site -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-site-plugin</artifactId>
+            </plugin>
+
+        </plugins>
+    </build>
+
+    <!-- Profiles -->
+    <profiles>
+
+        <!-- Mutation Testing -->
+        <profile>
+            <id>mutation</id>
+
+            <build>
+                <plugins>
+
+                    <plugin>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-maven</artifactId>
+
+                        <configuration>
+
+                            <targetClasses>
+                                <param>core.*</param>
+                                <param>logging.*</param>
+                                <param>model.*</param>
+                                <param>session.*</param>
+                                <param>stats.*</param>
+                            </targetClasses>
+
+                            <targetTests>
+                                <param>core.*</param>
+                                <param>logging.*</param>
+                                <param>model.*</param>
+                                <param>session.*</param>
+                                <param>stats.*</param>
+                            </targetTests>
+
+                            <excludedTestClasses>
+                                <param>ui.MinesweeperAppTest</param>
+                            </excludedTestClasses>
+
+                            <jvmArgs>
+                                <jvmArg>
+                                    --add-exports=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
+                                </jvmArg>
+                                <jvmArg>
+                                    --add-opens=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
+                                </jvmArg>
+                                <jvmArg>
+                                    --enable-native-access=javafx.graphics
+                                </jvmArg>
+                            </jvmArgs>
+
+                            <outputFormats>
+                                <param>HTML</param>
+                                <param>XML</param>
+                            </outputFormats>
+
+                            <reportsDirectory>${project.build.directory}/pit-reports</reportsDirectory>
+                            <timestampedReports>false</timestampedReports>
+                            <threads>1</threads>
+                            <mutationThreshold>90</mutationThreshold>
+
+                        </configuration>
+                    </plugin>
+
+                </plugins>
+            </build>
+        </profile>
+
+    </profiles>
+
+</project>

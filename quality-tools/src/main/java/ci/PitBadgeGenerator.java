@@ -3,6 +3,7 @@ package ci;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import org.xml.sax.SAXException;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -13,10 +14,8 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.xml.sax.SAXException;
-
-
-/** Generates individual PIT mutation coverage badges.
+/**
+ * Generates individual PIT mutation coverage badges.
  *
  * <p>Processes PIT XML reports, calculates mutation scores
  * and generates package-specific and overall SVG badges.</p>
@@ -25,34 +24,41 @@ import org.xml.sax.SAXException;
  * but their packages are still registered.</p>
  */
 public final class PitBadgeGenerator {
+    /** Number of elements in a mutation counter array. */
+    private static final int COUNTER_SIZE = 2;
 
+    /** Index of killed mutations in the counter array. */
+    private static final int KILLED_INDEX = 0;
 
-    /**
-     * Path to the PIT XML mutation report.
-     */
+    /** Index of total viable mutations in the counter array. */
+    private static final int TOTAL_INDEX = 1;
+
+    /** Divisor used to calculate mutation percentage. */
+    private static final double PERCENTAGE_DIVISOR = 100.0;
+
+    /** Difference between package green and yellow thresholds. */
+    private static final int PACKAGE_YELLOW_OFFSET = 10;
+
+    /** Path to the PIT XML mutation report. */
     private static final Path REPORT =
-            Path.of("target/pit-reports/mutations.xml");
+            Path.of("minesweeper-app/target/pit-reports/mutations.xml");
 
-    /**
-     * Directory where package-specific mutation badges are generated.
-     */
+    /** Directory for package mutation badges. */
     private static final Path OUTPUT_DIRECTORY =
             Path.of("badges/pit");
 
-    /**
-     * Path to the overall mutation score badge.
-     */
+    /** Path to the overall mutation badge. */
     private static final Path OVERALL_BADGE =
             Path.of("badges/mutation.svg");
 
-    /**
-     * Minimum mutation score percentage required for a green overall badge.
-     */
+    /** Feature for disabling external DTD loading. */
+    private static final String EXTERNAL_DTD_FEATURE =
+            "http://apache.org/xml/features/nonvalidating/load-external-dtd";
+
+    /** Minimum score for an overall green badge. */
     private static final int OVERALL_GREEN_THRESHOLD = 90;
 
-    /**
-     * Minimum mutation score percentage required for a yellow overall badge.
-     */
+    /** Minimum score for an overall yellow badge. */
     private static final int OVERALL_YELLOW_THRESHOLD = 80;
 
     /**
@@ -61,31 +67,40 @@ public final class PitBadgeGenerator {
     private static final Map<String, Integer> THRESHOLDS =
             createThresholds();
 
-
+    /** Prevents instantiation of this utility class. */
     private PitBadgeGenerator() {
         throw new IllegalStateException(
                 "Utility class must not be instantiated"
         );
     }
 
-    public static void main(String[] args)
+    /**
+     * Generates package-specific and overall mutation badges.
+     *
+     * @param args command-line arguments
+     * @throws IOException if a file operation fails
+     * @throws ParserConfigurationException if XML parser configuration fails
+     * @throws SAXException if XML parsing fails
+     */
+    public static void main(final String[] args)
             throws IOException,
             ParserConfigurationException,
             SAXException {
 
-        Document document = loadReport();
+        final Document document = loadReport();
 
-        Map<String, int[]> counters = new LinkedHashMap<>();
+        final Map<String, int[]> counters =
+                new LinkedHashMap<>();
 
         collectMutations(document, counters);
 
         validatePackages(counters);
-
         validateViableMutations(counters);
 
         Files.createDirectories(OUTPUT_DIRECTORY);
 
-        Path overallBadgeParent = OVERALL_BADGE.getParent();
+        final Path overallBadgeParent =
+                OVERALL_BADGE.getParent();
 
         if (overallBadgeParent != null) {
             Files.createDirectories(overallBadgeParent);
@@ -98,19 +113,21 @@ public final class PitBadgeGenerator {
         for (Map.Entry<String, Integer> entry
                 : THRESHOLDS.entrySet()) {
 
-            String packageName = entry.getKey();
-            int threshold = entry.getValue();
+            final String packageName = entry.getKey();
+            final int threshold = entry.getValue();
 
-            int[] packageCounters = counters.get(packageName);
+            final int[] packageCounters =
+                    counters.get(packageName);
 
-            int killed = packageCounters[0];
-            int total = packageCounters[1];
+            final int killed = packageCounters[KILLED_INDEX];
+            final int total = packageCounters[TOTAL_INDEX];
 
-            int percentage = calculatePercentage(killed, total);
+            final int percentage =
+                    calculatePercentage(killed, total);
 
             generateBadge(packageName, percentage, threshold);
 
-            boolean passed = percentage >= threshold;
+            final boolean passed = percentage >= threshold;
 
             System.out.printf(
                     "%s: %d%% (%d/%d), required: %d%% [%s]%n",
@@ -135,7 +152,7 @@ public final class PitBadgeGenerator {
     }
 
     private static void validatePackages(
-            Map<String, int[]> counters
+            final Map<String, int[]> counters
     ) {
         for (String packageName : THRESHOLDS.keySet()) {
 
@@ -149,13 +166,14 @@ public final class PitBadgeGenerator {
     }
 
     private static void validateViableMutations(
-            Map<String, int[]> counters
+            final Map<String, int[]> counters
     ) {
         for (String packageName : THRESHOLDS.keySet()) {
 
-            int[] packageCounters = counters.get(packageName);
+            final int[] packageCounters =
+                    counters.get(packageName);
 
-            if (packageCounters[1] == 0) {
+            if (packageCounters[TOTAL_INDEX] == 0) {
                 throw new IllegalStateException(
                         "No viable mutations found for package: "
                                 + packageName
@@ -171,20 +189,21 @@ public final class PitBadgeGenerator {
      * @throws IOException if the badge cannot be written
      */
     private static void generateOverallBadge(
-            Map<String, int[]> counters
+            final Map<String, int[]> counters
     ) throws IOException {
 
         int killed = 0;
         int total = 0;
 
         for (int[] packageCounters : counters.values()) {
-            killed += packageCounters[0];
-            total += packageCounters[1];
+            killed += packageCounters[KILLED_INDEX];
+            total += packageCounters[TOTAL_INDEX];
         }
 
-        int percentage = calculatePercentage(killed, total);
+        final int percentage =
+                calculatePercentage(killed, total);
 
-        String color = BadgePalette.colorFor(
+        final String color = BadgePalette.colorFor(
                 percentage,
                 OVERALL_GREEN_THRESHOLD,
                 OVERALL_YELLOW_THRESHOLD
@@ -208,13 +227,13 @@ public final class PitBadgeGenerator {
     /**
      * Calculates mutation percentage.
      *
-     * @param numerator   number of killed mutations
+     * @param numerator number of killed mutations
      * @param denominator total number of viable mutations
      * @return rounded mutation percentage
      */
     private static int calculatePercentage(
-            int numerator,
-            int denominator
+            final int numerator,
+            final int denominator
     ) {
         if (denominator <= 0) {
             throw new IllegalStateException(
@@ -223,7 +242,7 @@ public final class PitBadgeGenerator {
         }
 
         return (int) Math.round(
-                numerator * 100.0 / denominator
+                numerator * PERCENTAGE_DIVISOR / denominator
         );
     }
 
@@ -235,11 +254,11 @@ public final class PitBadgeGenerator {
     private static Map<String, Integer> createThresholds() {
         Map<String, Integer> thresholds = new LinkedHashMap<>();
 
-        thresholds.put("core", 80);
-        thresholds.put("logging", 80);
-        thresholds.put("session", 80);
-        thresholds.put("model", 80);
-        thresholds.put("stats", 80);
+        thresholds.put("core", OVERALL_YELLOW_THRESHOLD);
+        thresholds.put("logging", OVERALL_YELLOW_THRESHOLD);
+        thresholds.put("session", OVERALL_YELLOW_THRESHOLD);
+        thresholds.put("model", OVERALL_YELLOW_THRESHOLD);
+        thresholds.put("stats", OVERALL_YELLOW_THRESHOLD);
 
         return thresholds;
     }
@@ -248,9 +267,9 @@ public final class PitBadgeGenerator {
      * Loads and securely parses the PIT XML report.
      *
      * @return parsed XML document
-     * @throws IOException                  if the report cannot be accessed
+     * @throws IOException if the report cannot be accessed
      * @throws ParserConfigurationException if parser configuration fails
-     * @throws SAXException                 if the XML document is invalid
+     * @throws SAXException if the XML document is invalid
      */
     private static Document loadReport()
             throws IOException,
@@ -263,7 +282,7 @@ public final class PitBadgeGenerator {
             );
         }
 
-        DocumentBuilderFactory factory =
+        final DocumentBuilderFactory factory =
                 DocumentBuilderFactory.newInstance();
 
         factory.setFeature(
@@ -282,7 +301,7 @@ public final class PitBadgeGenerator {
         );
 
         factory.setFeature(
-                "http://apache.org/xml/features/nonvalidating/load-external-dtd",
+                EXTERNAL_DTD_FEATURE,
                 false
         );
 
@@ -310,8 +329,8 @@ public final class PitBadgeGenerator {
      * @param counters destination for package mutation counters
      */
     private static void collectMutations(
-            Document document,
-            Map<String, int[]> counters
+            final Document document,
+            final Map<String, int[]> counters
     ) {
         Node node = document.getDocumentElement().getFirstChild();
 
@@ -334,10 +353,10 @@ public final class PitBadgeGenerator {
      * @param counters destination for package mutation counters
      */
     private static void processMutation(
-            Element mutation,
-            Map<String, int[]> counters
+            final Element mutation,
+            final Map<String, int[]> counters
     ) {
-        String status = mutation.getAttribute("status");
+        final String status = mutation.getAttribute("status");
 
         if (status.isBlank()) {
             throw new IllegalStateException(
@@ -354,12 +373,12 @@ public final class PitBadgeGenerator {
             );
         }
 
-        Element mutatedClass = getMutatedClass(mutation);
+        final Element mutatedClass = getMutatedClass(mutation);
 
-        String className =
+        final String className =
                 mutatedClass.getTextContent().trim();
 
-        String packageName = getPackageName(className);
+        final String packageName = getPackageName(className);
 
         if (!THRESHOLDS.containsKey(packageName)) {
             throw new IllegalStateException(
@@ -368,9 +387,9 @@ public final class PitBadgeGenerator {
             );
         }
 
-        int[] packageCounters = counters.computeIfAbsent(
+        final int[] packageCounters = counters.computeIfAbsent(
                 packageName,
-                key -> new int[2]
+                key -> new int[COUNTER_SIZE]
         );
 
         if ("NON_VIABLE".equals(status)) {
@@ -378,10 +397,10 @@ public final class PitBadgeGenerator {
         }
 
         if ("KILLED".equals(status)) {
-            packageCounters[0]++;
+            packageCounters[KILLED_INDEX]++;
         }
 
-        packageCounters[1]++;
+        packageCounters[TOTAL_INDEX]++;
     }
 
     /**
@@ -390,7 +409,9 @@ public final class PitBadgeGenerator {
      * @param mutation PIT mutation XML element
      * @return mutatedClass XML element
      */
-    private static Element getMutatedClass(Element mutation) {
+    private static Element getMutatedClass(
+            final Element mutation
+    ) {
         Node node = mutation.getFirstChild();
 
         while (node != null) {
@@ -414,12 +435,19 @@ public final class PitBadgeGenerator {
      * @param className fully qualified mutated class name
      * @return package name
      */
-    private static String getPackageName(String className) {
-        int separator = className.lastIndexOf('.');
+    private static String getPackageName(
+            final String className
+    ) {
+        final int separator =
+                className.lastIndexOf('.');
 
-        if (separator <= 0 || separator == className.length() - 1) {
+        final int classNameLength = className.length();
+
+        if (separator <= 0
+                || separator == classNameLength - 1) {
             throw new IllegalArgumentException(
-                    "Invalid mutated class name: " + className
+                    "Invalid mutated class name: "
+                            + className
             );
         }
 
@@ -431,9 +459,12 @@ public final class PitBadgeGenerator {
      * mutation that was not killed.
      *
      * @param status PIT mutation status
-     * @return true if the status represents a viable unkilled mutation
+     * @return true if the status represents a viable
+     * unkilled mutation
      */
-    private static boolean isViableUnkilledStatus(String status) {
+    private static boolean isViableUnkilledStatus(
+            final String status
+    ) {
         return switch (status) {
             case "SURVIVED",
                     "NO_COVERAGE",
@@ -455,22 +486,28 @@ public final class PitBadgeGenerator {
      * @throws IOException if the badge cannot be written
      */
     private static void generateBadge(
-            String packageName,
-            int percentage,
-            int threshold
+            final String packageName,
+            final int percentage,
+            final int threshold
     ) throws IOException {
 
-        String color = BadgePalette.colorFor(
+        final String color = BadgePalette.colorFor(
                 percentage,
                 threshold,
-                Math.max(0, threshold - 10)
+                Math.max(
+                        0,
+                        threshold - PACKAGE_YELLOW_OFFSET
+                )
         );
 
         BadgeSvgWriter.write(
                 "mutation " + packageName,
                 percentage + "%",
                 color,
-                OUTPUT_DIRECTORY.resolve(packageName + ".svg")
+                OUTPUT_DIRECTORY.resolve(
+                        packageName + ".svg"
+                )
         );
     }
 }
+

@@ -18,6 +18,7 @@ jobs:
     env:
       TZ: Asia/Almaty
       MAVEN_OPTS: "-Dmaven.wagon.http.retryHandler.count=5"
+      APP_DIR: minesweeper-app
 
     steps:
       # CHECKOUT
@@ -39,18 +40,18 @@ jobs:
           java -version
           mvn -v
 
-    # BUILD AND TEST
+    # BUILD AND TEST (application module only)
 
       - name: Build Maven project
         shell: pwsh
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp -pl $env:APP_DIR clean verify
 
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: surefire-reports-windows
-          path: target/surefire-reports/
+          path: minesweeper-app/target/surefire-reports/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -59,7 +60,7 @@ jobs:
       - name: Check module descriptor
         shell: pwsh
         run: |
-          if (!(Test-Path "target/classes/module-info.class")) {
+          if (!(Test-Path "$env:APP_DIR/target/classes/module-info.class")) {
             throw "module-info.java is required for this modular build."
           }
 
@@ -72,7 +73,7 @@ jobs:
             --type app-image `
             --name Minesweeper `
             --app-version 1.2.0 `
-            --module-path "target/classes;target/mods" `
+            --module-path "$env:APP_DIR/target/classes;$env:APP_DIR/target/mods" `
             --module "minesweeper/app.Main" `
             --dest dist `
             --java-options "--enable-native-access=javafx.graphics"
@@ -83,9 +84,9 @@ jobs:
         shell: pwsh
         run: |
           if (!(Test-Path "dist/Minesweeper/Minesweeper.exe")) {
-            throw "Minesweeper.exe was not created"
+            throw "Minesweeper.exe was not created."
           }
-          
+
           if (!(Test-Path "dist/Minesweeper/runtime")) {
             throw "Bundled Java runtime was not created."
           }

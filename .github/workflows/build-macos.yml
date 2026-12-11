@@ -18,6 +18,7 @@ jobs:
     env:
       TZ: Asia/Almaty
       MAVEN_OPTS: "-Dmaven.wagon.http.retryHandler.count=5"
+      APP_DIR: minesweeper-app
 
     steps:
       # CHECKOUT
@@ -40,18 +41,18 @@ jobs:
           mvn -v
 
 
-      # BUILD AND TEST
+      # BUILD AND TEST (application module only)
 
       - name: Build Maven project
         shell: pwsh
-        run: mvn -B -ntp clean verify
+        run: mvn -B -ntp -pl "$APP_DIR" clean verify
 
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: surefire-reports-macos
-          path: target/surefire-reports/
+          path: minesweeper-app/target/surefire-reports/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -60,7 +61,7 @@ jobs:
       - name: Check module descriptor
         shell: bash
         run: |
-          test -s target/classes/module-info.class || {
+          test -s "$APP_DIR/target/classes/module-info.class" || {
             echo "::error::module-info.java is required."
             exit 1
           }
@@ -74,7 +75,7 @@ jobs:
             --type app-image \
             --name Minesweeper \
             --app-version 1.2.0 \
-            --module-path "target/classes:target/mods" \
+            --module-path "$APP_DIR/target/classes:$APP_DIR/target/mods" \
             --module "minesweeper/app.Main" \
             --dest dist \
             --java-options "--enable-native-access=javafx.graphics"
@@ -89,7 +90,7 @@ jobs:
           test -d "dist/Minesweeper.app"
           test -x "dist/Minesweeper.app/Contents/MacOS/Minesweeper"
           test -d "dist/Minesweeper.app/Contents/runtime"
-          
+
           echo "macOS application verified."
 
       # CREATE PORTABLE ZIP

@@ -1,0 +1,1 @@
+{"id":"881b8fac1d4c461555a19f31f3377410","fullName":"core.MatrixTest.nullArgumentsInConstructorAreRejected","name":"Should reject null constructor arguments and null supplier values","status":"passed","testResultsByEnv":{"default":"8fd824b5e451e06edc2d1381bcc32780"}}

@@ -1,0 +1,1 @@
+{"id":"eac5c9b4ead31003e334710722f0e492","fullName":"stats.InMemoryStatsRepositoryTest.emptyRepositoryReturnsEmptyStats","name":"Should return empty statistics for a new repository","status":"passed","testResultsByEnv":{"default":"bf01acbe0dbf4d482b98f13ed3e38277"}}

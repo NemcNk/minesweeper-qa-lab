@@ -1,0 +1,1 @@
+{"id":"e43a3abb53669de00ca03f093df96b6c","fullName":"stats.JsonStatsRepositoryTest.wrongBestTimeTypeIsTreatedAsDamagedFile","name":"Should reject best time with incorrect JSON type","status":"passed","testResultsByEnv":{"default":"592a818edf24451dc85460b133d09fcd"}}

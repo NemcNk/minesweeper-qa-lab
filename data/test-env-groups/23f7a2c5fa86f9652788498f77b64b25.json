@@ -1,0 +1,1 @@
+{"id":"23f7a2c5fa86f9652788498f77b64b25","fullName":"stats.JsonStatsRepositoryResetTest.failedSaveDuringResetIsLoggedAndMemoryIsStillCleared","name":"Should clear memory and log error when reset save fails","status":"passed","testResultsByEnv":{"default":"48e711232c2bf071870400212866056a"}}

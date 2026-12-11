@@ -1,0 +1,1 @@
+{"id":"86b387286b185565aab39fe27a90d2d7","fullName":"stats.DifficultyStatsTest.withLossDoesNotOverflowAtMaxValue","name":"Should not overflow losses counter at Integer.MAX_VALUE","status":"passed","testResultsByEnv":{"default":"54ce941c9d836d9939e916c9d02068c5"}}

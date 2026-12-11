@@ -1,0 +1,1 @@
+{"id":"4421e14935a4a3f89819913c2b740bf1","fullName":"core.BoardStateTest.shouldThrowWhenReadingOutsideBoard","name":"Should throw when reading a cell outside the board","status":"passed","testResultsByEnv":{"default":"253c9babe30ad7f11e5fee140228fbed"}}

@@ -1,0 +1,1 @@
+{"id":"40ce87b797db652c4773a38873e0b05d","fullName":"stats.JsonStatsRepositoryTest.wrongFieldTypeIsTreatedAsDamagedFile","name":"Should reject statistics fields with incorrect types","status":"passed","testResultsByEnv":{"default":"7f4265b7af41ab7fa7cf07c568c11cad"}}

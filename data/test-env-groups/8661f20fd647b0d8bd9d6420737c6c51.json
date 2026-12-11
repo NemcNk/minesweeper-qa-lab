@@ -1,0 +1,1 @@
+{"id":"8661f20fd647b0d8bd9d6420737c6c51","fullName":"stats.JsonStatsRepositoryResetTest.resetWithoutAnyDataWritesAValidFile","name":"Should write a valid file when resetting an empty repository","status":"passed","testResultsByEnv":{"default":"0ff3b70704a5b1290bc51e84ddbc4f0e"}}

@@ -1,0 +1,1 @@
+{"id":"56a8f41d4364f6a6e452cc9a72ae2118","fullName":"session.GameSessionStatsIntegrationTest.bestTimeImprovesOnlyWhenTheNewTimeIsBetter","name":"Best completion time changes only when a faster victory occurs","status":"passed","testResultsByEnv":{"default":"cacf53d2687bf176f360c95a35c0f711"}}

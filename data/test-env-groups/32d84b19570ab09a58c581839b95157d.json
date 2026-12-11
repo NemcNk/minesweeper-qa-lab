@@ -1,0 +1,1 @@
+{"id":"32d84b19570ab09a58c581839b95157d","fullName":"session.GameSessionTest.timerDoesNotRunBeforeFirstLeftClick","name":"Should not start timer before first left click","status":"passed","testResultsByEnv":{"default":"762978c0ae9c1bc259e09a2b31b9e903"}}

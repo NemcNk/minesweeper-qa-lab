@@ -1,0 +1,1 @@
+{"id":"86905fdf7a05fc702fed4681406ab682","fullName":"core.RandomBombPlacementTest.failsWhenBombsDoNotFitOutsideSafeArea","name":"Should reject a bomb count exceeding the available safe-area cells","status":"passed","testResultsByEnv":{"default":"68425b875ed74605503a718a35db5995"}}

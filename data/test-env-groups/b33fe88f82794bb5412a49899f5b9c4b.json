@@ -1,0 +1,1 @@
+{"id":"b33fe88f82794bb5412a49899f5b9c4b","fullName":"stats.JsonStatsRepositoryRobustnessTest.failureToMoveDamagedFileAsideIsLoggedAndDoesNotThrow","name":"Should log failure to move damaged file without throwing exception","status":"passed","testResultsByEnv":{"default":"305b8353f2c16f5bdfaeb063b83f4475"}}

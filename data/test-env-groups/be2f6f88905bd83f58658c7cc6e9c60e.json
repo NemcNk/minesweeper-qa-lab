@@ -1,0 +1,1 @@
+{"id":"be2f6f88905bd83f58658c7cc6e9c60e","fullName":"stats.JsonStatsRepositoryRobustnessTest.temporaryFileIsDeletedWhenMoveFails","name":"Should delete temporary file when move operation fails","status":"passed","testResultsByEnv":{"default":"609fa7c8d086a0f81e22406a79962e3c"}}

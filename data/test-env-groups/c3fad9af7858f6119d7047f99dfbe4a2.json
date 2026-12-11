@@ -1,0 +1,1 @@
+{"id":"c3fad9af7858f6119d7047f99dfbe4a2","fullName":"stats.JsonStatsRepositoryRobustnessTest.allDamagedEntriesProduceEmptyStatistics","name":"Should return empty statistics when all entries are corrupted","status":"passed","testResultsByEnv":{"default":"b7ffff0f2ee8b4b79c4005fc790faebf"}}

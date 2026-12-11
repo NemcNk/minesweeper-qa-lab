@@ -1,0 +1,1 @@
+{"id":"a6e06a7a600d8b45886feb36512124af","fullName":"core.GameTest.clickOnEmptyAreaOpensEverythingExceptBombAndWins","name":"Should open all safe cells when clicking an empty area","status":"passed","testResultsByEnv":{"default":"5262cd68203fab54580eb026eebc94a5"}}

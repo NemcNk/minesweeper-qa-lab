@@ -1,0 +1,1 @@
+{"id":"fc6110775684ab24b74bef50c12bf0f7","fullName":"core.GameTest.openingBombLosesAndMarksExplodedCell","name":"Should lose the game and mark the exploded cell when opening a bomb","status":"passed","testResultsByEnv":{"default":"fb7f974e53e1d12e30a90d74c74ed976"}}

@@ -1,0 +1,1 @@
+{"id":"d47ec6eb3efa0d372ba8f0ace2dc06b7","fullName":"stats.JsonStatsRepositoryTest.unsupportedVersionSaveIsLogged","name":"Should log warning when saving unsupported format","status":"passed","testResultsByEnv":{"default":"12545bea7c1c98fba1de57d589b05967"}}

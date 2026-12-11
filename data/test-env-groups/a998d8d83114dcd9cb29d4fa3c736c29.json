@@ -1,0 +1,1 @@
+{"id":"a998d8d83114dcd9cb29d4fa3c736c29","fullName":"core.GameTest.remainingBombsDoNotChangeAfterLoss","name":"Should preserve the remaining bomb count after losing","status":"passed","testResultsByEnv":{"default":"75a1401368110282c501ac99312ff695"}}

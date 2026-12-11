@@ -1,0 +1,1 @@
+{"id":"f3e4a1ced6ab9fae084fa1cc6902a599","fullName":"stats.InMemoryStatsRepositoryTest.lossIncrementsLossesOnly","name":"Should increment only losses when recording a loss","status":"passed","testResultsByEnv":{"default":"0a5e39dd6f88f179d258b9fb077c7301"}}

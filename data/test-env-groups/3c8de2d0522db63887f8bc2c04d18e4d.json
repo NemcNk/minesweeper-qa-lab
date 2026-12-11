@@ -1,0 +1,1 @@
+{"id":"3c8de2d0522db63887f8bc2c04d18e4d","fullName":"model.CellSnapshotTest.shouldReturnFalseWhenComparingWithDifferentClass","name":"Should return false when comparing with a different class","status":"passed","testResultsByEnv":{"default":"8e47e071cad147b471f3c0a63a8dc1cf"}}

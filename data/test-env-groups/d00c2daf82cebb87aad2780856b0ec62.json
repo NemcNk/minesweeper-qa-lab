@@ -1,0 +1,1 @@
+{"id":"d00c2daf82cebb87aad2780856b0ec62","fullName":"core.BoardGeometryTest.shouldThrowForCellOutsideBoard","name":"Should throw when requesting neighbors of an invalid cell","status":"passed","testResultsByEnv":{"default":"e570bb679d28fac4e2dc71c6cb1efb91"}}

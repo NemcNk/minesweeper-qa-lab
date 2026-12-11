@@ -1,0 +1,1 @@
+{"id":"8c7b175a6d7da9a51c94c400b6b5a89e","fullName":"stats.InMemoryStatsRepositoryTest.lossWithoutWinsLeavesBestTimeEmpty","name":"Should leave best time empty when no wins are recorded","status":"passed","testResultsByEnv":{"default":"7b7dc164f2263adf31a62fef9337f0a7"}}

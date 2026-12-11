@@ -1,0 +1,1 @@
+{"id":"d8b424fb2327dd7fd2176f616111fb21","fullName":"model.GameConfigTest.rejectsBombCountEqualToCellCount","name":"Should reject a bomb count equal to the cell count [3] \"1\", \"1\", \"1\"","status":"passed","testResultsByEnv":{"default":"d84715b6d4aab370263fab17f123d6b9"}}

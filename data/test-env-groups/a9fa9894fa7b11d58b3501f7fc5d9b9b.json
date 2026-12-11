@@ -1,0 +1,1 @@
+{"id":"a9fa9894fa7b11d58b3501f7fc5d9b9b","fullName":"core.BoardStateTest.shouldOpenClosedCellAndCountIt","name":"Should open a closed cell and increment the safe cell counter","status":"passed","testResultsByEnv":{"default":"911fdf214de150fe5a93b566b4e2ddf8"}}

@@ -1,0 +1,1 @@
+{"id":"5bb89c25a4425c387ac4613e613db0e6","fullName":"stats.JsonStatsRepositoryRobustnessTest.partiallyDamagedFileRestoresValidEntries","name":"Should restore valid entries when another entry is corrupted","status":"passed","testResultsByEnv":{"default":"c95519f335ed4e8fc88383d98191a9ce"}}

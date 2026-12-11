@@ -1,0 +1,1 @@
+{"id":"5fd048f6ed22b1c33fbedcb72ab41831","fullName":"core.BoardStateTest.shouldCountFlaggedNeighborsWithoutCountingCellItself","name":"Should count flagged neighbors without counting the cell itself","status":"passed","testResultsByEnv":{"default":"d3b5e709b81ec82cfd0c9b1ef5630d64"}}

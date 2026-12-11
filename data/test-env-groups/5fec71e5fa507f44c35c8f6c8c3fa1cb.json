@@ -1,0 +1,1 @@
+{"id":"5fec71e5fa507f44c35c8f6c8c3fa1cb","fullName":"stats.JsonStatsRepositoryRobustnessTest.failedSaveIsLoggedAndDoesNotThrow","name":"Should log failed save without throwing exception","status":"passed","testResultsByEnv":{"default":"c20388247e34e26957925a20687b3ae5"}}

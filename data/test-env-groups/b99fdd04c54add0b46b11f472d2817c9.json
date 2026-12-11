@@ -1,0 +1,1 @@
+{"id":"b99fdd04c54add0b46b11f472d2817c9","fullName":"core.GameTest.nullAndOutOfBoardClicksAreIgnored","name":"Should ignore null and out-of-board click coordinates","status":"passed","testResultsByEnv":{"default":"da98a742affb544d44eaf88ed6703a0a"}}

@@ -1,0 +1,1 @@
+{"id":"833818fdfc8f47cbcc348ffb55fef897","fullName":"stats.JsonStatsRepositoryResetTest.resetAfterDamagedFileKeepsTheBackup","name":"Should preserve backup of damaged file after reset","status":"passed","testResultsByEnv":{"default":"78293faefd35b1bf11e65b73f48f76f6"}}

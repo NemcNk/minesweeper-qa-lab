@@ -1,0 +1,1 @@
+{"id":"e696c6e8456202e623b17d6e0b5fba1a","fullName":"core.BoardStateTest.shouldNotExceedBombCountWhenPlacingFlags","name":"Should not allow more flags than the bomb count","status":"passed","testResultsByEnv":{"default":"8cf2bc80a3e1969a50a68b0e4017a0ec"}}

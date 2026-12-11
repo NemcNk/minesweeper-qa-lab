@@ -1,0 +1,1 @@
+{"id":"6ff7319fc1b55f619bd60736e37186c9","fullName":"core.MatrixTest.writingOutsideBoardThrows","name":"Should reject writing outside the board with the expected exception","status":"passed","testResultsByEnv":{"default":"701e0751e9d4e2efb512e98c86d7ad54"}}

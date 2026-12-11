@@ -3,6 +3,7 @@ package ui;
 import java.util.Objects;
 
 import javafx.application.Platform;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
@@ -24,12 +25,28 @@ public final class MinesweeperController {
     /** Repository used to access game statistics. */
     private final StatsRepository stats;
 
-    /** Creates a controller for the Minesweeper application.
+    /** Source of the screen area the window must fit into. */
+    private final ScreenArea screen;
+
+    /** Creates a controller that sizes windows to the primary screen.
      * @param stage the main application window
      * @param stats the repository for game statistics.*/
     public MinesweeperController(Stage stage, StatsRepository stats) {
+        this(stage, stats, new FxScreenArea());
+    }
+
+    /** Creates a controller for the Minesweeper application.
+     * @param stage the main application window
+     * @param stats the repository for game statistics
+     * @param screen the source of the usable screen area.*/
+    public MinesweeperController(
+            Stage stage,
+            StatsRepository stats,
+            ScreenArea screen
+    ) {
         this.stage = Objects.requireNonNull(stage);
         this.stats = Objects.requireNonNull(stats);
+        this.screen = Objects.requireNonNull(screen);
     }
 
     /** Creates and returns the main application content.
@@ -102,13 +119,16 @@ public final class MinesweeperController {
         resizeWindow(520, 420);
     }
 
-    /** Resizes the application window and centers it on the screen.
+    /** Resizes the application window so that it fits the screen,
+     * and centers it.
      *
      * @param width the desired window width
      * @param height the desired window height.*/
     private void resizeWindow(double width, double height) {
-        stage.setWidth(width);
-        stage.setHeight(height);
+        Rectangle2D area = screen.visibleBounds();
+
+        stage.setWidth(Math.min(width, area.getWidth()));
+        stage.setHeight(Math.min(height, area.getHeight()));
 
         stage.centerOnScreen();
     }

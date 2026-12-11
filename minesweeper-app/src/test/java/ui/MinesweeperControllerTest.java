@@ -6,8 +6,10 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
@@ -23,6 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.Mockito.mock;
 
 /** UI tests for {@link MinesweeperController}.
@@ -45,11 +48,38 @@ class MinesweeperControllerTest extends ApplicationTest {
     /** Represents the controller under test. */
     private MinesweeperController controller;
 
+    /** Fixed screen large enough for every application window. */
+    private static final Rectangle2D LARGE_SCREEN =
+            new Rectangle2D(0, 0, 1920, 1080);
+
+    /** Fixed screen smaller than the main menu and statistics windows. */
+    private static final Rectangle2D SMALL_SCREEN =
+            new Rectangle2D(0, 0, 400, 600);
+
+    /** Height of the real screen, used to skip environment-bound checks. */
+    private double realScreenHeight;
+
     /** Waits for the game screen to appear after the explosion animation. */
     private void waitForGameScreen() {
 
         WaitForAsyncUtils.sleep(1200, TimeUnit.MILLISECONDS);
         WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    /** Replaces the controller with one that uses the given screen.
+     *
+     * @param area the fixed screen the controller must fit into
+     */
+    private void showWithScreen(Rectangle2D area) {
+
+        interact(() -> {
+            controller = new MinesweeperController(
+                    stage,
+                    stats,
+                    () -> area
+            );
+            stage.getScene().setRoot(controller.createContent());
+        });
     }
 
     /** Initializes the JavaFX stage and controller. */
@@ -64,7 +94,13 @@ class MinesweeperControllerTest extends ApplicationTest {
                     .thenReturn(DifficultyStats.EMPTY);
         }
 
-        controller = new MinesweeperController(stage, stats);
+        realScreenHeight = Screen.getPrimary().getVisualBounds().getHeight();
+
+        controller = new MinesweeperController(
+                stage,
+                stats,
+                () -> LARGE_SCREEN
+        );
 
         stage.setScene(
                 new javafx.scene.Scene(controller.createContent())
@@ -110,6 +146,20 @@ class MinesweeperControllerTest extends ApplicationTest {
         assertThatNullPointerException()
                 .isThrownBy(() ->
                         new MinesweeperController(stage, null)
+                );
+    }
+
+    @Test
+    @DisplayName("Should reject null screen area")
+    @Story("Controller initialization")
+    @Description(
+            "Verifies that the controller rejects a null screen source."
+    )
+    void rejectsNullScreenArea() {
+
+        assertThatNullPointerException()
+                .isThrownBy(() ->
+                        new MinesweeperController(stage, stats, null)
                 );
     }
 
@@ -163,8 +213,52 @@ class MinesweeperControllerTest extends ApplicationTest {
     )
     void configuresInitialWindowDimensions() {
 
+        // The operating system may shrink a window that is taller than
+        // the real screen (small CI displays), so this exact check is
+        // meaningful only on a large enough screen.
+        assumeTrue(
+                realScreenHeight >= 850,
+                "Real screen is smaller than the main menu window"
+        );
+
         assertThat(stage.getWidth()).isEqualTo(420);
         assertThat(stage.getHeight()).isEqualTo(850);
+    }
+
+    @Test
+    @DisplayName("Should fit main menu to a small screen")
+    @Story("Window configuration")
+    @Description(
+            "Verifies that the main menu window is limited "
+                    + "to the bounds of a screen smaller than the menu."
+    )
+    void fitsMainMenuToSmallScreen() {
+
+        showWithScreen(SMALL_SCREEN);
+
+        assertThat(stage.getWidth()).isEqualTo(SMALL_SCREEN.getWidth());
+        assertThat(stage.getHeight()).isEqualTo(SMALL_SCREEN.getHeight());
+    }
+
+    @Test
+    @DisplayName("Should fit statistics screen to a small screen")
+    @Story("Window configuration")
+    @Description(
+            "Verifies that the statistics window is limited to the screen "
+                    + "width while keeping its height when that fits."
+    )
+    void fitsStatisticsToSmallScreen() {
+
+        showWithScreen(SMALL_SCREEN);
+
+        Button statisticsButton = lookup(
+                "#" + UiIds.STATISTICS_BUTTON
+        ).queryButton();
+
+        interact(statisticsButton::fire);
+
+        assertThat(stage.getWidth()).isEqualTo(SMALL_SCREEN.getWidth());
+        assertThat(stage.getHeight()).isEqualTo(420);
     }
 
     @Test

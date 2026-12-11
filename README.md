@@ -143,7 +143,7 @@ The main XML report is available at:
 
 ### PIT — Mutation Testing
 
-by introducing artificial changes (mutations) into application code. It analyzes only the product packages of `minesweeper-app`; the badge generators in `quality-tools` are not mutated.
+PIT evaluates the effectiveness of the test suite by introducing artificial changes (mutations) into application code. It analyzes only the product packages of `minesweeper-app`; the badge generators in `quality-tools` are not mutated.
 
 The mutation score indicates how effectively the tests detect these changes.
 

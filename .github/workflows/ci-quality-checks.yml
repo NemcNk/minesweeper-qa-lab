@@ -67,6 +67,37 @@ jobs:
             -B -ntp \
             verify
 
+      # APPLICATION ARTIFACT
+
+      - name: Verify application artifact
+        run: |
+          set -e
+
+          JAR=$(ls minesweeper-app/target/minesweeper-app-*.jar \
+            | grep -v -E -- '-(sources|javadoc|tests)\.jar$' \
+            | head -n 1)
+
+          test -n "$JAR"
+          echo "Inspecting $JAR"
+
+          jar tf "$JAR" > app-jar-content.txt
+
+          # Product packages must be present.
+          for package in app core logging model session stats ui; do
+            grep -q "^${package}/" app-jar-content.txt || {
+              echo "::error::Package '${package}' is missing from $JAR"
+              exit 1
+            }
+          done
+
+          # Infrastructure code must not leak into the product artifact.
+          if grep -E '^ci/' app-jar-content.txt; then
+            echo "::error::Infrastructure package 'ci' found in $JAR"
+            exit 1
+          fi
+
+          echo "Application artifact is clean."
+
       # ALLURE
 
       - name: Check Allure Results
@@ -109,7 +140,7 @@ jobs:
               target/allure-results/history/
           fi
 
-          mvn -B -ntp allure:report
+          mvn -B -ntp -N allure:report
 
           test -s target/site/allure-maven-plugin/index.html
 
@@ -208,24 +239,24 @@ jobs:
 
       - name: Run PIT
         run: |
-          xvfb-run --auto-servernum mvn \
-            -B -ntp \
-            -pl quality-tools \
-            -am \
+          xvfb-run --auto-servernum mvn -B -ntp \
+            -pl minesweeper-app \
             -Pmutation \
             test-compile \
             org.pitest:pitest-maven:mutationCoverage
 
+      - name: Build quality tools
+        run: mvn -B -ntp -pl quality-tools -DskipTests compile
+
       - name: Generate PIT badges
         run: |
-          java -cp quality-tools/target/classes \
-            ci.PitBadgeGenerator
+          java -cp quality-tools/target/classes ci.PitBadgeGenerator
 
       - name: Verify PIT badges
         run: |
           set -e
 
-          test -s quality-tools/target/pit-reports/mutations.xml
+          test -s minesweeper-app/target/pit-reports/mutations.xml
           test -s badges/mutation.svg
 
           for package in core logging session model stats; do
@@ -237,7 +268,7 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: pit-report
-          path: quality-tools/target/pit-reports/
+          path: minesweeper-app/target/pit-reports/
           if-no-files-found: ignore
           retention-days: 14
 

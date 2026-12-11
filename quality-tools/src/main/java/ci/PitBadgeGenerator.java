@@ -41,7 +41,7 @@ public final class PitBadgeGenerator {
 
     /** Path to the PIT XML mutation report. */
     private static final Path REPORT =
-            Path.of("target/pit-reports/mutations.xml");
+            Path.of("minesweeper-app/target/pit-reports/mutations.xml");
 
     /** Directory for package mutation badges. */
     private static final Path OUTPUT_DIRECTORY =

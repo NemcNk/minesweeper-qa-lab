@@ -105,7 +105,7 @@
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
-                <version>6.1.3</version>
+                <version>${junit.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -128,7 +128,7 @@
             <dependency>
                 <groupId>org.assertj</groupId>
                 <artifactId>assertj-core</artifactId>
-                <version>3.27.7</version>
+                <version>${assertj.version}</version>
             </dependency>
 
             <!-- Mockito -->
@@ -177,14 +177,14 @@
             <dependency>
                 <groupId>ch.qos.logback</groupId>
                 <artifactId>logback-classic</artifactId>
-                <version>1.6.8</version>
+                <version>${logback.version}</version>
             </dependency>
 
             <!-- Objenesis -->
             <dependency>
                 <groupId>org.objenesis</groupId>
                 <artifactId>objenesis</artifactId>
-                <version>3.6</version>
+                <version>${objenesis.version}</version>
             </dependency>
 
         </dependencies>
@@ -193,6 +193,31 @@
     <!-- Build  -->
 
     <build>
+
+        <!--
+            Plugins declared here are inherited by every module, so goal
+            prefixes (checkstyle:, spotbugs:, pmd:, allure:) resolve everywhere.
+            Their configuration lives in pluginManagement below.
+        -->
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-maven</artifactId>
+            </plugin>
+        </plugins>
+
         <pluginManagement>
             <plugins>
 
@@ -246,11 +271,11 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-checkstyle-plugin</artifactId>
                     <version>${maven-checkstyle-plugin.version}</version>
-
                     <configuration>
                         <consoleOutput>true</consoleOutput>
                         <failOnViolation>true</failOnViolation>
                         <outputFileFormat>xml</outputFileFormat>
+                        <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle.xml</configLocation>
                     </configuration>
 
                     <dependencies>
@@ -274,6 +299,7 @@
                         <threshold>Low</threshold>
                         <failOnError>true</failOnError>
                         <htmlOutput>true</htmlOutput>
+                        <excludeFilterFile>${maven.multiModuleProjectDirectory}/config/spotbugs-exclude.xml</excludeFilterFile>
                     </configuration>
                 </plugin>
 
@@ -351,7 +377,7 @@
 
     </build>
 
-    <!-- Maven Site Reports -->
+    <!-- Maven Site Reports (inherited by all modules) -->
 
     <reporting>
         <plugins>
@@ -360,18 +386,16 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-project-info-reports-plugin</artifactId>
-                <version>3.9.0</version>
+                <version>${maven-project-info-reports-plugin.version}</version>
             </plugin>
 
             <!-- Checkstyle HTML Report -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
-                <version>3.6.0</version>
+                <version>${maven-checkstyle-plugin.version}</version>
                 <configuration>
-                    <configLocation>
-                        ${maven.multiModuleProjectDirectory}/config/checkstyle.xml
-                    </configLocation>
+                    <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle.xml</configLocation>
                     <consoleOutput>true</consoleOutput>
                     <failOnViolation>true</failOnViolation>
                 </configuration>
@@ -381,14 +405,12 @@
             <plugin>
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
-                <version>4.10.5.0</version>
+                <version>${spotbugs.version}</version>
                 <configuration>
                     <effort>Max</effort>
                     <threshold>Low</threshold>
                     <htmlOutput>true</htmlOutput>
-                    <excludeFilterFile>
-                        ${maven.multiModuleProjectDirectory}/config/spotbugs-exclude.xml
-                    </excludeFilterFile>
+                    <excludeFilterFile>${maven.multiModuleProjectDirectory}/config/spotbugs-exclude.xml</excludeFilterFile>
                 </configuration>
             </plugin>
 
@@ -396,7 +418,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-pmd-plugin</artifactId>
-                <version>3.28.0</version>
+                <version>${pmd.version}</version>
                 <configuration>
                     <printFailingErrors>true</printFailingErrors>
                 </configuration>
@@ -406,11 +428,10 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.16</version>
+                <version>${jacoco.version}</version>
             </plugin>
 
         </plugins>
     </reporting>
 
 </project>
-

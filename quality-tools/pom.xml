@@ -23,7 +23,12 @@
         from JaCoCo and PIT reports.
     </description>
 
-    <!-- Dependencies -->
+    <properties>
+        <!-- Lets JaCoCo prepare-agent append to an existing (empty) argLine -->
+        <argLine></argLine>
+    </properties>
+
+    <!-- Dependencies (versions are managed in the parent POM) -->
     <dependencies>
 
         <!-- JUnit 6 -->
@@ -47,39 +52,19 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- JaCoCo Agent -->
+        <!-- JaCoCo Agent (propagated to the generator child JVM in tests) -->
         <dependency>
             <groupId>org.jacoco</groupId>
             <artifactId>org.jacoco.agent</artifactId>
-            <version>${jacoco.version}</version>
             <classifier>runtime</classifier>
             <scope>test</scope>
         </dependency>
 
     </dependencies>
 
-    <!-- Build -->
+    <!-- Build: compiler, surefire and static analysis come from the parent -->
     <build>
         <plugins>
-
-            <!-- Compiler -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <configuration>
-                    <release>${maven.compiler.release}</release>
-                </configuration>
-            </plugin>
-
-            <!-- Surefire -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.1</version>
-                <configuration>
-                    <argLine>@{argLine} -Djacoco.test.agent.configured=true</argLine>
-                </configuration>
-            </plugin>
 
             <!-- JaCoCo -->
             <plugin>
@@ -90,6 +75,14 @@
                         <id>prepare-agent</id>
                         <goals>
                             <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
                         </goals>
                     </execution>
                 </executions>

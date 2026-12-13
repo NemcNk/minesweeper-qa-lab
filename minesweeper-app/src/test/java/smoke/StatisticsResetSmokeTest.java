@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * reset operations clear stored data and the interface reflects
  * the updated repository state.
  */
-@Epic("Application")
+@Epic("Game")
 @Feature("Statistics")
 @Severity(SeverityLevel.CRITICAL)
 @Tag("Smoke")

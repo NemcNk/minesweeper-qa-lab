@@ -39,7 +39,7 @@ import static org.mockito.Mockito.when;
  * and controls are displayed, and the player can interact
  * with the board while the game remains active.
  */
-@Epic("Application")
+@Epic("Game")
 @Feature("Smoke Testing")
 @Severity(SeverityLevel.CRITICAL)
 @Tag("Smoke")

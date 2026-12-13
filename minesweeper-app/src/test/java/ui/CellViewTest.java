@@ -13,7 +13,15 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** UI tests for {@link CellView}.
+/**
+ * UI tests for {@link CellView}.
+ *
+ * <p>Verifies correct cell rendering, visual states,
+ * glyph sizing and cell snapshot management.
+ *
+ * <p>Also checks the display of numbered cells, flags,
+ * mines and incorrect flags, as well as validation
+ * of cell snapshots and repeated state updates.
  */
 @Epic("Game")
 @Feature("Cell View")
@@ -24,6 +32,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should display wrong flag")
     @Story("Cell rendering")
+    @Description("Verifies that an incorrectly flagged cell displays a cross symbol "
+            + "with the appropriate CSS styles.")
     void displaysWrongFlag() {
 
         CellView view = new CellView(40);
@@ -58,6 +68,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should reject null cell snapshot")
     @Story("Cell validation")
+    @Description("Verifies that setting a null cell snapshot throws "
+            + "a NullPointerException with the expected error message.")
     void rejectsNullCell() {
 
         CellView view = new CellView(40);
@@ -70,6 +82,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should return current cell snapshot")
     @Story("Cell state")
+    @Description("Verifies that the current cell snapshot is returned "
+            + "after being assigned to the cell view.")
     void returnsCurrentCell() {
 
         CellView view = new CellView(40);
@@ -88,6 +102,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should use small glyph for small cells")
     @Story("Glyph sizing")
+    @Description("Verifies that cells with a size of 20 pixels use "
+            + "the small glyph CSS style.")
     void usesSmallGlyph() {
 
         CellView view = new CellView(20);
@@ -104,6 +120,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should use medium glyph for medium cells")
     @Story("Glyph sizing")
+    @Description("Verifies that cells with a size of 25 pixels use "
+            + "the medium glyph CSS style.")
     void usesMediumGlyph() {
 
         CellView view = new CellView(25);
@@ -120,6 +138,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should use large glyph for large cells")
     @Story("Glyph sizing")
+    @Description("Verifies that cells with a size of 40 pixels use "
+            + "the large glyph CSS style.")
     void usesLargeGlyph() {
 
         CellView view = new CellView(40);
@@ -136,6 +156,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should display opened cell with number")
     @Story("Cell rendering")
+    @Description("Verifies that an opened numbered cell displays "
+            + "the correct number and corresponding CSS styles.")
     void displaysOpenedNumber() {
 
         CellView view = new CellView(40);
@@ -165,6 +187,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should remove previous number styles")
     @Story("Cell rendering")
+    @Description("Verifies that updating a numbered cell removes "
+            + "previous number styles and applies the new ones.")
     void removesPreviousNumberStyles() {
 
         CellView view = new CellView(40);
@@ -196,6 +220,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should display all numbered cell contents")
     @Story("Cell rendering")
+    @Description("Verifies that all numbered cell contents from 1 to 8 "
+            + "are displayed with their corresponding CSS styles.")
     void displaysAllNumberedContents() {
 
         CellContent[] contents = {
@@ -231,6 +257,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should display empty opened cell without children")
     @Story("Cell rendering")
+    @Description("Verifies that an opened empty cell has the opened CSS style "
+            + "and contains no child nodes.")
     void displaysEmptyOpenedCell() {
 
         CellView view = new CellView(40);
@@ -250,6 +278,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should display closed cell")
     @Story("Cell rendering")
+    @Description("Verifies that a closed cell has the closed CSS style "
+            + "and contains no child nodes.")
     void displaysClosedCell() {
 
         CellView view = new CellView(40);
@@ -269,6 +299,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should display flagged cell")
     @Story("Cell rendering")
+    @Description("Verifies that a flagged cell displays a flag symbol "
+            + "with the appropriate CSS style.")
     void displaysFlaggedCell() {
 
         CellView view = new CellView(40);
@@ -296,6 +328,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should display exploded mine")
     @Story("Cell rendering")
+    @Description("Verifies that an exploded mine is displayed "
+            + "with the opened and bombed CSS styles and a mine icon.")
     void displaysExplodedMine() {
 
         CellView view = new CellView(40);
@@ -318,6 +352,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should display opened mine")
     @Story("Cell rendering")
+    @Description("Verifies that an opened mine is displayed "
+            + "with the opened CSS style and a mine icon.")
     void displaysOpenedMine() {
 
         CellView view = new CellView(40);
@@ -340,6 +376,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should initialize with closed empty cell")
     @Story("Cell initialization")
+    @Description("Verifies that a newly created cell view contains "
+            + "an empty cell in the closed state.")
     void initializesClosedCell() {
 
         CellView view = new CellView(40);
@@ -357,6 +395,8 @@ class CellViewTest {
     @Test
     @DisplayName("Should update cell snapshot repeatedly")
     @Story("Cell state")
+    @Description("Verifies that repeated cell snapshot updates correctly "
+            + "replace the previous state, CSS styles and child nodes.")
     void updatesCellRepeatedly() {
 
         CellView view = new CellView(40);

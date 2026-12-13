@@ -36,7 +36,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * the timer stops while paused, and the game board
  * becomes available again after resuming.
  */
-@Epic("Application")
+@Epic("Game")
 @Feature("Smoke Testing")
 @Severity(SeverityLevel.CRITICAL)
 @Tag("Smoke")

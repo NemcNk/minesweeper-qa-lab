@@ -34,7 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>Also checks that game statistics are recorded correctly
  * and that result-related delays are stopped when leaving the screen.
  */
-@Epic("Application")
+@Epic("Game")
 @Feature("Game Results")
 @Severity(SeverityLevel.CRITICAL)
 @Tag("Smoke")

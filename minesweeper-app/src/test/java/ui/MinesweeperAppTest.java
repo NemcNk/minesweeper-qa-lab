@@ -51,6 +51,10 @@ class MinesweeperAppTest extends ApplicationTest {
         application.start(stage);
     }
 
+    /**
+     * Restores the application configuration after each test
+     * by removing the custom statistics file path system property.
+     */
     @AfterEach
     @DisplayName("Restore application configuration")
     void restoreConfiguration() {

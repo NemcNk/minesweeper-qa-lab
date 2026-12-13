@@ -28,8 +28,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("Unit")
 class CountdownTimerTest {
 
+    /** Manual ticker used to control timer progression during tests. */
     private final ManualTicker ticker = new ManualTicker();
+
+    /** Stores the remaining time values received through tick notifications. */
     private final List<Integer> ticks = new ArrayList<>();
+
+    /** Counts the number of times the timer expiration callback is invoked. */
     private int expiredCount;
 
     /** Creates a countdown timer with the specified time limit.

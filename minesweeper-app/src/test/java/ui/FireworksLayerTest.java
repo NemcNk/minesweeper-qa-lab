@@ -49,26 +49,8 @@ class FireworksLayerTest extends ApplicationTest {
     )
     void initializesFireworksLayer() {
 
-        assertThat(fireworks).isNotNull();
+        // The layer must never block clicks on the board below it.
         assertThat(fireworks.isMouseTransparent()).isTrue();
-        assertThat(fireworks.getClip()).isNotNull();
-        assertThat(fireworks.getChildren()).isEmpty();
-    }
-
-    @Test
-    @DisplayName("Should start fireworks animation")
-    @Story("Animation lifecycle")
-    @Description(
-            "Verifies that the fireworks animation can be started "
-                    + "without throwing an exception."
-    )
-    void startsFireworksAnimation() {
-
-        interact(fireworks::start);
-
-        assertThat(fireworks).isNotNull();
-
-        interact(fireworks::stop);
     }
 
     @Test

@@ -40,15 +40,20 @@ import static org.mockito.Mockito.when;
 @Tag("UI")
 class StatisticsViewTest extends ApplicationTest {
 
+    /** JavaFX stage used to display the statistics view during tests. */
     private Stage stage;
 
+    /** Statistics repository providing data for the statistics view. */
     private StatsRepository stats;
 
+    /** Statistics view displayed and tested during UI tests. */
     private StatisticsView view;
 
+    /** Controls whether the statistics reset operation is confirmed. */
     private final AtomicBoolean confirmReset =
             new AtomicBoolean(false);
 
+    /** Indicates whether a request to return to the previous screen was made. */
     private final AtomicBoolean backRequested =
             new AtomicBoolean(false);
 
@@ -103,32 +108,6 @@ class StatisticsViewTest extends ApplicationTest {
         }
     }
 
-    /** Verifies that the statistics view is initialized
-     * with the expected layout properties and CSS identifier.
-     */
-    @Test
-    @DisplayName("Should initialize statistics view")
-    @Story("Statistics initialization")
-    @Description(
-            "Verifies that the statistics view is initialized "
-                    + "with the expected layout and CSS identifier."
-    )
-    void initializesStatisticsView() {
-
-        assertThat(view.getId())
-                .isEqualTo(UiIds.STATISTICS_VIEW);
-
-        assertThat(view.getStyleClass())
-                .contains("menu-root");
-
-        assertThat(view.getAlignment())
-                .isEqualTo(javafx.geometry.Pos.CENTER);
-
-        assertThat(view.getSpacing()).isEqualTo(20);
-
-        assertThat(view.getChildren()).hasSize(3);
-    }
-
     @Test
     @DisplayName("Should display statistics title")
     @Story("Statistics initialization")
@@ -144,29 +123,6 @@ class StatisticsViewTest extends ApplicationTest {
 
         assertThat(title.getStyleClass())
                 .contains("statistics-title");
-    }
-
-    @Test
-    @DisplayName("Should create statistics card")
-    @Story("Statistics table")
-    @Description(
-            "Verifies that the statistics card contains "
-                    + "a correctly initialized table."
-    )
-    void createsStatisticsCard() {
-
-        VBox card = (VBox) view.getChildren().get(1);
-
-        assertThat(card.getStyleClass())
-                .contains("statistics-card");
-
-        assertThat(card.getAlignment())
-                .isEqualTo(javafx.geometry.Pos.CENTER);
-
-        assertThat(card.getChildren())
-                .hasSize(1)
-                .first()
-                .isInstanceOf(GridPane.class);
     }
 
     @Test

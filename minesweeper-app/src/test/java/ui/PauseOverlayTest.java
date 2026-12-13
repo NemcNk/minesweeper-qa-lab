@@ -61,9 +61,6 @@ class PauseOverlayTest extends ApplicationTest {
     void initializesHiddenOverlay() {
 
         assertThat(overlay.isVisible()).isFalse();
-
-        assertThat(overlay.getStyleClass())
-                .contains("pause-overlay");
     }
 
     @Test

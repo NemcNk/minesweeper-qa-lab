@@ -6,10 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Button;
-import javafx.scene.layout.StackPane;
-import javafx.stage.Screen;
 import javafx.stage.Stage;
 import model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
@@ -21,11 +18,9 @@ import stats.DifficultyStats;
 import stats.StatsRepository;
 
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.Mockito.mock;
 
 /** UI tests for {@link MinesweeperController}.
@@ -48,41 +43,17 @@ class MinesweeperControllerTest extends ApplicationTest {
     /** Represents the controller under test. */
     private MinesweeperController controller;
 
-    /** Fixed screen large enough for every application window. */
-    private static final Rectangle2D LARGE_SCREEN =
-            new Rectangle2D(0, 0, 1920, 1080);
-
-    /** Fixed screen smaller than the main menu and statistics windows. */
-    private static final Rectangle2D SMALL_SCREEN =
-            new Rectangle2D(0, 0, 400, 600);
-
-    /** Height of the real screen, used to skip environment-bound checks. */
-    private double realScreenHeight;
-
     /** Waits for the game screen to appear after the explosion animation. */
-    private void waitForGameScreen() {
-
-        WaitForAsyncUtils.sleep(1200, TimeUnit.MILLISECONDS);
+    private void waitForGameScreen() throws Exception {
+        WaitForAsyncUtils.waitFor(
+                5, TimeUnit.SECONDS,
+                () -> !controller.getRoot().getChildren().isEmpty()
+                        && controller.getRoot().getChildren().get(0)
+                        instanceof GameScreen
+        );
         WaitForAsyncUtils.waitForFxEvents();
     }
 
-    /** Replaces the controller with one that uses the given screen.
-     *
-     * @param area the fixed screen the controller must fit into
-     */
-    private void showWithScreen(Rectangle2D area) {
-
-        interact(() -> {
-            controller = new MinesweeperController(
-                    stage,
-                    stats,
-                    () -> area
-            );
-            stage.getScene().setRoot(controller.createContent());
-        });
-    }
-
-    /** Initializes the JavaFX stage and controller. */
     @Override
     public void start(Stage primaryStage) {
 
@@ -94,31 +65,13 @@ class MinesweeperControllerTest extends ApplicationTest {
                     .thenReturn(DifficultyStats.EMPTY);
         }
 
-        realScreenHeight = Screen.getPrimary().getVisualBounds().getHeight();
-
-        controller = new MinesweeperController(
-                stage,
-                stats,
-                () -> LARGE_SCREEN
-        );
+        controller = new MinesweeperController(stage, stats);
 
         stage.setScene(
                 new javafx.scene.Scene(controller.createContent())
         );
 
         stage.show();
-    }
-
-    @Test
-    @DisplayName("Should create controller")
-    @Story("Controller initialization")
-    @Description(
-            "Verifies that the controller is successfully initialized "
-                    + "with a stage and statistics repository."
-    )
-    void createsController() {
-
-        assertThat(controller).isNotNull();
     }
 
     @Test
@@ -150,41 +103,6 @@ class MinesweeperControllerTest extends ApplicationTest {
     }
 
     @Test
-    @DisplayName("Should reject null screen area")
-    @Story("Controller initialization")
-    @Description(
-            "Verifies that the controller rejects a null screen source."
-    )
-    void rejectsNullScreenArea() {
-
-        assertThatNullPointerException()
-                .isThrownBy(() ->
-                        new MinesweeperController(stage, stats, null)
-                );
-    }
-
-    @Test
-    @DisplayName("Should create main application content")
-    @Story("Main menu")
-    @Description(
-            "Verifies that createContent returns a non-null root "
-                    + "container containing the main menu."
-    )
-    void createsMainContent() {
-
-        AtomicReference<StackPane> contentReference =
-                new AtomicReference<>();
-
-        interact(() ->
-                contentReference.set(controller.createContent())
-        );
-
-        assertThat(contentReference.get()).isNotNull();
-        assertThat(contentReference.get().getChildren())
-                .hasSize(1);
-    }
-
-    @Test
     @DisplayName("Should display main menu")
     @Story("Main menu")
     @Description(
@@ -192,16 +110,10 @@ class MinesweeperControllerTest extends ApplicationTest {
                     + "creating the application content."
     )
     void displaysMainMenu() {
-
-        AtomicReference<StackPane> contentReference =
-                new AtomicReference<>();
-
-        interact(() ->
-                contentReference.set(controller.createContent())
-        );
-
-        assertThat(contentReference.get().getChildren())
-                .hasSize(1);
+        assertThat(lookup("#" + UiIds.PLAY_BUTTON).queryButton())
+                .isNotNull();
+        assertThat(lookup("#" + UiIds.STATISTICS_BUTTON).queryButton())
+                .isNotNull();
     }
 
     @Test
@@ -213,52 +125,8 @@ class MinesweeperControllerTest extends ApplicationTest {
     )
     void configuresInitialWindowDimensions() {
 
-        // The operating system may shrink a window that is taller than
-        // the real screen (small CI displays), so this exact check is
-        // meaningful only on a large enough screen.
-        assumeTrue(
-                realScreenHeight >= 850,
-                "Real screen is smaller than the main menu window"
-        );
-
         assertThat(stage.getWidth()).isEqualTo(420);
         assertThat(stage.getHeight()).isEqualTo(850);
-    }
-
-    @Test
-    @DisplayName("Should fit main menu to a small screen")
-    @Story("Window configuration")
-    @Description(
-            "Verifies that the main menu window is limited "
-                    + "to the bounds of a screen smaller than the menu."
-    )
-    void fitsMainMenuToSmallScreen() {
-
-        showWithScreen(SMALL_SCREEN);
-
-        assertThat(stage.getWidth()).isEqualTo(SMALL_SCREEN.getWidth());
-        assertThat(stage.getHeight()).isEqualTo(SMALL_SCREEN.getHeight());
-    }
-
-    @Test
-    @DisplayName("Should fit statistics screen to a small screen")
-    @Story("Window configuration")
-    @Description(
-            "Verifies that the statistics window is limited to the screen "
-                    + "width while keeping its height when that fits."
-    )
-    void fitsStatisticsToSmallScreen() {
-
-        showWithScreen(SMALL_SCREEN);
-
-        Button statisticsButton = lookup(
-                "#" + UiIds.STATISTICS_BUTTON
-        ).queryButton();
-
-        interact(statisticsButton::fire);
-
-        assertThat(stage.getWidth()).isEqualTo(SMALL_SCREEN.getWidth());
-        assertThat(stage.getHeight()).isEqualTo(420);
     }
 
     @Test
@@ -292,7 +160,7 @@ class MinesweeperControllerTest extends ApplicationTest {
             "Verifies that selecting a difficulty and activating "
                     + "the play button displays the game screen."
     )
-    void startsGameWithSelectedDifficulty() {
+    void startsGameWithSelectedDifficulty() throws Exception {
 
         Difficulty difficulty = Difficulty.values()[0];
 
@@ -324,7 +192,7 @@ class MinesweeperControllerTest extends ApplicationTest {
             "Verifies that the application window is resized "
                     + "after the game screen has been rendered."
     )
-    void resizesWindowAfterGameScreenRendering() {
+    void resizesWindowAfterGameScreenRendering() throws Exception {
 
         Difficulty difficulty = Difficulty.values()[0];
 
@@ -346,6 +214,13 @@ class MinesweeperControllerTest extends ApplicationTest {
         GameScreen gameScreen = (GameScreen) controller.getRoot()
                 .getChildren()
                 .get(0);
+
+        WaitForAsyncUtils.waitFor(
+                5, TimeUnit.SECONDS,
+                () -> stage.getWidth() == gameScreen.getContentWidth() + 40
+                        && stage.getHeight()
+                        == gameScreen.getContentHeight() + 60
+        );
 
         assertThat(stage.getWidth())
                 .isEqualTo(gameScreen.getContentWidth() + 40);

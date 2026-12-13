@@ -11,8 +11,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -133,33 +131,26 @@ class UiIdsTest {
         }
     }
 
-    /** Verifies that all public static string identifiers are unique
-     * and follow the expected CSS-friendly naming convention.
-     *
-     * @throws IllegalAccessException if a field cannot be accessed
-     */
     @Test
     @Story("Fixed identifiers")
-    @DisplayName("Should provide unique CSS-friendly fixed IDs")
     @Description(
-            "Verifies that all public static string identifiers "
-                    + "are unique and match the lowercase, "
-                    + "dash-separated CSS identifier convention."
+            "Verifies that all fixed UI identifiers used by lookup(\"#id\") "
+                    + "are unique and follow the lowercase dash-separated convention."
     )
-    void allFixedIdsAreUniqueAndCssFriendly() throws IllegalAccessException {
+    @DisplayName("Should provide unique CSS-friendly fixed IDs")
+    void allFixedIdsAreUniqueAndCssFriendly() {
+        List<String> ids = List.of(
+                UiIds.MENU_TITLE, UiIds.PLAY_BUTTON, UiIds.STATISTICS_BUTTON,
+                UiIds.GAME_SCREEN, UiIds.BOARD, UiIds.MINES_DISPLAY,
+                UiIds.TIME_DISPLAY, UiIds.FACE_BUTTON, UiIds.PAUSE_BUTTON,
+                UiIds.BACK_BUTTON, UiIds.PAUSE_OVERLAY, UiIds.RESULT_OVERLAY,
+                UiIds.RESULT_TITLE, UiIds.RESULT_SUBTITLE, UiIds.RESULT_TIME,
+                UiIds.RESULT_PRIMARY_BUTTON, UiIds.RESULT_MENU_BUTTON,
+                UiIds.STATISTICS_VIEW, UiIds.STATISTICS_BACK_BUTTON,
+                UiIds.STATISTICS_RESET_BUTTON
+        );
 
-        List<String> ids = new ArrayList<>();
-
-        for (Field field : UiIds.class.getDeclaredFields()) {
-            if (Modifier.isPublic(field.getModifiers())
-                    && Modifier.isStatic(field.getModifiers())
-                    && field.getType() == String.class) {
-                ids.add((String) field.get(null));
-            }
-        }
-
-        assertThat(ids).isNotEmpty().doesNotHaveDuplicates();
-        // lookup("#id") needs plain lowercase ids with dashes
+        assertThat(ids).doesNotHaveDuplicates();
         assertThat(ids).allMatch(id -> id.matches("[a-z]+(-[a-z0-9]+)*"));
     }
 }

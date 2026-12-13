@@ -42,11 +42,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Tag("Integration")
 class GameSessionStatsIntegrationTest {
 
+    /** Predefined 2x2 board layout used in integration tests. */
     private static final String[] BOARD_2X2 = {"*.", ".."};
 
+    /** Temporary directory used to store statistics files during tests. */
     @TempDir
     Path dir;
 
+    /** Manual ticker used to control timer progression during tests. */
     private final ManualTicker ticker = new ManualTicker();
 
     /** Returns the path to the temporary statistics file.

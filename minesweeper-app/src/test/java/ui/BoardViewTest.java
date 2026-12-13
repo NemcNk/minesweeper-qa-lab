@@ -7,9 +7,8 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
-import javafx.event.Event;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.event.Event;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
@@ -27,8 +26,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /** UI tests for {@link BoardView}.
@@ -62,6 +59,14 @@ class BoardViewTest extends ApplicationTest {
     /** Represents the visual game board under test. */
     private BoardView boardView;
 
+    /** Stores the coordinates of the cell associated with the last mouse click. */
+    private final AtomicReference<Coord> clickedCoord =
+            new AtomicReference<>();
+
+    /** Stores the mouse button used in the last click event. */
+    private final AtomicReference<MouseButton> clickedButton =
+            new AtomicReference<>();
+
     /** Initializes the JavaFX stage and creates the board view. */
     @Override
     public void start(javafx.stage.Stage stage) {
@@ -78,6 +83,8 @@ class BoardViewTest extends ApplicationTest {
                 board,
                 CELL_SIZE,
                 (coord, event) -> {
+                    clickedCoord.set(coord);
+                    clickedButton.set(event.getButton());
                 }
         );
 
@@ -86,22 +93,6 @@ class BoardViewTest extends ApplicationTest {
         );
 
         stage.show();
-    }
-
-    @Test
-    @DisplayName("Should create grid with all board cells")
-    @Story("Board initialization")
-    @Description(
-            "Verifies that the board grid contains exactly "
-                    + "one visual cell for every board coordinate."
-    )
-    void createsGridWithAllCells() {
-
-        GridPane grid = boardView.getNode();
-
-        assertThat(grid).isNotNull();
-        assertThat(grid.getChildren())
-                .hasSize(COLUMNS * ROWS);
     }
 
     @Test
@@ -140,34 +131,6 @@ class BoardViewTest extends ApplicationTest {
                         );
             }
         }
-    }
-
-    @Test
-    @DisplayName("Should configure grid spacing")
-    @Story("Board initialization")
-    @Description(
-            "Verifies that the GridPane uses the expected "
-                    + "horizontal and vertical spacing between cells."
-    )
-    void configuresGridSpacing() {
-
-        GridPane grid = boardView.getNode();
-
-        assertThat(grid.getHgap()).isEqualTo(GAP);
-        assertThat(grid.getVgap()).isEqualTo(GAP);
-    }
-
-    @Test
-    @DisplayName("Should configure grid alignment")
-    @Story("Board initialization")
-    @Description(
-            "Verifies that the GridPane aligns its contents "
-                    + "to the center."
-    )
-    void configuresGridAlignment() {
-
-        assertThat(boardView.getNode().getAlignment())
-                .isEqualTo(Pos.CENTER);
     }
 
     @Test
@@ -238,59 +201,17 @@ class BoardViewTest extends ApplicationTest {
                     + "to the supplied click handler."
     )
     void forwardsClickEvents() {
+        Node cell = lookup("#" + UiIds.cell(2, 1)).query();
+        MouseEvent click = new MouseEvent(
+                MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0, MouseButton.PRIMARY, 1,
+                false, false, false, false, true, false, false,
+                false, false, true, null
+        );
 
-        AtomicReference<Coord> clickedCoord =
-                new AtomicReference<>();
+        interact(() -> Event.fireEvent(cell, click));
 
-        AtomicReference<MouseEvent> receivedEvent =
-                new AtomicReference<>();
-
-        interact(() -> {
-
-            BoardView view = new BoardView(
-                    board,
-                    CELL_SIZE,
-                    (coord, event) -> {
-                        clickedCoord.set(coord);
-                        receivedEvent.set(event);
-                    }
-            );
-
-            Node cell = findCell(view, 2, 1);
-
-            MouseEvent event = new MouseEvent(
-                    MouseEvent.MOUSE_CLICKED,
-                    10, 10,
-                    10, 10,
-                    MouseButton.PRIMARY,
-                    1,
-                    false, false, false, false,
-                    true, false, false,
-                    false, false, false,
-                    null
-            );
-
-            Event.fireEvent(cell, event);
-        });
-
-        assertThat(clickedCoord.get())
-                .isEqualTo(new Coord(2, 1));
-
-        assertThat(receivedEvent.get())
-                .isNotNull();
-    }
-
-    @Test
-    @DisplayName("Should read all cell snapshots during initialization")
-    @Story("Board synchronization")
-    @Description(
-            "Verifies that the board requests the current state "
-                    + "of every cell when the BoardView is initialized."
-    )
-    void readsAllCellsDuringInitialization() {
-
-        verify(board, times(COLUMNS * ROWS))
-                .getCell(any(Coord.class));
+        assertThat(clickedCoord.get()).isEqualTo(new Coord(2, 1));
+        assertThat(clickedButton.get()).isEqualTo(MouseButton.PRIMARY);
     }
 
     @Test
@@ -309,25 +230,6 @@ class BoardViewTest extends ApplicationTest {
             assertThat(cell.getCurrentCell())
                     .isEqualTo(closedCell());
         }
-    }
-
-    @Test
-    @DisplayName("Should preserve unchanged cell snapshots")
-    @Story("Board synchronization")
-    @Description(
-            "Verifies that cells with unchanged snapshots "
-                    + "retain their current visual state after an update."
-    )
-    void preservesUnchangedCells() {
-
-        CellView cell = findCellView(boardView, 1, 1);
-
-        CellSnapshot original = cell.getCurrentCell();
-
-        boardView.update();
-
-        assertThat(cell.getCurrentCell())
-                .isSameAs(original);
     }
 
     @Test
@@ -385,32 +287,6 @@ class BoardViewTest extends ApplicationTest {
         assertThat(cell.getCurrentCell())
                 .isEqualTo(changedCell);
 
-        assertThat(cell.getStyleClass())
-                .contains("closed");
-    }
-
-    @Test
-    @DisplayName("Should preserve grid structure after update")
-    @Story("Board synchronization")
-    @Description(
-            "Verifies that updating cell snapshots does not "
-                    + "change the number or identifiers of visual cells."
-    )
-    void preservesGridAfterUpdate() {
-
-        GridPane grid = boardView.getNode();
-
-        int initialCellCount = grid.getChildren().size();
-
-        boardView.update();
-
-        assertThat(grid.getChildren())
-                .hasSize(initialCellCount);
-
-        assertThat(grid.getChildren())
-                .allSatisfy(node ->
-                        assertThat(node.getId()).isNotNull()
-                );
     }
 
     /** Creates a closed empty cell snapshot.

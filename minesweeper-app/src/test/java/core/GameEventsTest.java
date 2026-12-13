@@ -30,21 +30,36 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Tag("Unit")
 class GameEventsTest {
 
+    /** Stores events received from the game event listener. */
     private final List<String> events = new ArrayList<>();
 
+    /** Game event listener that records notifications for verification. */
     private final GameEventListener recorder = new GameEventListener() {
 
+        /** Records the event indicating that the game has started.
+         *
+         * @param firstClick coordinates of the first cell clicked by the player
+         */
         @Override
         public void gameStarted(Coord firstClick) {
             events.add("started " + firstClick.getX() + "," + firstClick.getY());
         }
 
+        /** Records a flag toggle event for the specified cell.
+         *
+         * @param coord coordinates of the cell whose flag state has changed
+         * @param flagged {@code true} if the cell is flagged, {@code false} otherwise
+         */
         @Override
         public void flagToggled(Coord coord, boolean flagged) {
             events.add((flagged ? "flag " : "unflag ")
                     + coord.getX() + "," + coord.getY());
         }
 
+        /** Records the event indicating that the game has finished.
+         *
+         * @param result final state of the game
+         */
         @Override
         public void gameFinished(GameState result) {
             events.add("finished " + result);

@@ -196,7 +196,7 @@ public final class MineIconAnimation extends StackPane {
         seq.play();
     }
 
-    // -------------------- Idle radar effects --------------------
+    // Idle radar effects
 
     /** Creates an expanding radar ring.
      * @param delayMs delay before the ring animation starts, in milliseconds
@@ -224,7 +224,7 @@ public final class MineIconAnimation extends StackPane {
         timeline.play();
     }
 
-    // -------------------- Explosion preparation --------------------
+    // Explosion preparation
 
     /** Creates the icon charging animation.
      * @param millis animation duration in milliseconds
@@ -278,7 +278,7 @@ public final class MineIconAnimation extends StackPane {
         glow.setRadius(0);
     }
 
-    // -------------------- Explosion effects --------------------
+    // Explosion effects
 
     /** Hides the bomb icon and launches all explosion effects.
      * Starts the flash, shockwave, and fragment animations simultaneously.

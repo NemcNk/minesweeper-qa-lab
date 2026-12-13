@@ -37,9 +37,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("Unit")
 class JsonStatsRepositoryTest {
 
+    /** Temporary directory used for repository files during tests. */
     @TempDir
     Path dir;
 
+    /** Test logger that records messages for verification. */
     private final RecordingLogger logger = new RecordingLogger();
 
     /** Returns the path to the statistics file in the temporary directory.

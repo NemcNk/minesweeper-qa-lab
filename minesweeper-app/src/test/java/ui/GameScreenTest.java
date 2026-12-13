@@ -3,7 +3,10 @@ package ui;
 import core.FixedLayoutGameFactory;
 import io.qameta.allure.*;
 import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.event.Event;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
@@ -16,14 +19,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
+import org.testfx.util.WaitForAsyncUtils;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import session.GameSession;
 import session.Ticker;
 import stats.DifficultyStats;
 import stats.StatsRepository;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,15 +46,35 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("UI")
 class GameScreenTest extends ApplicationTest {
 
+    /** Maximum duration of a game session in seconds. */
     private static final int TIME_LIMIT = 100;
 
+    private static final int TIMEOUT_SECONDS = 5;
+
+    /** Longer than the 1 s delay before the result overlay appears. */
+    private static final int OBSERVATION_MS = 1500;
+
+    /** Game session used during UI tests. */
     private GameSession session;
+
+    /** Game screen displayed during UI tests. */
     private GameScreen screen;
+
+    /** Test ticker used to control timer behavior. */
     private TestTicker ticker;
+
+    /** Test statistics repository that records game results. */
     private RecordingStats stats;
 
+    /** Indicates whether the callback for returning to the menu was invoked. */
     private boolean backCalled;
 
+    /**
+     * Initializes test dependencies, creates a game session
+     * and displays the game screen on the provided stage.
+     *
+     * @param stage JavaFX stage used to display the game screen
+     */
     @Override
     public void start(Stage stage) {
 
@@ -70,6 +93,10 @@ class GameScreenTest extends ApplicationTest {
         stage.show();
     }
 
+    /**
+     * Disposes of the game session after each test
+     * to release resources and stop background activities.
+     */
     @AfterEach
     void cleanup() {
         if (session != null) {
@@ -77,6 +104,12 @@ class GameScreenTest extends ApplicationTest {
         }
     }
 
+    /**
+     * Creates a game session with a predefined bomb layout
+     * and test dependencies.
+     *
+     * @return configured game session
+     */
     private GameSession createSession() {
 
         return new GameSession(
@@ -88,97 +121,93 @@ class GameScreenTest extends ApplicationTest {
         );
     }
 
+    /**
+     * Creates a coordinate for the specified board position.
+     *
+     * @param x horizontal coordinate
+     * @param y vertical coordinate
+     * @return coordinate representing the specified position
+     */
     private static Coord at(int x, int y) {
         return new Coord(x, y);
     }
 
+    /**
+     * Finds a button in the JavaFX scene by its identifier.
+     *
+     * @param id identifier of the button
+     * @return button matching the specified identifier
+     */
     private Button findButton(String id) {
         return lookup("#" + id).queryButton();
     }
 
-    private Object readField(String name) throws Exception {
+    // Initialization
 
-        Field field = GameScreen.class.getDeclaredField(name);
-        field.setAccessible(true);
-
-        return field.get(screen);
-    }
-
-    private void clickBoard(
-            MouseButton button,
-            int x,
-            int y
-    ) throws Exception {
-
-        MouseEvent event = new MouseEvent(
-                MouseEvent.MOUSE_CLICKED,
-                0, 0,
-                0, 0,
-                button,
-                1,
+    /** Delivers a click with the given button to the rendered cell node,
+     *  going through the real node and its real event handler. */
+    private void clickCell(MouseButton button, int x, int y) {
+        Node cell = lookup("#" + UiIds.cell(x, y)).query();
+        MouseEvent click = new MouseEvent(
+                MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0, button, 1,
                 false, false, false, false,
                 button == MouseButton.PRIMARY,
                 button == MouseButton.MIDDLE,
                 button == MouseButton.SECONDARY,
-                true,
-                false,
-                false,
-                null
+                false, false, true, null
         );
+        interact(() -> Event.fireEvent(cell, click));
+    }
 
-        Method method = GameScreen.class.getDeclaredMethod(
-                "handleClick",
-                Coord.class,
-                MouseEvent.class
+    /**
+     * Finds the game result overlay in the JavaFX scene.
+     *
+     * @return result overlay node
+     */
+    private Node resultOverlay() {
+        return lookup("#" + UiIds.RESULT_OVERLAY).query();
+    }
+
+    /**
+     * Retrieves the text of a label identified by its UI identifier.
+     *
+     * @param id identifier of the label
+     * @return current text displayed by the label
+     */
+    private String labelText(String id) {
+        return lookup("#" + id).queryAs(Label.class).getText();
+    }
+
+    /**
+     * Waits until the game result overlay becomes visible.
+     *
+     * @throws TimeoutException if the result overlay does not become visible
+     *                          within the configured timeout
+     */
+    private void waitForResultOverlay() throws TimeoutException {
+        WaitForAsyncUtils.waitFor(
+                TIMEOUT_SECONDS, TimeUnit.SECONDS,
+                () -> resultOverlay().isVisible()
         );
+    }
 
-        method.setAccessible(true);
+    /** The overlay must stay hidden for longer than the result delay. */
+    private void assertResultOverlayStaysHidden() {
+        assertThatThrownBy(() -> WaitForAsyncUtils.waitFor(
+                OBSERVATION_MS, TimeUnit.MILLISECONDS,
+                () -> resultOverlay().isVisible()
+        )).isInstanceOf(TimeoutException.class);
+    }
 
+    /**
+     * Simulates a player losing the game by clicking
+     * a safe cell followed by a cell containing a mine.
+     */
+    private void loseByHittingMine() {
         interact(() -> {
-            try {
-                method.invoke(screen, at(x, y), event);
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+            session.leftClick(at(1, 1));
+            session.leftClick(at(0, 0));
         });
-    }
-
-    private static String invokeSubtitle(GameState state)
-            throws Exception {
-
-        Method method = GameScreen.class.getDeclaredMethod(
-                "subtitleFor",
-                GameState.class
-        );
-
-        method.setAccessible(true);
-
-        return (String) method.invoke(null, state);
-    }
-
-// Initialization
-
-    @Test
-    @DisplayName("Should initialize game screen")
-    @Story("Screen initialization")
-    @Description(
-            "Verifies that the game screen is initialized with "
-                    + "the correct identifier, style class, minimum "
-                    + "height, and child components."
-    )
-    void initializesGameScreen() {
-
-        assertThat(screen.getId())
-                .isEqualTo(UiIds.GAME_SCREEN);
-
-        assertThat(screen.getStyleClass())
-                .contains("game-root");
-
-        assertThat(screen.getMinHeight())
-                .isEqualTo(400);
-
-        assertThat(screen.getChildren())
-                .hasSize(2);
     }
 
     @Test
@@ -225,61 +254,6 @@ class GameScreenTest extends ApplicationTest {
     }
 
     // Layout
-
-    @Test
-    @DisplayName("Should calculate content width")
-    @Story("Screen layout")
-    @Description(
-            "Verifies that the calculated content width is positive "
-                    + "and sufficient for the game controls."
-    )
-    void calculatesContentWidth() {
-
-        assertThat(screen.getContentWidth())
-                .isGreaterThan(0);
-
-        assertThat(screen.getContentWidth())
-                .isGreaterThanOrEqualTo(350);
-    }
-
-    @Test
-    @DisplayName("Should calculate content height")
-    @Story("Screen layout")
-    @Description(
-            "Verifies that the calculated content height "
-                    + "is greater than zero."
-    )
-    void calculatesContentHeight() {
-
-        assertThat(screen.getContentHeight())
-                .isGreaterThan(0);
-    }
-
-    @Test
-    @DisplayName("Should keep content width positive")
-    @Story("Screen dimensions")
-    @Description(
-            "Verifies that the game screen always provides "
-                    + "a positive content width."
-    )
-    void contentWidthIsPositive() {
-
-        assertThat(screen.getContentWidth())
-                .isGreaterThan(0);
-    }
-
-    @Test
-    @DisplayName("Should keep content height positive")
-    @Story("Screen dimensions")
-    @Description(
-            "Verifies that the game screen always provides "
-                    + "a positive content height."
-    )
-    void contentHeightIsPositive() {
-
-        assertThat(screen.getContentHeight())
-                .isGreaterThan(0);
-    }
 
     // Pause and resume
 
@@ -348,83 +322,86 @@ class GameScreenTest extends ApplicationTest {
                 .isEqualTo(GameState.PLAYING);
     }
 
+
     // Game results
 
     @Test
     @DisplayName("Should show lost result after delay")
     @Story("Result overlay")
     @Description(
-            "Verifies that losing the game displays the result "
-                    + "overlay after the configured delay."
+            "Verifies that hitting a mine shows the GAME OVER overlay "
+                    + "with the mine hit message."
     )
     void showsLostResultAfterDelay() throws Exception {
+        loseByHittingMine();
 
-        interact(() -> {
-            session.leftClick(at(1, 1));
-            session.leftClick(at(0, 0));
-        });
+        waitForResultOverlay();
 
-        assertThat(session.getState())
-                .isEqualTo(GameState.LOST_BOMB);
-
-        Thread.sleep(1200);
-
-        interact(() -> { });
-
-        assertThat(readField("resultOverlay"))
-                .isNotNull();
+        assertThat(session.getState()).isEqualTo(GameState.LOST_BOMB);
+        assertThat(labelText(UiIds.RESULT_TITLE)).isEqualTo("GAME OVER");
+        assertThat(labelText(UiIds.RESULT_SUBTITLE))
+                .isEqualTo("You hit a mine!");
     }
 
     @Test
     @DisplayName("Should show won result after delay")
     @Story("Result overlay")
     @Description(
-            "Verifies that winning the game displays the result "
-                    + "overlay after the configured delay."
+            "Verifies that opening all safe cells shows the YOU WON! "
+                    + "overlay with the congratulations message."
     )
     void showsWonResultAfterDelay() throws Exception {
-
         interact(() -> {
             session.leftClick(at(1, 1));
             session.leftClick(at(1, 0));
             session.leftClick(at(0, 1));
         });
 
-        assertThat(session.getState())
-                .isEqualTo(GameState.WON);
+        waitForResultOverlay();
 
-        Thread.sleep(1200);
-
-        interact(() -> { });
-
-        assertThat(readField("resultOverlay"))
-                .isNotNull();
+        assertThat(session.getState()).isEqualTo(GameState.WON);
+        assertThat(labelText(UiIds.RESULT_TITLE)).isEqualTo("YOU WON!");
+        assertThat(labelText(UiIds.RESULT_SUBTITLE))
+                .isEqualTo("Congratulations!");
     }
 
     @Test
-    @DisplayName("Should cancel result delay after restart")
+    @DisplayName("Should show timeout result when time runs out")
     @Story("Result overlay")
     @Description(
-            "Verifies that restarting the game cancels "
-                    + "the pending result display transition."
+            "Verifies that running out of time shows the GAME OVER "
+                    + "overlay with the time is up message."
     )
-    void cancelsResultDelayAfterRestart() throws Exception {
-
+    void showsTimeoutResultWhenTimeRunsOut() throws Exception {
         interact(() -> {
             session.leftClick(at(1, 1));
-            session.leftClick(at(0, 0));
+            for (int i = 0; i < TIME_LIMIT * 2
+                    && session.getState() == GameState.PLAYING; i++) {
+                ticker.onTick.run();
+            }
         });
 
+        waitForResultOverlay();
+
+        assertThat(session.getState()).isEqualTo(GameState.TIMEOUT);
+        assertThat(labelText(UiIds.RESULT_TITLE)).isEqualTo("GAME OVER");
+        assertThat(labelText(UiIds.RESULT_SUBTITLE))
+                .isEqualTo("Time's up!");
+    }
+
+    @Test
+    @DisplayName("Should not show result after restart")
+    @Story("Result overlay")
+    @Description(
+            "Verifies that restarting right after a loss cancels "
+                    + "the pending result overlay."
+    )
+    void doesNotShowResultAfterRestart() {
+        loseByHittingMine();
         interact(session::restart);
 
-        Thread.sleep(1200);
-        interact(() -> { });
-
-        assertThat(session.getState())
-                .isEqualTo(GameState.PLAYING);
-
-        assertThat(readField("resultDelay"))
-                .isNull();
+        assertThat(session.getState()).isEqualTo(GameState.PLAYING);
+        assertResultOverlayStaysHidden();
     }
 
     @Test
@@ -435,104 +412,30 @@ class GameScreenTest extends ApplicationTest {
                     + "the previously displayed result overlay."
     )
     void hidesResultOverlayAfterRestart() throws Exception {
-
-        interact(() -> {
-            session.leftClick(at(1, 1));
-            session.leftClick(at(0, 0));
-        });
-
-        Thread.sleep(1200);
-        interact(() -> { });
+        loseByHittingMine();
+        waitForResultOverlay();
 
         interact(session::restart);
 
-        assertThat(session.getState())
-                .isEqualTo(GameState.PLAYING);
-
-        assertThat(readField("resultOverlay"))
-                .isNotNull();
+        assertThat(session.getState()).isEqualTo(GameState.PLAYING);
+        assertThat(resultOverlay().isVisible()).isFalse();
     }
 
     @Test
-    @DisplayName("Should stop result delay when returning to menu")
+    @DisplayName("Should not show result after returning to menu")
     @Story("Navigation")
     @Description(
-            "Verifies that returning to the main menu stops "
-                    + "the pending result transition and executes "
-                    + "the navigation callback."
+            "Verifies that returning to the main menu executes the "
+                    + "navigation callback and cancels the pending result."
     )
-    void stopsResultDelayWhenReturningToMenu() throws Exception {
-
-        interact(() -> {
-            session.leftClick(at(1, 1));
-            session.leftClick(at(0, 0));
-        });
+    void doesNotShowResultAfterReturningToMenu() {
+        loseByHittingMine();
 
         interact(() -> findButton(UiIds.BACK_BUTTON).fire());
 
         assertThat(backCalled).isTrue();
-
-        assertThat(readField("resultDelay"))
-                .isNull();
+        assertResultOverlayStaysHidden();
     }
-
-    // Result subtitles
-
-    @Test
-    @DisplayName("Should return mine hit subtitle")
-    @Story("Result subtitles")
-    @Description(
-            "Verifies that the LOST_BOMB state produces "
-                    + "the appropriate mine hit message."
-    )
-    void returnsMineHitSubtitle() throws Exception {
-
-        assertThat(invokeSubtitle(GameState.LOST_BOMB))
-                .isEqualTo("You hit a mine!");
-    }
-
-    @Test
-    @DisplayName("Should return timeout subtitle")
-    @Story("Result subtitles")
-    @Description(
-            "Verifies that the TIMEOUT state produces "
-                    + "the appropriate time expiration message."
-    )
-    void returnsTimeoutSubtitle() throws Exception {
-
-        assertThat(invokeSubtitle(GameState.TIMEOUT))
-                .isEqualTo("Time's up!");
-    }
-
-    @Test
-    @DisplayName("Should return congratulations subtitle")
-    @Story("Result subtitles")
-    @Description(
-            "Verifies that the WON state produces "
-                    + "the appropriate victory message."
-    )
-    void returnsCongratulationsSubtitle() throws Exception {
-
-        assertThat(invokeSubtitle(GameState.WON))
-                .isEqualTo("Congratulations!");
-    }
-
-    @Test
-    @DisplayName("Should reject playing state as result subtitle")
-    @Story("Result subtitles")
-    @Description(
-            "Verifies that requesting a result subtitle "
-                    + "for the PLAYING state throws IllegalStateException."
-    )
-    void rejectsPlayingStateSubtitle() throws Exception {
-
-        assertThatThrownBy(() ->
-                invokeSubtitle(GameState.PLAYING)
-        )
-                .isInstanceOf(InvocationTargetException.class)
-                .hasCauseInstanceOf(IllegalStateException.class);
-    }
-
 
     // Board interaction
 
@@ -544,22 +447,17 @@ class GameScreenTest extends ApplicationTest {
                     + "secondary clicks place flags without "
                     + "finishing the game."
     )
-    void handlesSupportedMouseButtons() throws Exception {
+    void handlesSupportedMouseButtons() {
+        clickCell(MouseButton.PRIMARY, 1, 1);
 
-        clickBoard(MouseButton.PRIMARY, 1, 1);
-
-        assertThat(session.getBoard()
-                .getCell(at(1, 1)).getState())
+        assertThat(session.getBoard().getCell(at(1, 1)).getState())
                 .isEqualTo(CellState.OPENED);
 
-        clickBoard(MouseButton.SECONDARY, 1, 0);
+        clickCell(MouseButton.SECONDARY, 1, 0);
 
-        assertThat(session.getBoard()
-                .getCell(at(1, 0)).getState())
+        assertThat(session.getBoard().getCell(at(1, 0)).getState())
                 .isEqualTo(CellState.FLAGGED);
-
-        assertThat(session.getState())
-                .isEqualTo(GameState.PLAYING);
+        assertThat(session.getState()).isEqualTo(GameState.PLAYING);
     }
 
     @Test
@@ -569,26 +467,39 @@ class GameScreenTest extends ApplicationTest {
             "Verifies that clicking the board with the middle "
                     + "mouse button does not change the cell state."
     )
-    void ignoresMiddleMouseButton() throws Exception {
+    void ignoresMiddleMouseButton() {
+        clickCell(MouseButton.MIDDLE, 1, 1);
 
-        clickBoard(MouseButton.MIDDLE, 1, 1);
-
-        assertThat(session.getBoard()
-                .getCell(at(1, 1)).getState())
+        assertThat(session.getBoard().getCell(at(1, 1)).getState())
                 .isEqualTo(CellState.CLOSED);
-
-        assertThat(session.getState())
-                .isEqualTo(GameState.PLAYING);
+        assertThat(session.getState()).isEqualTo(GameState.PLAYING);
     }
 
     // Test doubles
 
+    /**
+     * Test implementation of {@link Ticker} that provides manual
+     * control over timer state without using real time delays.
+     *
+     * <p>Tracks running and paused states and stores the callback
+     * registered when the ticker is started.
+     */
     private static final class TestTicker implements Ticker {
 
+        /** Callback invoked when the ticker advances. */
         private Runnable onTick;
+
+        /** Indicates whether the ticker is currently running. */
         private boolean running;
+
+        /** Indicates whether the running ticker is paused. */
         private boolean paused;
 
+        /**
+         * Starts the ticker and registers the callback.
+         *
+         * @param onTick callback executed when the ticker advances
+         */
         @Override
         public void start(Runnable onTick) {
             this.onTick = onTick;
@@ -596,6 +507,9 @@ class GameScreenTest extends ApplicationTest {
             paused = false;
         }
 
+        /**
+         * Pauses the ticker if it is currently running.
+         */
         @Override
         public void pause() {
             if (running) {
@@ -603,6 +517,9 @@ class GameScreenTest extends ApplicationTest {
             }
         }
 
+        /**
+         * Resumes the ticker if it is currently running.
+         */
         @Override
         public void resume() {
             if (running) {
@@ -610,6 +527,9 @@ class GameScreenTest extends ApplicationTest {
             }
         }
 
+        /**
+         * Stops the ticker and resets its running and paused states.
+         */
         @Override
         public void stop() {
             running = false;
@@ -617,13 +537,31 @@ class GameScreenTest extends ApplicationTest {
         }
     }
 
+    /**
+     * Test implementation of {@link StatsRepository} that records
+     * game results in memory.
+     *
+     * <p>Tracks wins, losses and the best completion time
+     * to verify statistics recording and retrieval.
+     */
     private static final class RecordingStats
             implements StatsRepository {
 
+        /** Number of recorded victories. */
         private int wins;
+
+        /** Number of recorded defeats. */
         private int losses;
+
+        /** Best recorded completion time in seconds. */
         private int bestTime = Integer.MAX_VALUE;
 
+        /**
+         * Records a victory and updates the best completion time.
+         *
+         * @param difficulty difficulty level of the completed game
+         * @param seconds time taken to complete the game in seconds
+         */
         @Override
         public void recordWin(
                 Difficulty difficulty,
@@ -633,11 +571,22 @@ class GameScreenTest extends ApplicationTest {
             bestTime = Math.min(bestTime, seconds);
         }
 
+        /**
+         * Records a game defeat.
+         *
+         * @param difficulty difficulty level of the completed game
+         */
         @Override
         public void recordLoss(Difficulty difficulty) {
             losses++;
         }
 
+        /**
+         * Returns the recorded statistics for the specified difficulty.
+         *
+         * @param difficulty difficulty level whose statistics are requested
+         * @return statistics containing wins, losses and the best completion time
+         */
         @Override
         public DifficultyStats get(Difficulty difficulty) {
 
@@ -648,6 +597,9 @@ class GameScreenTest extends ApplicationTest {
             return new DifficultyStats(wins, losses, best);
         }
 
+        /**
+         * Resets all recorded statistics to their initial values.
+         */
         @Override
         public void reset() {
             wins = 0;

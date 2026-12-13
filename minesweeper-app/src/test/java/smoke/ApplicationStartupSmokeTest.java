@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>Verifies that the application can be initialized,
  * its main window displayed and the primary scene created.</p>
  */
-@Epic("Application")
+@Epic("Game")
 @Feature("Smoke Testing")
 @Severity(SeverityLevel.BLOCKER)
 @Tag("Smoke")

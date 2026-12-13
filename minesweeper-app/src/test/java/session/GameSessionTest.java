@@ -41,10 +41,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("Unit")
 class GameSessionTest {
 
+    /** Maximum duration of a game session in seconds. */
     private static final int LIMIT = 100;
 
+    /** Manual ticker used to control the passage of time during tests. */
     private final ManualTicker ticker = new ManualTicker();
+
+    /** Test statistics repository that records game results. */
     private final RecordingStats stats = new RecordingStats();
+
+    /** Test event listener that records game session notifications. */
     private final RecordingListener listener = new RecordingListener();
 
     /** Creates a coordinate for the specified cell.

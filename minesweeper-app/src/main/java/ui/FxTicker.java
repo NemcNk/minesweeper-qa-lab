@@ -11,8 +11,25 @@ import session.Ticker;
  */
 public final class FxTicker implements Ticker {
 
+    /** The interval between two ticks. */
+    private final Duration period;
+
     /** The JavaFX timeline responsible for generating periodic ticks. */
     private Timeline timeline;
+
+
+    public FxTicker() {
+        this(Duration.seconds(1));
+    }
+
+    /**
+     * Package-private seam: lets tests use a short period instead of real seconds.
+     *
+     * @param period the interval between ticks
+     */
+    FxTicker(Duration period) {
+        this.period = period;
+    }
 
     /** Starts the timer and executes the specified action every second.
      * Stops any previously running timer before creating a new one.
@@ -25,7 +42,7 @@ public final class FxTicker implements Ticker {
         stop();
 
         timeline = new Timeline(
-                new KeyFrame(Duration.seconds(1), event -> onTick.run())
+                new KeyFrame(period, event -> onTick.run())
         );
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();

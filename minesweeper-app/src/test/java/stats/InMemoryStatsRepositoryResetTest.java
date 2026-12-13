@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Tag("Unit")
 class InMemoryStatsRepositoryResetTest {
 
+    /** In-memory statistics repository used to verify reset behavior. */
     private final InMemoryStatsRepository repository =
             new InMemoryStatsRepository();
 

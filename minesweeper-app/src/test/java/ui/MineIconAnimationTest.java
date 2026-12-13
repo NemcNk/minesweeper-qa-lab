@@ -10,13 +10,16 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.DisplayName;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.TimeUnit;
+import org.testfx.util.WaitForAsyncUtils;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** UI tests for {@link MineIconAnimation}.
  *
@@ -29,8 +32,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Tag("UI")
 class MineIconAnimationTest extends ApplicationTest {
 
+    /** Maximum time allowed for asynchronous animation operations. */
+    private static final int TIMEOUT_SECONDS = 5;
+
+    /** How long a "nothing else must happen" check observes the icon. */
+    private static final int OBSERVATION_MS = 500;
+
+    /** Represents the mine icon animation component under test. */
     private MineIconAnimation animation;
 
+    /** Initializes the mine icon animation with its image
+     * and displays it in the primary application stage.
+     */
     @Override
     public void start(Stage stage) {
 
@@ -46,15 +59,22 @@ class MineIconAnimationTest extends ApplicationTest {
         stage.show();
     }
     @Test
+    @DisplayName("Should execute callback after explosion")
+    @Story("Explosion callback")
+    @Description("Verifies that the callback runs exactly once when the explosion finishes.")
+    void executesCallbackAfterExplosion() throws Exception {
+        AtomicInteger callbackCount = new AtomicInteger();
+
+        interact(() -> animation.explodeThen(callbackCount::incrementAndGet));
+
+        waitForCount(callbackCount, 1);
+    }
+
+    @Test
     @DisplayName("Should ignore explosion while another is running")
     @Story("Explosion animation")
-    @Description(
-            "Verifies that a second explosion request is ignored "
-                    + "while the first explosion animation is running "
-                    + "and its callback is executed only once."
-    )
-    void ignoresExplosionWhileBusy() {
-
+    @Description("Verifies that a second explosion requested while one is running is ignored.")
+    void ignoresExplosionWhileBusy() throws Exception {
         AtomicInteger callbackCount = new AtomicInteger();
 
         interact(() -> {
@@ -62,66 +82,43 @@ class MineIconAnimationTest extends ApplicationTest {
             animation.explodeThen(callbackCount::incrementAndGet);
         });
 
-        pauseTest(1800);
-
-        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
-
-        assertThat(callbackCount.get()).isEqualTo(1);
+        waitForCount(callbackCount, 1);
+        assertThatThrownBy(() -> WaitForAsyncUtils.waitFor(
+                OBSERVATION_MS, TimeUnit.MILLISECONDS,
+                () -> callbackCount.get() > 1
+        )).isInstanceOf(TimeoutException.class);
     }
 
     @Test
-    @DisplayName("Should execute callback after explosion")
+    @DisplayName("Should allow another explosion after a callback-less one finished")
     @Story("Explosion callback")
-    @Description(
-            "Verifies that the supplied callback is executed "
-                    + "after the explosion animation finishes."
-    )
-    void executesCallbackAfterExplosion() {
-
+    @Description("Verifies that an explosion without callback finishes and releases the icon for the next one.")
+    void allowsNewExplosionAfterExplosionWithoutCallback() throws Exception {
         AtomicInteger callbackCount = new AtomicInteger();
-
-        interact(() ->
-                animation.explodeThen(callbackCount::incrementAndGet)
-        );
-
-        pauseTest(1800);
-
-        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
-
-        assertThat(callbackCount.get()).isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("Should complete explosion without callback")
-    @Story("Explosion callback")
-    @Description(
-            "Verifies that the explosion animation finishes "
-                    + "successfully and resets its busy state "
-                    + "when the supplied callback is null."
-    )
-    void completesExplosionWithoutCallback() throws Exception {
-
-        java.lang.reflect.Field busyField =
-                MineIconAnimation.class.getDeclaredField("busy");
-
-        busyField.setAccessible(true);
-
         interact(() -> animation.explodeThen(null));
 
-        pauseTest(1800);
-
-        org.testfx.util.WaitForAsyncUtils.waitForFxEvents();
-
-        assertThat(busyField.getBoolean(animation))
-                .isFalse();
+        // New requests are ignored while the first explosion is running,
+        // so keep asking until the icon accepts one.
+        WaitForAsyncUtils.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS, () -> {
+            if (callbackCount.get() == 0) {
+                interact(() -> animation.explodeThen(callbackCount::incrementAndGet));
+            }
+            return callbackCount.get() == 1;
+        });
     }
 
-    private void pauseTest(long millis) {
-        try {
-            Thread.sleep(millis);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException(e);
-        }
+    /** Waits until the specified counter reaches the expected value.
+     *
+     * @param counter the counter tracking callback executions
+     * @param expected the expected counter value
+     * @throws TimeoutException if the counter does not reach
+     *                          the expected value within the configured timeout
+     */
+    private static void waitForCount(AtomicInteger counter, int expected)
+            throws TimeoutException {
+        WaitForAsyncUtils.waitFor(
+                TIMEOUT_SECONDS, TimeUnit.SECONDS,
+                () -> counter.get() == expected
+        );
     }
 }

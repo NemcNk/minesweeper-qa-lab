@@ -9,25 +9,35 @@ package session;
  */
 final class ManualTicker implements Ticker {
 
+    /** Callback invoked whenever the ticker advances by a tick. */
     private Runnable onTick;
+
+    /** Indicates whether the ticker is currently active. */
     private boolean running;
 
+    /** Starts the ticker and registers the callback invoked on each tick.
+     *
+     * @param onTick callback executed whenever the ticker advances
+     */
     @Override
     public void start(Runnable onTick) {
         this.onTick = onTick;
         this.running = true;
     }
 
+    /** Pauses the ticker without removing the registered callback. */
     @Override
     public void pause() {
         running = false;
     }
 
+    /** Resumes the ticker if a callback has been registered. */
     @Override
     public void resume() {
         running = onTick != null;
     }
 
+    /** Stops the ticker and prevents further tick notifications. */
     @Override
     public void stop() {
         running = false;

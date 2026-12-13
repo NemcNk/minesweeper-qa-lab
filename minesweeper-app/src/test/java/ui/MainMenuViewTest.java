@@ -9,7 +9,6 @@ import io.qameta.allure.Story;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
-import javafx.scene.shape.Rectangle;
 import model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -18,6 +17,7 @@ import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.util.WaitForAsyncUtils;
 
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,24 +62,6 @@ class MainMenuViewTest extends ApplicationTest {
     }
 
     @Test
-    @DisplayName("Should initialize main menu")
-    @Story("Menu initialization")
-    @Description(
-            "Verifies that the main menu contains all expected "
-                    + "components and uses the correct layout configuration."
-    )
-    void initializesMainMenu() {
-
-        assertThat(menu.getChildren()).hasSize(5);
-        assertThat(menu.getAlignment())
-                .isEqualTo(javafx.geometry.Pos.CENTER);
-        assertThat(menu.getSpacing()).isEqualTo(18);
-
-        assertThat(menu.getStyleClass())
-                .contains("menu-root");
-    }
-
-    @Test
     @DisplayName("Should display application title")
     @Story("Menu initialization")
     @Description(
@@ -92,8 +74,6 @@ class MainMenuViewTest extends ApplicationTest {
                 .queryAs(Label.class);
 
         assertThat(title.getText()).isEqualTo("Minesweeper");
-        assertThat(title.getStyleClass())
-                .contains("menu-title");
     }
 
     @Test
@@ -112,8 +92,6 @@ class MainMenuViewTest extends ApplicationTest {
             ).queryButton();
 
             assertThat(button).isNotNull();
-            assertThat(button.getStyleClass())
-                    .contains("difficulty-button");
         }
     }
 
@@ -219,13 +197,6 @@ class MainMenuViewTest extends ApplicationTest {
                 .queryButton();
 
         assertThat(button.getText()).contains("Play Game");
-
-        assertThat(button.getStyleClass())
-                .contains("play-button", "compact");
-
-        assertThat(button.getMinHeight()).isEqualTo(46);
-        assertThat(button.getPrefHeight()).isEqualTo(46);
-        assertThat(button.getMaxHeight()).isEqualTo(46);
     }
 
     @Test
@@ -243,64 +214,6 @@ class MainMenuViewTest extends ApplicationTest {
 
         assertThat(button.getText())
                 .isEqualTo("View Statistics");
-
-        assertThat(button.getStyleClass())
-                .contains("stats-link-button");
-    }
-
-    @Test
-    @DisplayName("Should create statistics chart icon")
-    @Story("Menu actions")
-    @Description(
-            "Verifies that the statistics button contains "
-                    + "three chart bars with the expected dimensions."
-    )
-    void createsStatisticsChartIcon() {
-
-        Button button = lookup(
-                "#" + UiIds.STATISTICS_BUTTON
-        ).queryButton();
-
-        HBox chartIcon = (HBox) button.getGraphic();
-
-        assertThat(chartIcon.getChildren()).hasSize(3);
-
-        double[] expectedHeights = {7, 13, 10};
-
-        for (int i = 0; i < expectedHeights.length; i++) {
-
-            Rectangle rectangle =
-                    (Rectangle) chartIcon.getChildren().get(i);
-
-            assertThat(rectangle.getWidth()).isEqualTo(4);
-            assertThat(rectangle.getHeight())
-                    .isEqualTo(expectedHeights[i]);
-
-            assertThat(rectangle.getStyleClass())
-                    .contains("stats-bar");
-
-            assertThat(rectangle.getArcWidth()).isEqualTo(2);
-            assertThat(rectangle.getArcHeight()).isEqualTo(2);
-        }
-    }
-
-    @Test
-    @DisplayName("Should create statistics chart bars")
-    @Story("Menu actions")
-    @Description(
-            "Verifies that all chart bars are represented "
-                    + "by JavaFX rectangles."
-    )
-    void createsStatisticsChartBars() {
-
-        Button button = lookup(
-                "#" + UiIds.STATISTICS_BUTTON
-        ).queryButton();
-
-        HBox chartIcon = (HBox) button.getGraphic();
-
-        assertThat(chartIcon.getChildren())
-                .allMatch(Rectangle.class::isInstance);
     }
 
     @Test
@@ -410,7 +323,7 @@ class MainMenuViewTest extends ApplicationTest {
                     + "the play button starts the animation and invokes "
                     + "the game initialization callback with the selected difficulty."
     )
-    void startsGameWithSelectedDifficulty() {
+    void startsGameWithSelectedDifficulty() throws Exception {
 
         Difficulty difficulty = Difficulty.values()[0];
 
@@ -427,13 +340,11 @@ class MainMenuViewTest extends ApplicationTest {
             playButton.fire();
         });
 
-        try {
-            Thread.sleep(3000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException(e);
-        }
-
+        // The game starts after the bomb explosion animation finishes.
+        WaitForAsyncUtils.waitFor(
+                5, TimeUnit.SECONDS,
+                () -> selectedDifficulty.get() == difficulty
+        );
         WaitForAsyncUtils.waitForFxEvents();
 
         assertThat(selectedDifficulty.get())

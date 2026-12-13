@@ -35,7 +35,7 @@ import static org.mockito.Mockito.when;
  * <p>Verifies that the application can navigate between
  * its main screens using the actual user interface.
  */
-@Epic("Application")
+@Epic("Game")
 @Feature("Smoke Testing")
 @Severity(SeverityLevel.CRITICAL)
 @Tag("Smoke")

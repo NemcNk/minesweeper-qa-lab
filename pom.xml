@@ -63,7 +63,7 @@
         <logback.version>1.6.8</logback.version>
 
         <!-- Static Analysis -->
-        <checkstyle.version>14.3.0</checkstyle.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
         <spotbugs.version>4.10.5.0</spotbugs.version>
         <pmd.version>3.28.0</pmd.version>
 

@@ -1,4 +1,4 @@
-package smoke;
+package flow;
 
 import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
@@ -22,17 +22,17 @@ import ui.UiIds;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Smoke tests for statistics display and reset operations.
+/** Flow tests for statistics display and reset operations.
  *
  * <p>Verifies that actual game statistics are displayed correctly,
  * reset operations clear stored data and the interface reflects
  * the updated repository state.
  */
 @Epic("Game")
-@Feature("Statistics")
+@Feature("UI Flows")
 @Severity(SeverityLevel.CRITICAL)
-@Tag("Smoke")
-class StatisticsResetSmokeTest extends ApplicationTest {
+@Tag("Integration")
+class StatisticsResetFlowTest extends ApplicationTest {
 
     /** Repository containing the statistics used by the tests. */
     private StatsRepository stats;

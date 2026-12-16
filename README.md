@@ -212,18 +212,19 @@ The project includes the following workflows:
 
 ### CI Pipeline
 
-| Stage              | Description                                           |
-|--------------------|-------------------------------------------------------|
-| Build & Test       | Maven verification and automated test execution       |
-| Artifact check     | Verifies the application jar contains no `ci` classes |
-| JaCoCo             | Code coverage generation                              |
-| Allure             | Test result collection and HTML report generation     |
-| PIT                | Mutation testing                                      |
-| Static analysis    | Checkstyle, SpotBugs, and PDM for all modules         |
-| Smoke tests        | Application startup and basic gameplay checks         |
-| Badge Generation   | Automated SVG badge generation                        |
-| Badge Publication  | Publication of quality badges to the badges branch    |
-| Allure Publication | Deployment of the Allure report to GitHub Pages       |
+| Stage              | Description                                                                      |
+|--------------------|----------------------------------------------------------------------------------|
+| Build & Test       | Maven verification and automated test execution                                  |
+| Artifact check     | Verifies the application jar contains no `ci` classes                            |
+| JaCoCo             | Code coverage generation                                                         |
+| Allure             | Test result collection and HTML report generation                                |
+| PIT                | Mutation testing                                                                 |
+| Static analysis    | Checkstyle, SpotBugs, and PDM for all modules                                    |
+| Smoke tests        | Real app: startup, first move, menu and statistics navigation (`-Psmoke`)        |
+| E2E tests          | Real app and real stats file: full random games, restart, real timer (`-Pe2e`)   |
+| Badge Generation   | Automated SVG badge generation                                                   |
+| Badge Publication  | Publication of quality badges to the badges branch                               |
+| Allure Publication | Deployment of the Allure report to GitHub Pages                                  |
 
 ### Published Reports
 #### Allure Report

@@ -1,4 +1,4 @@
-package smoke;
+package flow;
 
 import core.FixedLayoutGameFactory;
 import io.qameta.allure.*;
@@ -26,7 +26,7 @@ import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Smoke tests for game completion and result presentation.
+/** Flow tests for game completion and result presentation.
  *
  * <p>Verifies victory, defeat, result overlay visibility,
  * result information, restarting and navigation to the menu.
@@ -35,10 +35,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * and that result-related delays are stopped when leaving the screen.
  */
 @Epic("Game")
-@Feature("Game Results")
+@Feature("UI Flows")
 @Severity(SeverityLevel.CRITICAL)
-@Tag("Smoke")
-class GameResultSmokeTest extends ApplicationTest {
+@Tag("Integration")
+class GameResultFlowTest extends ApplicationTest {
 
     /** Maximum time allowed for the test game, in seconds. */
     private static final int TIME_LIMIT = 100;

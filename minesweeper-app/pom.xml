@@ -172,6 +172,7 @@
                         -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar
                         --add-exports=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
                         --add-opens=javafx.graphics/com.sun.javafx.application=ALL-UNNAMED
+                        --add-opens=minesweeper/support=ALL-UNNAMED
                         --enable-native-access=javafx.graphics
                     </argLine>
                 </configuration>
@@ -386,6 +387,24 @@
 
     <!-- Profiles -->
     <profiles>
+
+        <!-- Smoke tests: the real application, a few fast scenarios -->
+        <profile>
+            <id>smoke</id>
+            <properties>
+                <groups>Smoke</groups>
+                <excludedGroups>E2E</excludedGroups>
+            </properties>
+        </profile>
+
+        <!-- End-to-end tests: the real application, full random games -->
+        <profile>
+            <id>e2e</id>
+            <properties>
+                <groups>E2E</groups>
+                <excludedGroups>Smoke</excludedGroups>
+            </properties>
+        </profile>
 
         <!-- Mutation Testing -->
         <profile>

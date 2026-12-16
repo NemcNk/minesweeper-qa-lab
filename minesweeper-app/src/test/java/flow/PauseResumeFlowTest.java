@@ -1,4 +1,4 @@
-package smoke;
+package flow;
 
 import core.FixedLayoutGameFactory;
 import io.qameta.allure.Description;
@@ -30,17 +30,17 @@ import ui.UiIds;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Smoke tests for pause and resume functionality.
+/** Flow tests for pause and resume functionality.
  *
  * <p>Verifies that the game can be paused and resumed,
  * the timer stops while paused, and the game board
  * becomes available again after resuming.
  */
 @Epic("Game")
-@Feature("Smoke Testing")
+@Feature("UI Flows")
 @Severity(SeverityLevel.CRITICAL)
-@Tag("Smoke")
-class PauseResumeSmokeTest extends ApplicationTest {
+@Tag("Integration")
+class PauseResumeFlowTest extends ApplicationTest {
 
     /** Time limit used for the smoke tests. */
     private static final int TIME_LIMIT = 100;
@@ -291,12 +291,20 @@ class PauseResumeSmokeTest extends ApplicationTest {
      */
     private static final class TestTicker implements Ticker {
 
+        /** Callback executed on each timer tick. */
         private Runnable onTick;
 
+        /** Indicates whether the ticker is running. */
         private boolean running;
 
+        /** Indicates whether the ticker is paused. */
         private boolean paused;
 
+        /**
+         * Starts the ticker and registers the callback to execute on each tick.
+         *
+         * @param onTick callback to execute when a tick occurs
+         */
         @Override
         public void start(Runnable onTick) {
 
@@ -306,6 +314,9 @@ class PauseResumeSmokeTest extends ApplicationTest {
             paused = false;
         }
 
+        /**
+         * Pauses the ticker if it is currently running.
+         */
         @Override
         public void pause() {
 
@@ -314,6 +325,9 @@ class PauseResumeSmokeTest extends ApplicationTest {
             }
         }
 
+        /**
+         * Resumes the ticker if it is currently running.
+         */
         @Override
         public void resume() {
 
@@ -322,6 +336,9 @@ class PauseResumeSmokeTest extends ApplicationTest {
             }
         }
 
+        /**
+         * Stops the ticker and clears its running and paused states.
+         */
         @Override
         public void stop() {
 
@@ -329,7 +346,9 @@ class PauseResumeSmokeTest extends ApplicationTest {
             paused = false;
         }
 
-        /** Simulates one timer tick.
+        /**
+         * Simulates one timer tick by executing the registered callback
+         * if the ticker is running and not paused.
          */
         void tick() {
 
@@ -348,6 +367,12 @@ class PauseResumeSmokeTest extends ApplicationTest {
     private static final class RecordingStats
             implements StatsRepository {
 
+        /**
+         * Records a win without persisting statistics.
+         *
+         * @param difficulty difficulty level of the completed game
+         * @param seconds time taken to complete the game, in seconds
+         */
         @Override
         public void recordWin(
                 Difficulty difficulty,
@@ -356,16 +381,30 @@ class PauseResumeSmokeTest extends ApplicationTest {
             // No persistence required.
         }
 
+        /**
+         * Records a loss without persisting statistics.
+         *
+         * @param difficulty difficulty level of the lost game
+         */
         @Override
         public void recordLoss(Difficulty difficulty) {
             // No persistence required.
         }
 
+        /**
+         * Returns empty statistics for the requested difficulty.
+         *
+         * @param difficulty difficulty level whose statistics are requested
+         * @return empty difficulty statistics
+         */
         @Override
         public DifficultyStats get(Difficulty difficulty) {
             return DifficultyStats.EMPTY;
         }
 
+        /**
+         * Resets statistics without performing any persistence operations.
+         */
         @Override
         public void reset() {
             // No persistence required.

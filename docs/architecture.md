@@ -92,14 +92,15 @@ flowchart LR
 
     SA["3. Static analysis<br/>Checkstyle · SpotBugs · PMD<br/>all modules"]
     SM["4. Smoke tests<br/>minesweeper-app"]
+    E2E["5. E2E tests<br/>minesweeper-app"]
 
-    subgraph P["5. Publishing (main only)"]
+    subgraph P["6. Publishing (main only)"]
         direction TB
         PBR["badges branch"]
         PAL["gh-pages: Allure"]
     end
 
-    T --> M --> SA --> SM --> P
+    T --> M --> SA --> SM --> E2E --> P
 
     classDef stage fill:#e3f2fd,stroke:#1976d2,color:#0d47a1
     classDef gate fill:#e8f5e9,stroke:#388e3c,color:#1b5e20

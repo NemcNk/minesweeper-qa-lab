@@ -148,7 +148,7 @@ jobs:
 
       - name: Upload Allure Report
         if: always() && steps.generate_allure.outputs.available == 'true'
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: allure-report
           path: target/site/allure-maven-plugin/
@@ -188,7 +188,7 @@ jobs:
 
       - name: Upload JaCoCo reports
         if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: jacoco-reports
           path: |
@@ -199,7 +199,7 @@ jobs:
           retention-days: 14
 
       - name: Upload JaCoCo badges
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: jacoco-badges
           path: |
@@ -265,7 +265,7 @@ jobs:
 
       - name: Upload PIT report
         if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: pit-report
           path: minesweeper-app/target/pit-reports/
@@ -273,7 +273,7 @@ jobs:
           retention-days: 14
 
       - name: Upload PIT badges
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: pit-badges
           path: |
@@ -386,7 +386,7 @@ jobs:
 
       - name: Upload Smoke Tests Results
         if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: smoke-test-reports
           path: |
@@ -465,7 +465,7 @@ jobs:
 
       - name: Upload E2E Tests Results
         if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: e2e-test-reports
           path: |

@@ -1,0 +1,1 @@
+{"id":"d7e0d297dd0642a85e1790ddeddca307","fullName":"session.CountdownTimerTest.expiresOnceAtZeroAndStopsTicker","name":"Should expire exactly once at zero and stop the ticker","status":"passed","testResultsByEnv":{"default":"d0adcfa9446a6a013f618c78c221629d"}}

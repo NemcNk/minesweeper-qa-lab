@@ -1,0 +1,1 @@
+{"id":"7f51af5c7c729736f424627c6d34cdfa","fullName":"session.GameSessionStatsIntegrationTest.restartOfAnUnfinishedGameWritesNothing","name":"Restarting an unfinished game does not store a result","status":"passed","testResultsByEnv":{"default":"127fb2be37d2790ccf63518b5ca72cbe"}}

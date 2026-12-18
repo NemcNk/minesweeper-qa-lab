@@ -1,0 +1,1 @@
+{"id":"6a6edf6e81b101d62460f0bb98fa0218","fullName":"stats.DifficultyStatsTest.constructorRejectsBestTimeWithoutWins","name":"Should reject best time when wins counter is zero","status":"passed","testResultsByEnv":{"default":"fd265009f7324356f5011392b3722e0c"}}

@@ -1,0 +1,1 @@
+{"id":"54bbd67a397c5ff26dd6e6ae56fd60f4","fullName":"session.GameSessionTest.disposeStopsTimerAndIgnoresInput","name":"Should stop timer and ignore input after disposal","status":"passed","testResultsByEnv":{"default":"3e258d616fa381e8bc13c8fcbc16cd00"}}

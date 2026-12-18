@@ -1,0 +1,1 @@
+{"id":"e47a164f610d7bbee4f21d419245dbcf","fullName":"stats.JsonStatsRepositoryTest.failedCorruptFileMoveIsLogged","name":"Should log an error when corrupted file cannot be moved","status":"passed","testResultsByEnv":{"default":"2dab8a17946cb14a582a6ff3aec61b9d"}}

@@ -1,0 +1,1 @@
+{"id":"a1c2704be37ced467a6bd600e931d382","fullName":"ui.FxTickerTest.ignoresControlCallsBeforeStart","name":"Should ignore pause, resume and stop before start","status":"passed","testResultsByEnv":{"default":"25f5a9d9de42929ee1813156e16c17b2"}}

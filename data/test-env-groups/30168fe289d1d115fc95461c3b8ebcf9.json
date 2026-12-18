@@ -1,0 +1,1 @@
+{"id":"30168fe289d1d115fc95461c3b8ebcf9","fullName":"ui.MineIconAnimationTest.allowsNewExplosionAfterExplosionWithoutCallback","name":"Should allow another explosion after a callback-less one finished","status":"passed","testResultsByEnv":{"default":"5cd1a6b15a83f856413b2dacfc584bf1"}}

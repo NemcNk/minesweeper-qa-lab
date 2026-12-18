@@ -1,0 +1,1 @@
+{"id":"b687eba04aa054e4f6050b93729c4a16","fullName":"core.RandomBombPlacementTest.acceptsExactlyAsManyBombsAsFitOutsideSafeArea","name":"Should accept the maximum number of bombs outside the safe area","status":"passed","testResultsByEnv":{"default":"3ccfd946b502688308ba30e54072f37a"}}

@@ -1,0 +1,1 @@
+{"id":"65c3a6f19824596eeb1e53720dd36470","fullName":"stats.JsonStatsRepositoryTest.emptyFileMeansNoDataAndIsLeftInPlace","name":"Should treat an empty file as empty statistics","status":"passed","testResultsByEnv":{"default":"885b4e67b3bc6f3ed74d94ea46b357b4"}}

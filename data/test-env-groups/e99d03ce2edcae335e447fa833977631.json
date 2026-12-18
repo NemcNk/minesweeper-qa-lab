@@ -1,0 +1,1 @@
+{"id":"e99d03ce2edcae335e447fa833977631","fullName":"stats.JsonStatsRepositoryTest.negativeValuesAreTreatedAsDamagedFile","name":"Should treat negative statistics values as corrupted data","status":"passed","testResultsByEnv":{"default":"12a0a41caedeac901b32f24aa90e39ad"}}

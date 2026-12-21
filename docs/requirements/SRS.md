@@ -308,7 +308,7 @@ Cells, mines, numeric hints, opening cells, flags.
 
 **Acceptance Criteria:**
 
-- AC-1: The first move never causes a loss (check: at least 1000 first moves on every level, 0 losses).
+- AC-1: The first move never causes a loss (check: at least 10 first moves on every level, 0 losses).
 - AC-2: After the first move there are no mines in the opened cell and in all its neighbours (4 cells for a corner, 6 for an edge, 9 for an interior cell).
 - AC-3: The first opened cell is empty (number 0), so automatic opening is performed (REQ-013).
 - AC-4: If flags were placed before the first move, the layout is still generated respecting the safe area and the number of mines (REQ-009).

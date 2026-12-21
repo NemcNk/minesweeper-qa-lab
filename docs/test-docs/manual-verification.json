@@ -1,0 +1,9 @@
+{
+  "REQ-059": "Stability testing: manual execution of an extended session before release.",
+  "REQ-060": "Response time: manual measurement on target platforms before release.",
+  "REQ-061": "UI-independent logic: verified through module structure and code review;",
+  "REQ-062": "Replaceable time source: verified through code review; indirectly validated by tests using ManualTicker.",
+  "REQ-063": "Replaceable storage: verified through code review; indirectly validated by the use of InMemoryStatsRepository in tests.",
+  "REQ-065": "Extensibility: verified through code review when adding difficulty levels."
+}
+

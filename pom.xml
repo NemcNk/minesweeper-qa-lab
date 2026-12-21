@@ -47,6 +47,7 @@
         <allure.version>3.0.0</allure.version>
         <allure-maven.version>3.2.0</allure-maven.version>
         <allure-report.version>3.17.0</allure-report.version>
+        <poi.version>5.4.1</poi.version>
 
         <!-- JavaFX Testing -->
         <testfx.version>4.0.18</testfx.version>
@@ -99,6 +100,13 @@
                 <version>${allure.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+
+            <!-- Traceability Matrix -->
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${poi.version}</version>
             </dependency>
 
             <!-- JUnit BOM -->

@@ -20,7 +20,8 @@
     <name>Minesweeper Quality Tools</name>
     <description>
         Utilities for generating quality badges
-        from JaCoCo and PIT reports.
+        from JaCoCo and PIT reports and the requirements
+        traceability matrix from Allure results.
     </description>
 
     <properties>
@@ -30,6 +31,18 @@
 
     <!-- Dependencies (versions are managed in the parent POM) -->
     <dependencies>
+
+        <!-- Jackson: reads Allure results and the manual verification file -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <!-- Apache POI: writes the traceability matrix as .xlsx -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+        </dependency>
 
         <!-- JUnit 6 -->
         <dependency>
@@ -86,6 +99,21 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+
+            <!--
+                Libraries of the traceability generator. Run on demand:
+                mvn -pl quality-tools compile dependency:copy-dependencies
+                then: java -cp "quality-tools/target/classes:quality-tools/target/lib/*"
+                      ci.traceability.TraceabilityMatrixGenerator ...
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <configuration>
+                    <outputDirectory>${project.build.directory}/lib</outputDirectory>
+                    <includeScope>runtime</includeScope>
+                </configuration>
             </plugin>
 
         </plugins>

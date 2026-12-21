@@ -8,6 +8,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -146,6 +147,7 @@ class JsonStatsRepositoryTest {
         }
     }
 
+    @TmsLink("REQ-049")
     @Test
     @DisplayName("Should return empty statistics when file is missing")
     @Story("Statistics initialization")
@@ -163,6 +165,7 @@ class JsonStatsRepositoryTest {
         assertThat(file()).doesNotExist();
     }
 
+    @TmsLink("REQ-048")
     @Test
     @DisplayName("Should restore statistics after repository restart")
     @Story("Statistics persistence")
@@ -189,6 +192,7 @@ class JsonStatsRepositoryTest {
                 .isEqualTo(DifficultyStats.EMPTY);
     }
 
+    @TmsLink("REQ-048")
     @Test
     @DisplayName("Should preserve best time after restart")
     @Story("Best completion time")
@@ -212,6 +216,7 @@ class JsonStatsRepositoryTest {
         assertThat(stats.bestTimeSeconds()).isEqualTo(OptionalInt.of(50));
     }
 
+    @TmsLink("REQ-048")
     @Test
     @DisplayName("Should maintain a stable JSON file format")
     @Story("Statistics file format")
@@ -236,6 +241,8 @@ class JsonStatsRepositoryTest {
         assertThat(root.at("/stats/HARD/bestTimeSeconds").isNull()).isTrue();
     }
 
+    @TmsLink("REQ-048")
+    @TmsLink("REQ-049")
     @Test
     @DisplayName("Should create missing parent directories")
     @Story("Statistics file management")
@@ -253,6 +260,7 @@ class JsonStatsRepositoryTest {
         assertThat(nested).exists();
     }
 
+    @TmsLink("REQ-048")
     @Test
     @DisplayName("Should leave no temporary files after saving")
     @Story("Statistics file management")
@@ -272,6 +280,7 @@ class JsonStatsRepositoryTest {
         }
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should treat an empty file as empty statistics")
     @Story("Statistics recovery")
@@ -292,6 +301,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).doesNotExist();
     }
 
+    @TmsLink("REQ-053")
     @Test
     @DisplayName("Should fall back to regular move when atomic move is unsupported")
     @Story("Statistics file management")
@@ -324,6 +334,7 @@ class JsonStatsRepositoryTest {
                 .isEqualTo(1);
     }
 
+    @TmsLink("REQ-052")
     @Test
     @DisplayName("Should log warning for unsupported format version")
     @Story("Statistics file format validation")
@@ -347,6 +358,7 @@ class JsonStatsRepositoryTest {
                 ));
     }
 
+    @TmsLink("REQ-052")
     @Test
     @DisplayName("Should clear previously loaded statistics for unsupported version")
     @Story("Statistics recovery")
@@ -381,6 +393,7 @@ class JsonStatsRepositoryTest {
                 .isEqualTo(DifficultyStats.EMPTY);
     }
 
+    @TmsLink("REQ-052")
     @Test
     @DisplayName("Should log warning when saving unsupported format")
     @Story("Statistics error handling")
@@ -412,6 +425,7 @@ class JsonStatsRepositoryTest {
         assertThat(file()).hasContent(content);
     }
 
+    @TmsLink("REQ-053")
     @Test
     @DisplayName("Should log an error when statistics cannot be saved")
     @Story("Statistics file management")
@@ -450,6 +464,7 @@ class JsonStatsRepositoryTest {
         }
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject JSON without format version")
     @Story("Statistics data validation")
@@ -472,6 +487,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject non-integer format version")
     @Story("Statistics data validation")
@@ -494,6 +510,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject JSON without statistics object")
     @Story("Statistics data validation")
@@ -516,6 +533,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject non-object statistics field")
     @Story("Statistics data validation")
@@ -538,6 +556,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject non-object difficulty entry")
     @Story("Statistics data validation")
@@ -561,6 +580,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-051")
     @Test
     @DisplayName("Should accept missing difficulty entries")
     @Story("Statistics data validation")
@@ -601,6 +621,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).doesNotExist();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should retry moving corrupted file when backup already exists")
     @Story("Statistics recovery")
@@ -637,6 +658,7 @@ class JsonStatsRepositoryTest {
         }
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should log an error when corrupted file cannot be moved")
     @Story("Statistics recovery")
@@ -672,6 +694,7 @@ class JsonStatsRepositoryTest {
                 );
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should recover from broken JSON and preserve backup")
     @Story("Statistics recovery")
@@ -699,6 +722,7 @@ class JsonStatsRepositoryTest {
                 .get(Difficulty.EASY).losses()).isEqualTo(1);
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should treat negative statistics values as corrupted data")
     @Story("Statistics data validation")
@@ -719,6 +743,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject statistics fields with incorrect types")
     @Story("Statistics data validation")
@@ -738,6 +763,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-052")
     @Test
     @DisplayName("Should preserve unsupported future format versions")
     @Story("Statistics file format validation")
@@ -756,6 +782,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).doesNotExist();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject JSON root that is not an object")
     @Story("Statistics data validation")
@@ -773,6 +800,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should reject invalid win without writing to file")
     @Story("Statistics data validation")
@@ -810,6 +838,7 @@ class JsonStatsRepositoryTest {
                 .get(Difficulty.EASY).losses()).isEqualTo(1);
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should interpret missing best time as no best time")
     @Story("Statistics data validation")
@@ -843,6 +872,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).doesNotExist();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject statistics entry with missing wins")
     @Story("Statistics data validation")
@@ -871,6 +901,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject statistics entry with missing losses")
     @Story("Statistics data validation")
@@ -899,6 +930,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject best time with incorrect JSON type")
     @Story("Statistics data validation")
@@ -929,6 +961,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject negative best completion time")
     @Story("Statistics data validation")
@@ -958,6 +991,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should interpret null best time as no best time")
     @Story("Statistics data validation")
@@ -990,6 +1024,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).doesNotExist();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should preserve previous corrupted file backups")
     @Story("Statistics recovery")
@@ -1020,6 +1055,7 @@ class JsonStatsRepositoryTest {
         }
     }
 
+    @TmsLink("REQ-052")
     @Test
     @DisplayName("Should not overwrite unsupported future format")
     @Story("Statistics file format validation")
@@ -1045,6 +1081,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).doesNotExist();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should reject best time without recorded wins")
     @Story("Statistics data validation")
@@ -1073,6 +1110,7 @@ class JsonStatsRepositoryTest {
         assertThat(backup()).exists();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should retry multiple existing backup names")
     @Story("Statistics recovery")
@@ -1101,6 +1139,7 @@ class JsonStatsRepositoryTest {
         assertThat(file()).doesNotExist();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should use unsuffixed name for first backup")
     @Story("Statistics recovery")

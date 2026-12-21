@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -68,6 +69,7 @@ class JsonStatsRepositoryResetTest {
         }
     }
 
+    @TmsLink("REQ-047")
     @Test
     @DisplayName("Should clear statistics for every difficulty")
     @Story("Statistics reset")
@@ -93,6 +95,8 @@ class JsonStatsRepositoryResetTest {
         }
     }
 
+    @TmsLink("REQ-047")
+    @TmsLink("REQ-048")
     @Test
     @DisplayName("Should persist reset results in the statistics file")
     @Story("Statistics persistence")
@@ -121,6 +125,7 @@ class JsonStatsRepositoryResetTest {
         assertThat(logger.lines).isEmpty();
     }
 
+    @TmsLink("REQ-047")
     @Test
     @DisplayName("Should start recording results from zero after reset")
     @Story("Statistics reset")
@@ -145,6 +150,8 @@ class JsonStatsRepositoryResetTest {
         assertThat(easy.bestTimeSeconds()).isEqualTo(OptionalInt.empty());
     }
 
+    @TmsLink("REQ-040")
+    @TmsLink("REQ-047")
     @Test
     @DisplayName("Should calculate a new best time after reset")
     @Story("Best completion time")
@@ -166,6 +173,7 @@ class JsonStatsRepositoryResetTest {
                 .isEqualTo(OptionalInt.of(50));
     }
 
+    @TmsLink("REQ-047")
     @Test
     @DisplayName("Should write a valid file when resetting an empty repository")
     @Story("Statistics persistence")
@@ -208,6 +216,7 @@ class JsonStatsRepositoryResetTest {
         }
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should preserve backup of damaged file after reset")
     @Story("Statistics recovery")
@@ -236,6 +245,7 @@ class JsonStatsRepositoryResetTest {
         assertThat(logger.lines).hasSize(1);
     }
 
+    @TmsLink("REQ-053")
     @Test
     @DisplayName("Should clear memory and log error when reset save fails")
     @Story("Statistics error handling")

@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -109,6 +110,8 @@ class StatisticsResetFlowTest extends ApplicationTest {
      * <p>Checks the number of victories, defeats and the best
      * completion time for EASY, MEDIUM and HARD difficulties.
      */
+    @TmsLink("REQ-040")
+    @TmsLink("REQ-045")
     @Test
     @Story("Statistics display")
     @DisplayName("Should display statistics from completed games")
@@ -163,6 +166,7 @@ class StatisticsResetFlowTest extends ApplicationTest {
      * losses and best completion times are removed
      * from the repository for every difficulty.
      */
+    @TmsLink("REQ-047")
     @Test
     @Story("Statistics reset")
     @DisplayName("Should clear statistics for all difficulties")
@@ -194,6 +198,8 @@ class StatisticsResetFlowTest extends ApplicationTest {
      * zero defeats and an em dash instead of the unavailable
      * best completion time.
      */
+    @TmsLink("REQ-045")
+    @TmsLink("REQ-047")
     @Test
     @Story("Statistics interface update")
     @DisplayName("Should refresh statistics table after reset")
@@ -230,6 +236,7 @@ class StatisticsResetFlowTest extends ApplicationTest {
      * <p>Activates the back button and checks that
      * the corresponding navigation callback is invoked.
      */
+    @TmsLink("REQ-044")
     @Test
     @Story("Statistics navigation")
     @DisplayName("Should return to main menu from statistics")

@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -108,6 +109,7 @@ class StatisticsViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-045")
     @Test
     @DisplayName("Should display statistics title")
     @Story("Statistics initialization")
@@ -125,6 +127,7 @@ class StatisticsViewTest extends ApplicationTest {
                 .contains("statistics-title");
     }
 
+    @TmsLink("REQ-045")
     @Test
     @DisplayName("Should create statistics table headers")
     @Story("Statistics table")
@@ -157,6 +160,7 @@ class StatisticsViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-045")
     @Test
     @DisplayName("Should display statistics for every difficulty")
     @Story("Statistics table")
@@ -213,6 +217,7 @@ class StatisticsViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-045")
     @Test
     @DisplayName("Should display formatted best time")
     @Story("Statistics table")
@@ -233,6 +238,7 @@ class StatisticsViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-045")
     @Test
     @DisplayName("Should display unavailable best time")
     @Story("Statistics table")
@@ -269,6 +275,7 @@ class StatisticsViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-044")
     @Test
     @DisplayName("Should create navigation buttons")
     @Story("Navigation")
@@ -299,6 +306,7 @@ class StatisticsViewTest extends ApplicationTest {
                 .contains("stats-link-button");
     }
 
+    @TmsLink("REQ-044")
     @Test
     @DisplayName("Should execute back action")
     @Story("Navigation")
@@ -317,6 +325,8 @@ class StatisticsViewTest extends ApplicationTest {
         assertThat(backRequested.get()).isTrue();
     }
 
+    @TmsLink("REQ-046")
+    @TmsLink("REQ-047")
     @Test
     @DisplayName("Should cancel statistics reset")
     @Story("Statistics reset")
@@ -343,6 +353,8 @@ class StatisticsViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-046")
+    @TmsLink("REQ-047")
     @Test
     @DisplayName("Should reset statistics after confirmation")
     @Story("Statistics reset")
@@ -372,6 +384,7 @@ class StatisticsViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-046")
     @Test
     @DisplayName("Should confirm reset in confirmation dialog")
     @Story("Statistics reset dialog")
@@ -407,6 +420,7 @@ class StatisticsViewTest extends ApplicationTest {
         assertThat(result.get()).isTrue();
     }
 
+    @TmsLink("REQ-046")
     @Test
     @DisplayName("Should cancel reset in confirmation dialog")
     @Story("Statistics reset dialog")

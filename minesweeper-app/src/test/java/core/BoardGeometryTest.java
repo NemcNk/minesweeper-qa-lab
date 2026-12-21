@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Coord;
 
 import org.junit.jupiter.api.DisplayName;
@@ -99,6 +100,7 @@ class BoardGeometryTest {
     }
 
     /** Verifies neighbor calculation for a corner cell.*/
+    @TmsLink("REQ-007")
     @Test
     @Story("Neighbor calculation")
     @DisplayName("Should return three neighbors for a corner cell")
@@ -113,6 +115,7 @@ class BoardGeometryTest {
     }
 
     /** Verifies neighbor calculation for an edge cell.*/
+    @TmsLink("REQ-007")
     @Test
     @Story("Neighbor calculation")
     @DisplayName("Should return five neighbors for an edge cell")
@@ -126,6 +129,7 @@ class BoardGeometryTest {
     }
 
     /** Verifies neighbor calculation for a center cell.*/
+    @TmsLink("REQ-007")
     @Test
     @Story("Neighbor calculation")
     @DisplayName("Should return eight neighbors without the center cell")
@@ -163,6 +167,7 @@ class BoardGeometryTest {
 
     /** Verifies safe area construction for center and corner cells.
      */
+    @TmsLink("REQ-010")
     @Test
     @Story("Safe area construction")
     @DisplayName("Should construct a safe area from a cell and its neighbors")

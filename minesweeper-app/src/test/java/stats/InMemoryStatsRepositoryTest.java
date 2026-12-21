@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -32,6 +33,8 @@ class InMemoryStatsRepositoryTest {
     private final InMemoryStatsRepository repository =
             new InMemoryStatsRepository();
 
+    @TmsLink("REQ-039")
+    @TmsLink("REQ-049")
     @Test
     @DisplayName("Should return empty statistics for a new repository")
     @Story("Statistics initialization")
@@ -46,6 +49,7 @@ class InMemoryStatsRepositoryTest {
                 .isEqualTo(DifficultyStats.EMPTY);
     }
 
+    @TmsLink("REQ-040")
     @Test
     @DisplayName("Should set best time when recording the first win")
     @Story("Win statistics")
@@ -65,6 +69,7 @@ class InMemoryStatsRepositoryTest {
         assertThat(stats.bestTimeSeconds()).isEqualTo(OptionalInt.of(50));
     }
 
+    @TmsLink("REQ-040")
     @Test
     @DisplayName("Should update best time only when improved")
     @Story("Best completion time")
@@ -88,6 +93,7 @@ class InMemoryStatsRepositoryTest {
         assertThat(repository.get(Difficulty.EASY).wins()).isEqualTo(3);
     }
 
+    @TmsLink("REQ-040")
     @Test
     @DisplayName("Should preserve best time when completion times are equal")
     @Story("Best completion time")
@@ -104,6 +110,7 @@ class InMemoryStatsRepositoryTest {
                 .isEqualTo(OptionalInt.of(40));
     }
 
+    @TmsLink("REQ-041")
     @Test
     @DisplayName("Should increment only losses when recording a loss")
     @Story("Loss statistics")
@@ -124,6 +131,7 @@ class InMemoryStatsRepositoryTest {
         assertThat(stats.bestTimeSeconds()).isEqualTo(OptionalInt.of(40));
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should leave best time empty when no wins are recorded")
     @Story("Loss statistics")
@@ -139,6 +147,7 @@ class InMemoryStatsRepositoryTest {
                 .isEmpty();
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should maintain independent statistics for each difficulty")
     @Story("Difficulty statistics")
@@ -172,6 +181,7 @@ class InMemoryStatsRepositoryTest {
                 .isInstanceOf(NullPointerException.class);
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should reject negative completion time")
     @Story("Statistics validation")
@@ -206,6 +216,7 @@ class InMemoryStatsRepositoryTest {
         assertThat(stats.bestTimeSeconds()).isEqualTo(OptionalInt.of(40));
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should accept zero completion time")
     @Story("Statistics validation")

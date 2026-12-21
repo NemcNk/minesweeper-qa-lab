@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 
 import model.CellContent;
 import model.Coord;
@@ -141,6 +142,7 @@ class BombMapPropertyTest {
      *
      * @param configuration generated board configuration
      * @param bombs requested number of bombs.*/
+    @TmsLink("REQ-009")
     @Property(tries = 200)
     @Story("Bomb placement")
     @Label("Should contain the correct number of bombs")
@@ -187,6 +189,7 @@ class BombMapPropertyTest {
      *
      * @param configuration generated board configuration
      * @param bombs requested number of bombs.*/
+    @TmsLink("REQ-010")
     @Property(tries = 200)
     @Story("Safe area protection")
     @Label("Should keep the safe area free of bombs")
@@ -229,6 +232,7 @@ class BombMapPropertyTest {
      *
      * @param configuration generated board configuration
      * @param bombs requested number of bombs.*/
+    @TmsLink("REQ-012")
     @Property(tries = 300)
     @Story("Neighbor bomb counting")
     @Label("Should calculate correct neighboring bomb counts")
@@ -399,6 +403,7 @@ class BombMapPropertyTest {
     /** Verifies that generation rejects an incorrect bomb count.
      *
      * @param configuration generated board configuration.*/
+    @TmsLink("REQ-009")
     @Property(tries = 100)
     @Story("Bomb placement validation")
     @Label("Should reject an incorrect bomb count")

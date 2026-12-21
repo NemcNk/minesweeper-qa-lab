@@ -7,6 +7,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Coord;
 import model.Difficulty;
 import model.GameState;
@@ -150,6 +151,8 @@ class GameSessionStatsIntegrationTest {
     /** Verifies that a lost game is stored and survives
      * reopening the statistics repository.
      */
+    @TmsLink("REQ-041")
+    @TmsLink("REQ-048")
     @Test
     @Story("Result persistence")
     @DisplayName("Lost game is stored and survives application restart")
@@ -176,6 +179,7 @@ class GameSessionStatsIntegrationTest {
     /** Verifies that playing on EASY does not modify statistics
      * for other difficulty levels.
      */
+    @TmsLink("REQ-039")
     @Test
     @Story("Difficulty statistics isolation")
     @DisplayName("Other difficulty statistics remain unchanged")
@@ -200,6 +204,7 @@ class GameSessionStatsIntegrationTest {
 
     /** Verifies that a won game is stored with its elapsed time.
      */
+    @TmsLink("REQ-040")
     @Test
     @Story("Victory statistics")
     @DisplayName("Won game is stored with its completion time")
@@ -221,6 +226,8 @@ class GameSessionStatsIntegrationTest {
 
     /** Verifies that a timeout is stored as a loss.
      */
+    @TmsLink("REQ-032")
+    @TmsLink("REQ-041")
     @Test
     @Story("Timeout statistics")
     @DisplayName("Timeout is recorded as a game loss")
@@ -244,6 +251,8 @@ class GameSessionStatsIntegrationTest {
     /** Verifies that actions performed after game completion
      * do not modify the stored result.
      */
+    @TmsLink("REQ-033")
+    @TmsLink("REQ-042")
     @Test
     @Story("Finished session protection")
     @DisplayName("Actions after game completion do not change statistics")
@@ -270,6 +279,7 @@ class GameSessionStatsIntegrationTest {
     /** Verifies that statistics accumulate across multiple
      * game sessions and repository reopenings.
      */
+    @TmsLink("REQ-048")
     @Test
     @Story("Statistics accumulation")
     @DisplayName("Game results accumulate across application restarts")
@@ -290,6 +300,7 @@ class GameSessionStatsIntegrationTest {
     /** Verifies that the best completion time is updated
      * only when a new victory is faster.
      */
+    @TmsLink("REQ-040")
     @Test
     @Story("Best time tracking")
     @DisplayName("Best completion time changes only when a faster victory occurs")
@@ -315,6 +326,8 @@ class GameSessionStatsIntegrationTest {
     /** Verifies that restarting an existing session allows
      * multiple finished games to be stored.
      */
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-042")
     @Test
     @Story("Session restart")
     @DisplayName("Restarting a session stores every completed game")
@@ -340,6 +353,7 @@ class GameSessionStatsIntegrationTest {
     /** Verifies that abandoning an unfinished game does not
      * create a statistics file or store a result.
      */
+    @TmsLink("REQ-043")
     @Test
     @Story("Unfinished game handling")
     @DisplayName("Abandoned unfinished game is not stored")
@@ -364,6 +378,7 @@ class GameSessionStatsIntegrationTest {
     /** Verifies that restarting an unfinished game does not
      * persist a result.
      */
+    @TmsLink("REQ-043")
     @Test
     @Story("Unfinished game handling")
     @DisplayName("Restarting an unfinished game does not store a result")
@@ -387,6 +402,7 @@ class GameSessionStatsIntegrationTest {
     /** Verifies that resetting the repository removes
      * previously stored results from the file.
      */
+    @TmsLink("REQ-047")
     @Test
     @Story("Statistics reset")
     @DisplayName("Reset removes previously stored game results")
@@ -413,6 +429,7 @@ class GameSessionStatsIntegrationTest {
     /** Verifies that a game created with the production random
      * layout factory is stored exactly once.
      */
+    @TmsLink("REQ-042")
     @Test
     @Story("Random game statistics")
     @DisplayName("Random game result is stored exactly once")

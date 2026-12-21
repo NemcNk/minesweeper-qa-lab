@@ -194,6 +194,7 @@ class GameResultFlowTest extends ApplicationTest {
      * <p>Checks that the game enters the {@link GameState#WON} state
      * and that exactly one victory is recorded in the statistics.
      */
+    @TmsLink("REQ-030")
     @Test
     @Story("Game completion")
     @DisplayName("Should complete game successfully")
@@ -218,6 +219,8 @@ class GameResultFlowTest extends ApplicationTest {
      *
      * @throws InterruptedException if the waiting thread is interrupted
      */
+    @TmsLink("REQ-030")
+    @TmsLink("REQ-035")
     @Test
     @Story("Victory presentation")
     @DisplayName("Should display victory result after delay")
@@ -245,6 +248,7 @@ class GameResultFlowTest extends ApplicationTest {
      *
      * @throws InterruptedException if the waiting thread is interrupted
      */
+    @TmsLink("REQ-036")
     @Test
     @Story("Victory presentation")
     @DisplayName("Should display victory result time")
@@ -266,6 +270,7 @@ class GameResultFlowTest extends ApplicationTest {
      * <p>Checks the resulting game state and ensures that only one loss
      * is recorded in the statistics.
      */
+    @TmsLink("REQ-031")
     @Test
     @Story("Game completion")
     @DisplayName("Should complete game with defeat")
@@ -290,6 +295,7 @@ class GameResultFlowTest extends ApplicationTest {
      *
      * @throws InterruptedException if the waiting thread is interrupted
      */
+    @TmsLink("REQ-035")
     @Test
     @Story("Defeat presentation")
     @DisplayName("Should display defeat result after delay")
@@ -317,6 +323,7 @@ class GameResultFlowTest extends ApplicationTest {
      *
      * @throws InterruptedException if the waiting thread is interrupted
      */
+    @TmsLink("REQ-036")
     @Test
     @Story("Defeat presentation")
     @DisplayName("Should display defeat result time")
@@ -341,6 +348,8 @@ class GameResultFlowTest extends ApplicationTest {
      *
      * @throws InterruptedException if the waiting thread is interrupted
      */
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-037")
     @Test
     @Story("Game restart")
     @DisplayName("Should restart game after victory")
@@ -376,6 +385,8 @@ class GameResultFlowTest extends ApplicationTest {
      *
      * @throws InterruptedException if the waiting thread is interrupted
      */
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-037")
     @Test
     @Story("Game restart")
     @DisplayName("Should restart game after defeat")
@@ -408,6 +419,8 @@ class GameResultFlowTest extends ApplicationTest {
      *
      * @throws InterruptedException if the waiting thread is interrupted
      */
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-037")
     @Test
     @Story("Game restart")
     @DisplayName("Should allow playing again after defeat")
@@ -443,6 +456,8 @@ class GameResultFlowTest extends ApplicationTest {
      *
      * @throws InterruptedException if the waiting thread is interrupted
      */
+    @TmsLink("REQ-006")
+    @TmsLink("REQ-037")
     @Test
     @Story("Navigation")
     @DisplayName("Should return to main menu from result screen")
@@ -467,6 +482,7 @@ class GameResultFlowTest extends ApplicationTest {
      * Checks that the navigation callback is invoked and the result
      * delay reference is cleared.
      */
+    @TmsLink("REQ-006")
     @Test
     @Story("Navigation")
     @DisplayName("Should stop result delay when returning to menu")
@@ -508,6 +524,8 @@ class GameResultFlowTest extends ApplicationTest {
      * <p>Attempts an additional move after completing the game
      * and checks that the victory counter is not incremented again.
      */
+    @TmsLink("REQ-040")
+    @TmsLink("REQ-042")
     @Test
     @Story("Statistics")
     @DisplayName("Should record victory only once")
@@ -531,6 +549,8 @@ class GameResultFlowTest extends ApplicationTest {
      * <p>Attempts an additional move after losing the game
      * and checks that the loss counter is not incremented again.
      */
+    @TmsLink("REQ-041")
+    @TmsLink("REQ-042")
     @Test
     @Story("Statistics")
     @DisplayName("Should record defeat only once")

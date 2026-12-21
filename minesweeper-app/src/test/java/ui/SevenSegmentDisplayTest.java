@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.image.WritableImage;
 import org.junit.jupiter.api.DisplayName;
@@ -173,6 +174,7 @@ class SevenSegmentDisplayTest extends ApplicationTest {
         });
     }
 
+    @TmsLink("REQ-021")
     @Test
     @DisplayName("Should clamp negative values to zero")
     @Story("Numeric display")
@@ -245,6 +247,7 @@ class SevenSegmentDisplayTest extends ApplicationTest {
         });
     }
 
+    @TmsLink("REQ-022")
     @Test
     @DisplayName("Should display zero for negative time")
     @Story("Time display")
@@ -270,6 +273,7 @@ class SevenSegmentDisplayTest extends ApplicationTest {
         });
     }
 
+    @TmsLink("REQ-022")
     @Test
     @DisplayName("Should format time as minutes and seconds")
     @Story("Time display")
@@ -288,6 +292,7 @@ class SevenSegmentDisplayTest extends ApplicationTest {
         });
     }
 
+    @TmsLink("REQ-022")
     @Test
     @DisplayName("Should expand display for longer time values")
     @Story("Time display")
@@ -316,6 +321,7 @@ class SevenSegmentDisplayTest extends ApplicationTest {
     }
 
 
+    @TmsLink("REQ-022")
     @Test
     @DisplayName("Should render time with colon separator")
     @Story("Time display")

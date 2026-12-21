@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 
 import model.CellContent;
 import model.Coord;
@@ -65,6 +66,7 @@ class BombMapTest {
 
     /** Verifies that a central bomb produces a number one
      * in every neighboring cell.*/
+    @TmsLink("REQ-012")
     @Test
     @Story("Neighbor bomb counting")
     @DisplayName("Should assign number one to every neighbor of a central bomb")
@@ -87,6 +89,7 @@ class BombMapTest {
 
     /** Verifies that numbered cells contain the exact count
      * of adjacent bombs.*/
+    @TmsLink("REQ-012")
     @Test
     @Story("Neighbor bomb counting")
     @DisplayName("Should count all adjacent bombs correctly")
@@ -109,6 +112,7 @@ class BombMapTest {
 
     /** Verifies that the sum of all numbered cells equals
      * the total number of bomb-neighbor pairs.*/
+    @TmsLink("REQ-012")
     @Test
     @Story("Neighbor bomb counting")
     @DisplayName("Should preserve the total number of bomb-neighbor pairs")
@@ -144,6 +148,7 @@ class BombMapTest {
 
     /** Verifies that map generation rejects a placement strategy
      * returning an incorrect number of bombs.*/
+    @TmsLink("REQ-009")
     @Test
     @Story("Bomb placement validation")
     @DisplayName("Should reject an incorrect number of placed bombs")

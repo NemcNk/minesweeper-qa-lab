@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Tag("Unit")
 public class DifficultyTest {
 
+    @TmsLink("REQ-001")
     @ParameterizedTest
     @EnumSource(Difficulty.class)
     @Story("Difficulty properties")
@@ -48,6 +50,7 @@ public class DifficultyTest {
      *
      * @param difficulty difficulty level to test
      */
+    @TmsLink("REQ-001")
     @ParameterizedTest
     @EnumSource(Difficulty.class)
     @DisplayName("Should create a matching game configuration for every difficulty")
@@ -66,6 +69,7 @@ public class DifficultyTest {
         assertThat(config.getTotalBombs()).isEqualTo(difficulty.getMines());
     }
 
+    @TmsLink("REQ-001")
     @ParameterizedTest
     @EnumSource(Difficulty.class)
     @Story("Difficulty configuration")
@@ -120,6 +124,7 @@ public class DifficultyTest {
      *
      * @param difficulty difficulty level to test
      */
+    @TmsLink("REQ-001")
     @ParameterizedTest
     @EnumSource(Difficulty.class)
     @DisplayName("Should have the expected parameters for every difficulty")

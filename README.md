@@ -293,8 +293,9 @@ java -cp quality-tools/target/classes ci.PitBadgeGenerator      # after mutation
 ```
 #### Generate Allure report locally
 ```
-mvn clean verify
-mvn -N allure:report
+mvn clean verify // step 1
+mvn -pl minesweeper-app allure:report // step 2
+mvn -pl minesweeper-app allure:serve // step 3
 ```
 Collect the module results into target/allure-results first (the CI workflow does this by copying minesweeper-app/target/allure-results + quality-tools/target/allure-results).
 

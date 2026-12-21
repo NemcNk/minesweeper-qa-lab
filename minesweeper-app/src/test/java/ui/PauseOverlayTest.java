@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.input.MouseEvent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -51,6 +52,7 @@ class PauseOverlayTest extends ApplicationTest {
         stage.show();
     }
 
+    @TmsLink("REQ-028")
     @Test
     @DisplayName("Should initialize hidden pause overlay")
     @Story("Overlay initialization")
@@ -63,6 +65,7 @@ class PauseOverlayTest extends ApplicationTest {
         assertThat(overlay.isVisible()).isFalse();
     }
 
+    @TmsLink("REQ-027")
     @Test
     @DisplayName("Should display paused label")
     @Story("Pause presentation")
@@ -79,6 +82,7 @@ class PauseOverlayTest extends ApplicationTest {
                 .hasFieldOrPropertyWithValue("text", "PAUSED");
     }
 
+    @TmsLink("REQ-027")
     @Test
     @DisplayName("Should consume mouse events")
     @Story("Input blocking")

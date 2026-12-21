@@ -7,6 +7,7 @@ import io.qameta.allure.Issue;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.CellState;
 
 import org.junit.jupiter.api.DisplayName;
@@ -43,6 +44,7 @@ class BoardStateTest {
 
     /** Verifies that a new board starts with all cells closed
      * and all counters set to zero.*/
+    @TmsLink("REQ-008")
     @Test
     @Story("Board initialization")
     @DisplayName("Should start with all cells closed and zero counters")
@@ -64,6 +66,7 @@ class BoardStateTest {
 
     /** Verifies that starting the board resets all cell states and counters.
      */
+    @TmsLink("REQ-005")
     @Test
     @Story("Board initialization")
     @DisplayName("Should reset all cells and counters when restarted")
@@ -107,6 +110,7 @@ class BoardStateTest {
 
     /** Verifies that opening a closed cell updates its state and counter.
      */
+    @TmsLink("REQ-011")
     @Test
     @Story("Cell opening")
     @DisplayName("Should open a closed cell and increment the safe cell counter")
@@ -126,6 +130,7 @@ class BoardStateTest {
 
     /** Verifies that opening the same cell multiple times counts it only once.
      */
+    @TmsLink("REQ-011")
     @Test
     @Story("Cell opening")
     @DisplayName("Should count an opened cell only once")
@@ -144,6 +149,7 @@ class BoardStateTest {
     }
 
     /** Verifies that a flagged cell cannot be opened.*/
+    @TmsLink("REQ-016")
     @Test
     @Story("Cell opening")
     @DisplayName("Should not open a flagged cell")
@@ -166,6 +172,8 @@ class BoardStateTest {
 
     /** Verifies that toggling a flag places and removes it.
      */
+    @TmsLink("REQ-017")
+    @TmsLink("REQ-018")
     @Test
     @Story("Flag management")
     @DisplayName("Should place and remove a flag")
@@ -191,6 +199,7 @@ class BoardStateTest {
 
     /** Verifies that the number of flags cannot exceed the bomb count.
      */
+    @TmsLink("REQ-019")
     @Test
     @Story("Flag management")
     @DisplayName("Should not allow more flags than the bomb count")
@@ -213,6 +222,8 @@ class BoardStateTest {
 
     /** Verifies that removing a flag frees the limit for another flag.
      */
+    @TmsLink("REQ-018")
+    @TmsLink("REQ-019")
     @Test
     @Story("Flag management")
     @DisplayName("Should allow another flag after removing an existing flag")
@@ -232,6 +243,7 @@ class BoardStateTest {
     }
 
     /** Verifies that an opened cell cannot be flagged.*/
+    @TmsLink("REQ-020")
     @Test
     @Story("Flag management")
     @DisplayName("Should not allow flagging an opened cell")
@@ -252,6 +264,7 @@ class BoardStateTest {
 
     /** Verifies that flags cannot be placed when the board has no bombs.
      */
+    @TmsLink("REQ-019")
     @Test
     @Story("Flag management")
     @DisplayName("Should not allow flags when there are no bombs")
@@ -272,6 +285,8 @@ class BoardStateTest {
 
     /** Verifies that exploding a cell marks it as exploded
      * regardless of its previous state.*/
+    @TmsLink("REQ-008")
+    @TmsLink("REQ-031")
     @Test
     @Story("Bomb revelation")
     @DisplayName("Should mark a cell as exploded regardless of its previous state")
@@ -290,6 +305,8 @@ class BoardStateTest {
 
     /** Verifies that opening a bomb does not increment the safe cell counter.
      */
+    @TmsLink("REQ-011")
+    @TmsLink("REQ-031")
     @Test
     @Story("Bomb revelation")
     @DisplayName("Should open a bomb without counting it as a safe cell")
@@ -309,6 +326,8 @@ class BoardStateTest {
 
     /** Verifies that opening a bomb preserves an existing flag.
      */
+    @TmsLink("REQ-008")
+    @TmsLink("REQ-031")
     @Test
     @Story("Bomb revelation")
     @DisplayName("Should preserve a flag on an opened bomb")
@@ -328,6 +347,8 @@ class BoardStateTest {
 
     /** Verifies that an incorrectly placed flag is marked as a wrong flag.
      */
+    @TmsLink("REQ-008")
+    @TmsLink("REQ-031")
     @Test
     @Story("Bomb revelation")
     @DisplayName("Should mark an incorrect flag as a wrong flag")
@@ -349,6 +370,7 @@ class BoardStateTest {
      *
      * <p>Verifies that marking a flag as wrong does not change
      * the flagged cell counter.*/
+    @TmsLink("REQ-021")
     @Test
     @Tag("Regression")
     @Issue("BUG-001")
@@ -370,6 +392,8 @@ class BoardStateTest {
 
     /** Verifies that cells without flags are not marked as wrong flags.
      */
+    @TmsLink("REQ-008")
+    @TmsLink("REQ-031")
     @Test
     @Story("Bomb revelation")
     @DisplayName("Should ignore cells without flags when marking wrong flags")
@@ -390,6 +414,7 @@ class BoardStateTest {
 
     /** Verifies that only flagged neighboring cells are counted,
      * excluding the cell itself.*/
+    @TmsLink("REQ-014")
     @Test
     @Story("Neighbor flag counting")
     @DisplayName("Should count flagged neighbors without counting the cell itself")
@@ -410,6 +435,7 @@ class BoardStateTest {
 
     /** Verifies that opened and closed neighboring cells are not counted.
      */
+    @TmsLink("REQ-014")
     @Test
     @Story("Neighbor flag counting")
     @DisplayName("Should not count opened or closed neighbors")
@@ -428,6 +454,7 @@ class BoardStateTest {
 
     /** Verifies that corner cells count only their existing neighbors.
      */
+    @TmsLink("REQ-014")
     @Test
     @Story("Neighbor flag counting")
     @DisplayName("Should count only existing neighbors of a corner cell")

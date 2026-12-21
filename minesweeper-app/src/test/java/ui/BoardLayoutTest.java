@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Tag("Unit")
 class BoardLayoutTest {
 
+    @TmsLink("REQ-057")
     @Test
     @DisplayName("Should return cell size for easy difficulty")
     @Story("Cell size configuration")
@@ -33,6 +34,7 @@ class BoardLayoutTest {
                 .isEqualTo(36);
     }
 
+    @TmsLink("REQ-057")
     @Test
     @DisplayName("Should return cell size for medium difficulty")
     @Story("Cell size configuration")
@@ -43,6 +45,7 @@ class BoardLayoutTest {
                 .isEqualTo(30);
     }
 
+    @TmsLink("REQ-057")
     @Test
     @DisplayName("Should return cell size for hard difficulty")
     @Story("Cell size configuration")
@@ -53,6 +56,7 @@ class BoardLayoutTest {
                 .isEqualTo(25);
     }
 
+    @TmsLink("REQ-057")
     @Test
     @DisplayName("Should return cell size for expert difficulty")
     @Story("Cell size configuration")
@@ -63,6 +67,7 @@ class BoardLayoutTest {
                 .isEqualTo(21);
     }
 
+    @TmsLink("REQ-057")
     @Test
     @DisplayName("Should return cell size for god difficulty")
     @Story("Cell size configuration")

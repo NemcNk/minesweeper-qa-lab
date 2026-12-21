@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -176,6 +177,7 @@ class JsonStatsRepositoryRobustnessTest {
         }
     }
 
+    @TmsLink("REQ-048")
     @Test
     @DisplayName("Should locate default statistics file inside user home")
     @Story("Statistics file configuration")
@@ -213,6 +215,7 @@ class JsonStatsRepositoryRobustnessTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should report damaged statistics file as warning")
     @Story("Statistics error handling")
@@ -250,6 +253,7 @@ class JsonStatsRepositoryRobustnessTest {
         assertThat(recorder.lines).isEmpty();
     }
 
+    @TmsLink("REQ-051")
     @Test
     @DisplayName("Should restore valid entries when another entry is corrupted")
     @Story("Statistics recovery")
@@ -296,6 +300,8 @@ class JsonStatsRepositoryRobustnessTest {
                 );
     }
 
+    @TmsLink("REQ-050")
+    @TmsLink("REQ-051")
     @Test
     @DisplayName("Should return empty statistics when all entries are corrupted")
     @Story("Statistics recovery")
@@ -326,6 +332,7 @@ class JsonStatsRepositoryRobustnessTest {
         assertThat(recorder.lines).hasSize(3);
     }
 
+    @TmsLink("REQ-051")
     @Test
     @DisplayName("Should allow missing difficulty entries without recovery")
     @Story("Statistics recovery")
@@ -358,6 +365,7 @@ class JsonStatsRepositoryRobustnessTest {
         assertThat(recorder.lines).isEmpty();
     }
 
+    @TmsLink("REQ-051")
     @Test
     @DisplayName("Should preserve valid statistics for other difficulties")
     @Story("Statistics recovery")
@@ -381,6 +389,7 @@ class JsonStatsRepositoryRobustnessTest {
         assertThat(hard.bestTimeSeconds()).isEqualTo(OptionalInt.of(77));
     }
 
+    @TmsLink("REQ-053")
     @Test
     @DisplayName("Should log failed save without throwing exception")
     @Story("Statistics error handling")
@@ -406,6 +415,7 @@ class JsonStatsRepositoryRobustnessTest {
                 .startsWith("ERROR Cannot save statistics to");
     }
 
+    @TmsLink("REQ-053")
     @Test
     @DisplayName("Should fall back to regular move when atomic move is unsupported")
     @Story("Statistics persistence")
@@ -455,6 +465,7 @@ class JsonStatsRepositoryRobustnessTest {
         assertThat(recorder.lines).isEmpty();
     }
 
+    @TmsLink("REQ-053")
     @Test
     @DisplayName("Should delete temporary file when move operation fails")
     @Story("Statistics error handling")
@@ -490,6 +501,7 @@ class JsonStatsRepositoryRobustnessTest {
         assertThat(file()).doesNotExist();
     }
 
+    @TmsLink("REQ-050")
     @Test
     @DisplayName("Should log failure to move damaged file without throwing exception")
     @Story("Statistics recovery")

@@ -7,6 +7,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.CellContent;
 import model.CellState;
 import model.Coord;
@@ -116,6 +117,8 @@ class GameSessionTest {
 
     // Construction
 
+    @TmsLink("REQ-001")
+    @TmsLink("REQ-022")
     @Test
     @DisplayName("Should use difficulty time limit by default")
     @Story("Session initialization")
@@ -169,6 +172,7 @@ class GameSessionTest {
 
     // Timer
 
+    @TmsLink("REQ-023")
     @Test
     @DisplayName("Should not start timer before first left click")
     @Story("Timer management")
@@ -191,6 +195,8 @@ class GameSessionTest {
         assertThat(session.getRemainingSeconds()).isEqualTo(LIMIT);
     }
 
+    @TmsLink("REQ-023")
+    @TmsLink("REQ-026")
     @Test
     @DisplayName("Should start timer and enable pause on first left click")
     @Story("Timer management")
@@ -209,6 +215,7 @@ class GameSessionTest {
         assertThat(listener.events).contains("pauseAvailable:true");
     }
 
+    @TmsLink("REQ-024")
     @Test
     @DisplayName("Should count down and report every second")
     @Story("Timer management")
@@ -229,6 +236,8 @@ class GameSessionTest {
         assertThat(listener.events).contains("time:99", "time:95");
     }
 
+    @TmsLink("REQ-016")
+    @TmsLink("REQ-023")
     @Test
     @DisplayName("Should not start timer when clicking flagged cell")
     @Story("Timer management")
@@ -250,6 +259,8 @@ class GameSessionTest {
         assertThat(session.getRemainingSeconds()).isEqualTo(LIMIT);
     }
 
+    @TmsLink("REQ-016")
+    @TmsLink("REQ-023")
     @Test
     @DisplayName("Should start timer after removing flag and clicking cell")
     @Story("Timer management")
@@ -275,6 +286,7 @@ class GameSessionTest {
 
     // Pause
 
+    @TmsLink("REQ-027")
     @Test
     @DisplayName("Should stop timer and block clicks while paused")
     @Story("Pause management")
@@ -314,6 +326,7 @@ class GameSessionTest {
         assertThat(stateOf(session, 1, 0)).isEqualTo(CellState.OPENED);
     }
 
+    @TmsLink("REQ-026")
     @Test
     @DisplayName("Should make pause unavailable after game ends")
     @Story("Pause management")
@@ -336,6 +349,8 @@ class GameSessionTest {
 
     // Flags
 
+    @TmsLink("REQ-017")
+    @TmsLink("REQ-023")
     @Test
     @DisplayName("Should place flag without starting timer")
     @Story("Flag management")
@@ -358,6 +373,9 @@ class GameSessionTest {
 
     // Results
 
+    @TmsLink("REQ-025")
+    @TmsLink("REQ-041")
+    @TmsLink("REQ-042")
     @Test
     @DisplayName("Should record loss once and stop timer")
     @Story("Game result handling")
@@ -388,6 +406,8 @@ class GameSessionTest {
                 .containsExactly(new GameResult(GameState.LOST_BOMB, 4));
     }
 
+    @TmsLink("REQ-029")
+    @TmsLink("REQ-040")
     @Test
     @DisplayName("Should record win with elapsed time")
     @Story("Game result handling")
@@ -414,6 +434,8 @@ class GameSessionTest {
                 .containsExactly(new GameResult(GameState.WON, 7));
     }
 
+    @TmsLink("REQ-029")
+    @TmsLink("REQ-040")
     @Test
     @DisplayName("Should record win with zero seconds on first click")
     @Story("Game result handling")
@@ -433,6 +455,8 @@ class GameSessionTest {
         assertThat(ticker.isRunning()).isFalse();
     }
 
+    @TmsLink("REQ-032")
+    @TmsLink("REQ-041")
     @Test
     @DisplayName("Should record timeout as loss")
     @Story("Game result handling")
@@ -459,6 +483,7 @@ class GameSessionTest {
                 .containsExactly(new GameResult(GameState.TIMEOUT, 3));
     }
 
+    @TmsLink("REQ-042")
     @Test
     @DisplayName("Should record result only once when ticker continues ticking")
     @Story("Game result handling")
@@ -494,6 +519,7 @@ class GameSessionTest {
 
     // Restart
 
+    @TmsLink("REQ-005")
     @Test
     @DisplayName("Should reset timer, board and pause on restart")
     @Story("Session restart")
@@ -522,6 +548,8 @@ class GameSessionTest {
         assertThat(listener.events).contains("restarted", "time:100");
     }
 
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-042")
     @Test
     @DisplayName("Should allow recording the next result after restart")
     @Story("Session restart")
@@ -542,6 +570,7 @@ class GameSessionTest {
         assertThat(stats.losses).isEqualTo(2);
     }
 
+    @TmsLink("REQ-026")
     @Test
     @DisplayName("Should notify pause unavailable after finishing")
     @Story("Game result handling")
@@ -563,6 +592,8 @@ class GameSessionTest {
                 .contains("pauseAvailable:false");
     }
 
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-027")
     @Test
     @DisplayName("Should clear pause state when restarting during pause")
     @Story("Session restart")
@@ -584,6 +615,7 @@ class GameSessionTest {
         assertThat(listener.events).contains("pause:false");
     }
 
+    @TmsLink("REQ-043")
     @Test
     @DisplayName("Should not record result when restarting unfinished game")
     @Story("Session restart")
@@ -625,6 +657,7 @@ class GameSessionTest {
         }
     };
 
+    @TmsLink("REQ-023")
     @Test
     @DisplayName("Should not restart timer on subsequent left click")
     @Story("Timer management")
@@ -647,6 +680,7 @@ class GameSessionTest {
                 .containsOnlyOnce("pauseAvailable:true");
     }
 
+    @TmsLink("REQ-026")
     @Test
     @DisplayName("Should notify that pause is unavailable after restart")
     @Story("Session restart")
@@ -669,6 +703,7 @@ class GameSessionTest {
                 .contains("pauseAvailable:false");
     }
 
+    @TmsLink("REQ-005")
     @Test
     @DisplayName("Should notify board change after restart")
     @Story("Session restart")
@@ -689,6 +724,8 @@ class GameSessionTest {
                 .contains("board");
     }
 
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-021")
     @Test
     @DisplayName("Should notify remaining bombs after restart")
     @Story("Session restart")
@@ -712,6 +749,7 @@ class GameSessionTest {
 
     // Dispose
 
+    @TmsLink("REQ-006")
     @Test
     @DisplayName("Should stop timer and ignore input after disposal")
     @Story("Session lifecycle")
@@ -740,6 +778,7 @@ class GameSessionTest {
         assertThat(stats.wins).isEmpty();
     }
 
+    @TmsLink("REQ-053")
     @Test
     @DisplayName("Should handle statistics repository failure")
     @Story("Game result handling")
@@ -772,6 +811,7 @@ class GameSessionTest {
                 );
     }
 
+    @TmsLink("REQ-011")
     @Test
     @DisplayName("Should notify board change after left click")
     @Story("Board updates")
@@ -794,6 +834,7 @@ class GameSessionTest {
 
 
 
+    @TmsLink("REQ-006")
     @Test
     @DisplayName("Should allow disposing session more than once")
     void disposeCanBeCalledMultipleTimes() {
@@ -809,6 +850,7 @@ class GameSessionTest {
         assertThat(session.isPauseAvailable()).isFalse();
     }
 
+    @TmsLink("REQ-032")
     @Test
     @DisplayName("Should notify board change after timeout")
     @Story("Timer management")

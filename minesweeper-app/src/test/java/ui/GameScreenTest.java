@@ -257,6 +257,7 @@ class GameScreenTest extends ApplicationTest {
 
     // Pause and resume
 
+    @TmsLink("REQ-026")
     @Test
     @DisplayName("Should update pause availability")
     @Story("Listener notifications")
@@ -275,6 +276,8 @@ class GameScreenTest extends ApplicationTest {
                 .isFalse();
     }
 
+    @TmsLink("REQ-027")
+    @TmsLink("REQ-028")
     @Test
     @DisplayName("Should pause and resume game using pause button")
     @Story("Pause and resume")
@@ -303,6 +306,8 @@ class GameScreenTest extends ApplicationTest {
                 .isEqualTo("⏸   Pause");
     }
 
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-038")
     @Test
     @DisplayName("Should show playing face after restart")
     @Story("Session restart")
@@ -325,6 +330,8 @@ class GameScreenTest extends ApplicationTest {
 
     // Game results
 
+    @TmsLink("REQ-031")
+    @TmsLink("REQ-035")
     @Test
     @DisplayName("Should show lost result after delay")
     @Story("Result overlay")
@@ -343,6 +350,8 @@ class GameScreenTest extends ApplicationTest {
                 .isEqualTo("You hit a mine!");
     }
 
+    @TmsLink("REQ-030")
+    @TmsLink("REQ-035")
     @Test
     @DisplayName("Should show won result after delay")
     @Story("Result overlay")
@@ -365,6 +374,8 @@ class GameScreenTest extends ApplicationTest {
                 .isEqualTo("Congratulations!");
     }
 
+    @TmsLink("REQ-032")
+    @TmsLink("REQ-035")
     @Test
     @DisplayName("Should show timeout result when time runs out")
     @Story("Result overlay")
@@ -389,6 +400,7 @@ class GameScreenTest extends ApplicationTest {
                 .isEqualTo("Time's up!");
     }
 
+    @TmsLink("REQ-005")
     @Test
     @DisplayName("Should not show result after restart")
     @Story("Result overlay")
@@ -404,6 +416,7 @@ class GameScreenTest extends ApplicationTest {
         assertResultOverlayStaysHidden();
     }
 
+    @TmsLink("REQ-005")
     @Test
     @DisplayName("Should hide result overlay after restart")
     @Story("Result overlay")
@@ -421,6 +434,7 @@ class GameScreenTest extends ApplicationTest {
         assertThat(resultOverlay().isVisible()).isFalse();
     }
 
+    @TmsLink("REQ-006")
     @Test
     @DisplayName("Should not show result after returning to menu")
     @Story("Navigation")
@@ -439,6 +453,8 @@ class GameScreenTest extends ApplicationTest {
 
     // Board interaction
 
+    @TmsLink("REQ-011")
+    @TmsLink("REQ-017")
     @Test
     @DisplayName("Should handle primary and secondary mouse buttons")
     @Story("Board interaction")

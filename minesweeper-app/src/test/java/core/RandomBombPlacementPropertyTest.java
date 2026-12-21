@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Coord;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Label;
@@ -37,6 +38,7 @@ class RandomBombPlacementPropertyTest {
      * @param x safe coordinate column
      * @param y safe coordinate row
      */
+    @TmsLink("REQ-009")
     @Property(tries = 200)
     @Story("Bomb placement")
     @Label("Should place the correct number of bombs")
@@ -83,6 +85,7 @@ class RandomBombPlacementPropertyTest {
      * @param columns number of columns
      * @param rows number of rows
      */
+    @TmsLink("REQ-009")
     @Property(tries = 100)
     @Story("Bomb placement validation")
     @Label("Should reject excessive bomb count")

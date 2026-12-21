@@ -1,11 +1,13 @@
 package smoke;
 
+import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.Scene;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -34,9 +36,12 @@ class ApplicationStartupSmokeTest extends RealAppTestBase {
             + "displays its primary window.")
     void shouldLaunchApplicationSuccessfully() {
 
-        assertThat(stage.isShowing()).isTrue();
+        Allure.step("Check that the primary window is shown", () -> {
+            assertThat(stage.isShowing()).isTrue();
+        });
     }
 
+    @TmsLink("REQ-054")
     @Test
     @Story("Application startup")
     @DisplayName("Should show the main menu on startup")
@@ -46,12 +51,18 @@ class ApplicationStartupSmokeTest extends RealAppTestBase {
 
         Scene scene = stage.getScene();
 
-        assertThat(scene).isNotNull();
-        assertThat(scene.getRoot()).isNotNull();
-        assertThat(isPresent(UiIds.PLAY_BUTTON)).isTrue();
-        assertThat(isPresent(UiIds.STATISTICS_BUTTON)).isTrue();
+        Allure.step("Check that the scene and its root exist", () -> {
+            assertThat(scene).isNotNull();
+            assertThat(scene.getRoot()).isNotNull();
+        });
+
+        Allure.step("Check that the play and statistics buttons are present", () -> {
+            assertThat(isPresent(UiIds.PLAY_BUTTON)).isTrue();
+            assertThat(isPresent(UiIds.STATISTICS_BUTTON)).isTrue();
+        });
     }
 
+    @TmsLink("REQ-057")
     @Test
     @Story("Application startup")
     @DisplayName("Should display application with correct configuration")
@@ -59,10 +70,14 @@ class ApplicationStartupSmokeTest extends RealAppTestBase {
             + "configuration.")
     void shouldDisplayApplicationWithCorrectConfiguration() {
 
-        assertThat(stage.getTitle()).isEqualTo("Minesweeper");
-        assertThat(stage.isResizable()).isFalse();
+        Allure.step("Check the window title and that it cannot be resized", () -> {
+            assertThat(stage.getTitle()).isEqualTo("Minesweeper");
+            assertThat(stage.isResizable()).isFalse();
+        });
 
-        assertThat(stage.getWidth()).isEqualTo(420);
-        assertThat(stage.getHeight()).isEqualTo(850);
+        Allure.step("Check the window size", () -> {
+            assertThat(stage.getWidth()).isEqualTo(420);
+            assertThat(stage.getHeight()).isEqualTo(850);
+        });
     }
 }

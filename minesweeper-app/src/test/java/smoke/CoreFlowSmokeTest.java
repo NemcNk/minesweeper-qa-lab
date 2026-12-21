@@ -1,11 +1,13 @@
 package smoke;
 
+import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import model.CellState;
@@ -33,6 +35,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Tag("Smoke")
 class CoreFlowSmokeTest extends RealAppTestBase {
 
+    @TmsLink("REQ-003")
+    @TmsLink("REQ-006")
+    @TmsLink("REQ-011")
+    @TmsLink("REQ-044")
     @Test
     @Story("Core flow")
     @DisplayName("Should play the first move and navigate between screens")
@@ -40,57 +46,67 @@ class CoreFlowSmokeTest extends RealAppTestBase {
             + "returns to the menu and opens the empty statistics screen.")
     void shouldNavigateThroughCoreFlow() {
 
-        // Menu -> new game.
-        assertThat(isPresent(UiIds.PLAY_BUTTON)).isTrue();
+        Allure.step("Check that the main menu is shown", () -> {
+            assertThat(isPresent(UiIds.PLAY_BUTTON)).isTrue();
+        });
 
-        click(UiIds.difficultyButton(Difficulty.EASY));
-        clickUntil(UiIds.PLAY_BUTTON, () -> isPresent(UiIds.GAME_SCREEN));
-        awaitNode(UiIds.GAME_SCREEN);
-        settle();
+        Allure.step("Select Easy and start a new game", () -> {
+            click(UiIds.difficultyButton(Difficulty.EASY));
+            clickUntil(UiIds.PLAY_BUTTON, () -> isPresent(UiIds.GAME_SCREEN));
+            awaitNode(UiIds.GAME_SCREEN);
+            settle();
+        });
 
-        // The whole board is rendered.
-        int size = Difficulty.EASY.getSize();
-        for (int x = 0; x < size; x++) {
-            for (int y = 0; y < size; y++) {
-                assertThat(isPresent(UiIds.cell(x, y)))
-                        .as("cell %d-%d", x, y)
-                        .isTrue();
+        Allure.step("Check that the whole board is rendered", () -> {
+            int size = Difficulty.EASY.getSize();
+            for (int x = 0; x < size; x++) {
+                for (int y = 0; y < size; y++) {
+                    assertThat(isPresent(UiIds.cell(x, y)))
+                            .as("cell %d-%d", x, y)
+                            .isTrue();
+                }
             }
-        }
+        });
 
-        // Pause is unavailable until the first move.
         Button pause = lookup("#" + UiIds.PAUSE_BUTTON).queryButton();
-        assertThat(pause.isDisabled()).isTrue();
+        Allure.step("Check that pause is unavailable before the first move", () -> {
+            assertThat(pause.isDisabled()).isTrue();
+        });
 
-        // First move: the first click is always safe.
         CellView first = lookup("#" + UiIds.cell(0, 0))
                 .queryAs(CellView.class);
+        Allure.step("Make the first move (the first click is always safe)", () -> {
+            clickUntil(
+                    UiIds.cell(0, 0),
+                    () -> first.getCurrentCell().getState() == CellState.OPENED
+            );
+            awaitTrue("pause becomes available", () -> !pause.isDisabled());
+        });
 
-        clickUntil(
-                UiIds.cell(0, 0),
-                () -> first.getCurrentCell().getState() == CellState.OPENED
-        );
-        awaitTrue("pause becomes available", () -> !pause.isDisabled());
+        Allure.step("Return to the menu (an abandoned game is not recorded)", () -> {
+            clickUntil(UiIds.BACK_BUTTON, () -> isPresent(UiIds.PLAY_BUTTON));
+        });
 
-        // Game -> menu. An abandoned game is not recorded.
-        clickUntil(UiIds.BACK_BUTTON, () -> isPresent(UiIds.PLAY_BUTTON));
+        Allure.step("Open the statistics screen", () -> {
+            clickUntil(
+                    UiIds.STATISTICS_BUTTON,
+                    () -> isPresent(UiIds.STATISTICS_VIEW)
+            );
+        });
 
-        // Menu -> statistics.
-        clickUntil(
-                UiIds.STATISTICS_BUTTON,
-                () -> isPresent(UiIds.STATISTICS_VIEW)
-        );
+        Allure.step("Check that the statistics are empty", () -> {
+            assertThat(label(UiIds.statsWins(Difficulty.EASY)).getText())
+                    .isEqualTo("0");
+            assertThat(label(UiIds.statsLosses(Difficulty.EASY)).getText())
+                    .isEqualTo("0");
+        });
 
-        assertThat(label(UiIds.statsWins(Difficulty.EASY)).getText())
-                .isEqualTo("0");
-        assertThat(label(UiIds.statsLosses(Difficulty.EASY)).getText())
-                .isEqualTo("0");
-
-        // Statistics -> menu.
-        clickUntil(
-                UiIds.STATISTICS_BACK_BUTTON,
-                () -> isPresent(UiIds.PLAY_BUTTON)
-        );
+        Allure.step("Return from the statistics to the menu", () -> {
+            clickUntil(
+                    UiIds.STATISTICS_BACK_BUTTON,
+                    () -> isPresent(UiIds.PLAY_BUTTON)
+            );
+        });
     }
 
     private Label label(String id) {

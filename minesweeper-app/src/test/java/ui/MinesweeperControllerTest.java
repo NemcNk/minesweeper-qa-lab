@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.control.Button;
 import javafx.stage.Stage;
 import model.Difficulty;
@@ -102,6 +103,7 @@ class MinesweeperControllerTest extends ApplicationTest {
                 );
     }
 
+    @TmsLink("REQ-054")
     @Test
     @DisplayName("Should display main menu")
     @Story("Main menu")
@@ -129,6 +131,7 @@ class MinesweeperControllerTest extends ApplicationTest {
         assertThat(stage.getHeight()).isEqualTo(850);
     }
 
+    @TmsLink("REQ-044")
     @Test
     @DisplayName("Should display statistics screen")
     @Story("Statistics navigation")
@@ -153,6 +156,7 @@ class MinesweeperControllerTest extends ApplicationTest {
         assertThat(stage.getHeight()).isEqualTo(420);
     }
 
+    @TmsLink("REQ-003")
     @Test
     @DisplayName("Should start game with selected difficulty")
     @Story("Game initialization")
@@ -185,6 +189,7 @@ class MinesweeperControllerTest extends ApplicationTest {
                 .isInstanceOf(GameScreen.class);
     }
 
+    @TmsLink("REQ-057")
     @Test
     @DisplayName("Should resize window after game screen rendering")
     @Story("Window configuration")

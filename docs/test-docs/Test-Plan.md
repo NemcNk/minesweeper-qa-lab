@@ -2,14 +2,14 @@
 
 **Minesweeper QA Lab**
 
-| Field | Value |
-|----------------|--------------------------------------------|
-| Version | 1.0 |
-| Date | 2026-11-10 |
-| Status | Draft for approval |
-| Basis | SRS 2.0, URD 2.0, BRD 2.0 |
+| Field | Value                             |
+|----------------|-----------------------------------|
+| Version | 2.0                               |
+| Date | 2026-11-10                        |
+| Status | Approved                          |
+| Basis | SRS 2.0, URD 2.0, BRD 2.0         |
 | Test item | Minesweeper (desktop application) |
-| Deadline | 2026-12-31 |
+| Deadline | 2026-12-31                        |
 
 ## 1. Introduction
 

@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -24,9 +25,9 @@ import java.util.stream.Collectors;
  * <pre>
  * java -cp "quality-tools/target/classes:quality-tools/target/lib/*" \
  *     ci.traceability.TraceabilityMatrixGenerator \
- *     --srs docs/requirements/SRS.md \
+ *     --srs docs/requirements/Minesweeper_SRS_EN.md \
  *     --results minesweeper-app/target/allure-results \
- *     --manual docs/test-docs/manual-verification.json \
+ *     --manual docs/requirements/manual-verification.json \
  *     --out target/traceability --fail-on High
  * </pre>
  *
@@ -273,7 +274,7 @@ public final class TraceabilityMatrixGenerator {
         MarkdownWriter.write(
                 options.out().resolve(MARKDOWN_FILE),
                 report,
-                options.srs().getFileName().toString(),
+                Objects.toString(options.srs().getFileName(), ""),
                 LocalDateTime.now().format(TIME_FORMAT)
         );
         if (options.xlsx()) {

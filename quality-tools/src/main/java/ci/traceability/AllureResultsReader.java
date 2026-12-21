@@ -11,6 +11,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -120,8 +121,7 @@ public final class AllureResultsReader {
         try (Stream<Path> walk = Files.walk(directory)) {
             return walk
                     .filter(Files::isRegularFile)
-                    .filter(p -> p.getFileName().toString()
-                            .endsWith(RESULT_SUFFIX))
+                    .filter(p -> fileName(p).endsWith(RESULT_SUFFIX))
                     .filter(p -> !containsHistory(directory.relativize(p)))
                     .sorted(Comparator.comparing(Path::toString))
                     .toList();
@@ -156,7 +156,18 @@ public final class AllureResultsReader {
             return historyId;
         }
         final String fullName = text(json, "fullName");
-        return fullName.isEmpty() ? file.getFileName().toString() : fullName;
+        return fullName.isEmpty() ? fileName(file) : fullName;
+    }
+
+    /**
+     * Returns the name of a file; an empty string for a path
+     * without a name, such as the root.
+     *
+     * @param path file path
+     * @return name of the file
+     */
+    private static String fileName(final Path path) {
+        return Objects.toString(path.getFileName(), "");
     }
 
     /**

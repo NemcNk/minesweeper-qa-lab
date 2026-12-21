@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.GameState;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -61,6 +62,7 @@ class GameResultTest {
 
     /** Verifies that negative elapsed time is rejected.
      */
+    @TmsLink("REQ-029")
     @Test
     @Story("Elapsed time validation")
     @DisplayName("Should reject negative elapsed time")
@@ -77,6 +79,7 @@ class GameResultTest {
 
     /** Verifies that zero elapsed seconds is a valid value.
      */
+    @TmsLink("REQ-029")
     @Test
     @Story("Result initialization")
     @DisplayName("Should allow zero elapsed seconds")

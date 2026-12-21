@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -70,6 +71,7 @@ class CountdownTimerTest {
     /** Verifies that the timer reports the remaining time
      * after every tick.
      */
+    @TmsLink("REQ-024")
     @Test
     @Story("Countdown execution")
     @DisplayName("Should report the remaining time after every tick")
@@ -94,6 +96,8 @@ class CountdownTimerTest {
     /** Verifies that the timer expires exactly once when
      * the remaining time reaches zero and stops the ticker.
      */
+    @TmsLink("REQ-024")
+    @TmsLink("REQ-032")
     @Test
     @Story("Timer expiration")
     @DisplayName("Should expire exactly once at zero and stop the ticker")
@@ -118,6 +122,8 @@ class CountdownTimerTest {
     /** Verifies that a paused timer does not count elapsed ticks
      * and resumes counting after being resumed.
      */
+    @TmsLink("REQ-027")
+    @TmsLink("REQ-028")
     @Test
     @Story("Timer pause and resume")
     @DisplayName("Should pause countdown and resume from the remaining time")
@@ -145,6 +151,8 @@ class CountdownTimerTest {
     /** Verifies that resetting restores the initial time,
      * notifies the listener and stops the ticker.
      */
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-022")
     @Test
     @Story("Timer reset")
     @DisplayName("Should restore the initial time and notify the listener on reset")
@@ -169,6 +177,7 @@ class CountdownTimerTest {
     /** Verifies that stopping the timer prevents further
      * countdown notifications.
      */
+    @TmsLink("REQ-025")
     @Test
     @Story("Timer stopping")
     @DisplayName("Should prevent further countdown notifications after stopping")

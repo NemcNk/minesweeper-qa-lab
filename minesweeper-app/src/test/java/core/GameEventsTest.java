@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 
 import model.Coord;
 import model.GameState;
@@ -79,6 +80,7 @@ class GameEventsTest {
 
     /** Verifies that the game started event is reported only
      * when the first cell is clicked.*/
+    @TmsLink("REQ-066")
     @Test
     @Story("Game lifecycle events")
     @DisplayName("Should report game start only for the first click")
@@ -97,6 +99,7 @@ class GameEventsTest {
     }
 
     /** Verifies that placing and removing a flag are reported.*/
+    @TmsLink("REQ-066")
     @Test
     @Story("Flag events")
     @DisplayName("Should report flag placement and removal")
@@ -115,6 +118,7 @@ class GameEventsTest {
 
     /** Verifies that flagging an opened cell does not produce an event.
      */
+    @TmsLink("REQ-066")
     @Test
     @Story("Flag events")
     @DisplayName("Should not report flag changes on an opened cell")
@@ -134,6 +138,8 @@ class GameEventsTest {
     /** Verifies that rejected flag placement does not produce an event
      * when the flag limit has been reached.
      */
+    @TmsLink("REQ-019")
+    @TmsLink("REQ-066")
     @Test
     @Story("Flag events")
     @DisplayName("Should not report flag placement when the limit is reached")
@@ -152,6 +158,7 @@ class GameEventsTest {
     }
 
     /** Verifies that the loss event is reported exactly once.*/
+    @TmsLink("REQ-066")
     @Test
     @Story("Game completion events")
     @DisplayName("Should report game loss exactly once")
@@ -173,6 +180,7 @@ class GameEventsTest {
 
     /** Verifies that the victory event is reported after game start.
      */
+    @TmsLink("REQ-066")
     @Test
     @Story("Game completion events")
     @DisplayName("Should report victory after game start")
@@ -189,6 +197,7 @@ class GameEventsTest {
     }
 
     /** Verifies that timeout is reported exactly once.*/
+    @TmsLink("REQ-066")
     @Test
     @Story("Game completion events")
     @DisplayName("Should report timeout exactly once")
@@ -209,6 +218,7 @@ class GameEventsTest {
 
     /** Verifies that timeout before the first click does not produce events.
      */
+    @TmsLink("REQ-066")
     @Test
     @Story("Game completion events")
     @DisplayName("Should not report timeout before the first click")

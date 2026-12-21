@@ -52,6 +52,7 @@ class FxTickerTest extends ApplicationTest {
         interact(() -> ticker.stop());
     }
 
+    @TmsLink("REQ-024")
     @Test
     @DisplayName("Should execute tick action after starting")
     @Story("Timer execution")
@@ -64,6 +65,7 @@ class FxTickerTest extends ApplicationTest {
         waitForTicksAbove(ticks, 0);
     }
 
+    @TmsLink("REQ-025")
     @Test
     @DisplayName("Should stop timer")
     @Story("Timer lifecycle")
@@ -78,6 +80,7 @@ class FxTickerTest extends ApplicationTest {
         assertNoNewTicks(ticks);
     }
 
+    @TmsLink("REQ-027")
     @Test
     @DisplayName("Should pause timer")
     @Story("Timer lifecycle")
@@ -92,6 +95,7 @@ class FxTickerTest extends ApplicationTest {
         assertNoNewTicks(ticks);
     }
 
+    @TmsLink("REQ-028")
     @Test
     @DisplayName("Should resume paused timer")
     @Story("Timer lifecycle")

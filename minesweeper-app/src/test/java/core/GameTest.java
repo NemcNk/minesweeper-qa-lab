@@ -7,6 +7,7 @@ import io.qameta.allure.Issue;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.CellContent;
 import model.CellState;
 import model.Coord;
@@ -70,6 +71,7 @@ class GameTest {
 
     // start
 
+    @TmsLink("REQ-003")
     @Test
     @Story("Game initialization")
     @DisplayName("Should initialize a new game in PLAYING state")
@@ -82,6 +84,7 @@ class GameTest {
         assertThat(game.getRemainingBombs()).isEqualTo(1);
     }
 
+    @TmsLink("REQ-010")
     @Test
     @Story("Game initialization")
     @DisplayName("Should keep cell content hidden before the first click")
@@ -94,6 +97,7 @@ class GameTest {
         assertThat(stateOf(game, 0, 0)).isEqualTo(CellState.CLOSED);
     }
 
+    @TmsLink("REQ-010")
     @Test
     @Story("Game initialization")
     @DisplayName("Should use the entire small board as the safe area")
@@ -106,6 +110,8 @@ class GameTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @TmsLink("REQ-001")
+    @TmsLink("REQ-003")
     @Test
     @Story("Game initialization")
     @DisplayName("Should create a playable game using the selected difficulty")
@@ -123,6 +129,7 @@ class GameTest {
 
     // opening cells
 
+    @TmsLink("REQ-013")
     @Test
     @Story("Cell opening")
     @DisplayName("Should open all safe cells when clicking an empty area")
@@ -137,6 +144,8 @@ class GameTest {
         assertThat(stateOf(game, 1, 0)).isEqualTo(CellState.OPENED);
     }
 
+    @TmsLink("REQ-011")
+    @TmsLink("REQ-012")
     @Test
     @Story("Cell opening")
     @DisplayName("Should open only the clicked numbered cell")
@@ -151,6 +160,7 @@ class GameTest {
         assertThat(game.getState()).isEqualTo(GameState.PLAYING);
     }
 
+    @TmsLink("REQ-015")
     @Test
     @Story("Cell opening")
     @DisplayName("Should not open neighbours when clicking an already opened empty cell")
@@ -167,6 +177,7 @@ class GameTest {
         assertThat(game.getState()).isEqualTo(GameState.PLAYING);
     }
 
+    @TmsLink("REQ-010")
     @Test
     @Story("Cell opening")
     @DisplayName("Should start the game and reveal content on the first click")
@@ -183,6 +194,7 @@ class GameTest {
 
     // loss
 
+    @TmsLink("REQ-031")
     @Test
     @Story("Game completion")
     @DisplayName("Should lose the game and mark the exploded cell when opening a bomb")
@@ -197,6 +209,7 @@ class GameTest {
         assertThat(stateOf(game, 0, 0)).isEqualTo(CellState.EXPLODED);
     }
 
+    @TmsLink("REQ-031")
     @Test
     @Story("Game completion")
     @DisplayName("Should reveal all remaining bombs after opening a bomb")
@@ -223,6 +236,7 @@ class GameTest {
                 .isEqualTo(CellState.OPENED);
     }
 
+    @TmsLink("REQ-033")
     @Test
     @Story("Game completion")
     @DisplayName("Should ignore clicks after the game is over")
@@ -241,6 +255,7 @@ class GameTest {
         assertThat(stateOf(game, 0, 1)).isEqualTo(CellState.CLOSED);
     }
 
+    @TmsLink("REQ-031")
     @Test
     @Story("Game completion")
     @DisplayName("Should mark an incorrectly placed flag after losing")
@@ -258,6 +273,7 @@ class GameTest {
     /** Reproduces BUG-001 (see docs/qa/bugs/BUG-001.md): wrong flags reduce
      * the flag counter when the board is revealed after a loss.
      */
+    @TmsLink("REQ-021")
     @Test
     @Tag("Regression")
     @Issue("BUG-001")
@@ -279,6 +295,8 @@ class GameTest {
 
     // timeout
 
+    @TmsLink("REQ-023")
+    @TmsLink("REQ-032")
     @Test
     @Story("Timeout handling")
     @DisplayName("Should ignore timeout before the first click")
@@ -291,6 +309,7 @@ class GameTest {
         assertThat(game.getState()).isEqualTo(GameState.PLAYING);
     }
 
+    @TmsLink("REQ-032")
     @Test
     @Story("Timeout handling")
     @DisplayName("Should end the game and reveal bombs when timeout occurs")
@@ -305,6 +324,7 @@ class GameTest {
         assertThat(stateOf(game, 0, 0)).isEqualTo(CellState.OPENED);
     }
 
+    @TmsLink("REQ-032")
     @Test
     @Story("Timeout handling")
     @DisplayName("Should mark incorrectly placed flags after timeout")
@@ -331,6 +351,9 @@ class GameTest {
 
     // flags
 
+    @TmsLink("REQ-017")
+    @TmsLink("REQ-018")
+    @TmsLink("REQ-021")
     @Test
     @Story("Flag management")
     @DisplayName("Should toggle a flag and update the remaining bomb count")
@@ -349,6 +372,7 @@ class GameTest {
         assertThat(game.getRemainingBombs()).isEqualTo(1);
     }
 
+    @TmsLink("REQ-019")
     @Test
     @Story("Flag management")
     @DisplayName("Should prevent placing more flags than the bomb count")
@@ -363,6 +387,7 @@ class GameTest {
         assertThat(game.getRemainingBombs()).isZero();
     }
 
+    @TmsLink("REQ-033")
     @Test
     @Story("Game completion")
     @DisplayName("Should ignore all input after winning")
@@ -388,6 +413,7 @@ class GameTest {
         assertThat(game.getRemainingBombs()).isEqualTo(remainingBombs);
     }
 
+    @TmsLink("REQ-016")
     @Test
     @Story("Flag management")
     @DisplayName("Should ignore left clicks on flagged cells before the game starts")
@@ -402,6 +428,7 @@ class GameTest {
         assertThat(stateOf(game, 1, 1)).isEqualTo(CellState.FLAGGED);
     }
 
+    @TmsLink("REQ-016")
     @Test
     @Story("Flag management")
     @DisplayName("Should ignore left clicks on flagged cells after the game starts")
@@ -419,6 +446,7 @@ class GameTest {
 
     // chord
 
+    @TmsLink("REQ-014")
     @Test
     @Story("Chord operation")
     @DisplayName("Should open neighbours when the chord has matching flags")
@@ -434,6 +462,7 @@ class GameTest {
         assertThat(game.getState()).isEqualTo(GameState.WON);
     }
 
+    @TmsLink("REQ-014")
     @Test
     @Story("Chord operation")
     @DisplayName("Should do nothing when the chord has too few flags")
@@ -448,6 +477,8 @@ class GameTest {
         assertThat(game.getState()).isEqualTo(GameState.PLAYING);
     }
 
+    @TmsLink("REQ-014")
+    @TmsLink("REQ-031")
     @Test
     @Story("Chord operation")
     @DisplayName("Should lose the game when a chord opens a bomb due to a wrong flag")
@@ -462,6 +493,7 @@ class GameTest {
         assertThat(game.getState()).isEqualTo(GameState.LOST_BOMB);
     }
 
+    @TmsLink("REQ-014")
     @Test
     @Story("Chord operation")
     @DisplayName("Should do nothing when the chord has too many flags")
@@ -493,6 +525,7 @@ class GameTest {
                 .isEqualTo(GameState.PLAYING);
     }
 
+    @TmsLink("REQ-013")
     @Test
     @Story("Cell opening")
     @DisplayName("Should open a large board using flood fill without stack overflow")
@@ -528,6 +561,7 @@ class GameTest {
                 .isEqualTo(CellState.OPENED);
     }
 
+    @TmsLink("REQ-013")
     @Test
     @Story("Cell opening")
     @DisplayName("Should flood fill a large 24x24 empty board")
@@ -597,6 +631,7 @@ class GameTest {
 
     // restart
 
+    @TmsLink("REQ-005")
     @Test
     @Story("Game restart")
     @DisplayName("Should reset the game when starting a new game")
@@ -615,6 +650,7 @@ class GameTest {
         assertThat(game.getRemainingBombs()).isEqualTo(1);
     }
 
+    @TmsLink("REQ-030")
     @Test
     @Story("Game completion")
     @DisplayName("Should win without placing any flags")
@@ -632,6 +668,8 @@ class GameTest {
 
     // random layout
 
+    @TmsLink("REQ-009")
+    @TmsLink("REQ-010")
     @ParameterizedTest
     @EnumSource(Difficulty.class)
     @DisplayName("Should keep the first click safe and generate the exact bomb count for every difficulty")
@@ -677,6 +715,8 @@ class GameTest {
 
     // All game states
 
+    @TmsLink("REQ-032")
+    @TmsLink("REQ-034")
     @Test
     @Story("Timeout handling")
     @DisplayName("Should preserve the WON state after timeout")
@@ -693,6 +733,8 @@ class GameTest {
         assertThat(game.getState()).isEqualTo(GameState.WON);
     }
 
+    @TmsLink("REQ-032")
+    @TmsLink("REQ-034")
     @Test
     @Story("Timeout handling")
     @DisplayName("Should preserve the LOST_BOMB state after timeout")
@@ -710,6 +752,8 @@ class GameTest {
         assertThat(game.getState()).isEqualTo(GameState.LOST_BOMB);
     }
 
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-032")
     @Test
     @Story("Game restart")
     @DisplayName("Should return to PLAYING state when restarting after timeout")
@@ -729,6 +773,7 @@ class GameTest {
         assertThat(game.getRemainingBombs()).isEqualTo(1);
     }
 
+    @TmsLink("REQ-005")
     @Test
     @Story("Game restart")
     @DisplayName("Should return to PLAYING state when restarting after winning")
@@ -747,6 +792,7 @@ class GameTest {
         assertThat(game.getRemainingBombs()).isEqualTo(1);
     }
 
+    @TmsLink("REQ-032")
     @Test
     @Story("Timeout handling")
     @DisplayName("Should reveal all bombs when timeout occurs")

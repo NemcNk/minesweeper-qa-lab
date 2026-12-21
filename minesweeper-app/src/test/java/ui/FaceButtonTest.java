@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.event.Event;
 import javafx.scene.Cursor;
 import javafx.scene.image.WritableImage;
@@ -55,6 +56,7 @@ class FaceButtonTest extends ApplicationTest {
     }
 
 
+    @TmsLink("REQ-038")
     @Test
     @DisplayName("Should initialize with playing expression")
     @Story("Button initialization")
@@ -81,6 +83,7 @@ class FaceButtonTest extends ApplicationTest {
     }
 
 
+    @TmsLink("REQ-038")
     @Test
     @DisplayName("Should render lost expression")
     @Story("Game result presentation")
@@ -103,6 +106,7 @@ class FaceButtonTest extends ApplicationTest {
         });
     }
 
+    @TmsLink("REQ-038")
     @Test
     @DisplayName("Should render won expression")
     @Story("Game result presentation")
@@ -125,6 +129,7 @@ class FaceButtonTest extends ApplicationTest {
         });
     }
 
+    @TmsLink("REQ-038")
     @Test
     @DisplayName("Should render different final expressions")
     @Story("Game result presentation")
@@ -171,6 +176,7 @@ class FaceButtonTest extends ApplicationTest {
         });
     }
 
+    @TmsLink("REQ-005")
     @Test
     @DisplayName("Should invoke restart action on primary click")
     @Story("Restart interaction")
@@ -191,6 +197,7 @@ class FaceButtonTest extends ApplicationTest {
                 .isEqualTo(1);
     }
 
+    @TmsLink("REQ-005")
     @Test
     @DisplayName("Should ignore secondary mouse click")
     @Story("Restart interaction")
@@ -315,6 +322,7 @@ class FaceButtonTest extends ApplicationTest {
                 .isEqualTo(0.92);
     }
 
+    @TmsLink("REQ-005")
     @Test
     @DisplayName("Should allow repeated restart clicks")
     @Story("Restart interaction")

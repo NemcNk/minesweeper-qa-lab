@@ -7,6 +7,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.Node;
 import javafx.event.Event;
 import javafx.scene.input.MouseButton;
@@ -165,6 +166,7 @@ class BoardViewTest extends ApplicationTest {
                 .isEqualTo(expectedHeight);
     }
 
+    @TmsLink("REQ-055")
     @Test
     @DisplayName("Should place cells at their corresponding coordinates")
     @Story("Board initialization")
@@ -192,6 +194,7 @@ class BoardViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-011")
     @Test
     @DisplayName("Should forward cell click events to handler")
     @Story("Cell interaction")
@@ -214,6 +217,7 @@ class BoardViewTest extends ApplicationTest {
         assertThat(clickedButton.get()).isEqualTo(MouseButton.PRIMARY);
     }
 
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should initialize all cells with board snapshots")
     @Story("Board synchronization")
@@ -232,6 +236,7 @@ class BoardViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should detect changes in cell content")
     @Story("Board synchronization")
@@ -260,6 +265,7 @@ class BoardViewTest extends ApplicationTest {
                 .isEqualTo(changedCell);
     }
 
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should detect changes in cell state")
     @Story("Board synchronization")

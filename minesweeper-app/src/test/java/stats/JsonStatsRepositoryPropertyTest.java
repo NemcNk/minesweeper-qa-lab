@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Difficulty;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Label;
@@ -54,6 +55,7 @@ class JsonStatsRepositoryPropertyTest {
      * @param seconds generated winning time
      * @throws IOException if temporary storage cannot be created
      */
+    @TmsLink("REQ-048")
     @Property(tries = 100)
     @Story("Statistics persistence")
     @Label("Should restore recorded wins")
@@ -90,6 +92,7 @@ class JsonStatsRepositoryPropertyTest {
      * @param losses generated number of losses
      * @throws IOException if temporary storage cannot be created
      */
+    @TmsLink("REQ-048")
     @Property(tries = 100)
     @Story("Statistics persistence")
     @Label("Should restore recorded losses")
@@ -158,6 +161,8 @@ class JsonStatsRepositoryPropertyTest {
      * @param seconds generated winning time
      * @throws IOException if temporary storage cannot be created
      */
+    @TmsLink("REQ-047")
+    @TmsLink("REQ-048")
     @Property(tries = 100)
     @Story("Statistics reset")
     @Label("Should restore empty statistics after reset")
@@ -196,6 +201,7 @@ class JsonStatsRepositoryPropertyTest {
      * @param seconds generated winning time
      * @throws IOException if temporary storage cannot be created
      */
+    @TmsLink("REQ-039")
     @Property(tries = 100)
     @Story("Difficulty statistics")
     @Label("Should keep difficulty statistics independent")

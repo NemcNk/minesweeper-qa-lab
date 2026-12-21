@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Difficulty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -29,6 +30,7 @@ class InMemoryStatsRepositoryResetTest {
     private final InMemoryStatsRepository repository =
             new InMemoryStatsRepository();
 
+    @TmsLink("REQ-047")
     @Test
     @DisplayName("Should clear statistics for every difficulty")
     @Story("Statistics reset")
@@ -51,6 +53,7 @@ class InMemoryStatsRepositoryResetTest {
         }
     }
 
+    @TmsLink("REQ-047")
     @Test
     @DisplayName("Should allow recording statistics after reset")
     @Story("Statistics reset")
@@ -71,6 +74,7 @@ class InMemoryStatsRepositoryResetTest {
         assertThat(easy.bestTimeSeconds().getAsInt()).isEqualTo(50);
     }
 
+    @TmsLink("REQ-047")
     @Test
     @DisplayName("Should not change an empty repository when reset")
     @Story("Statistics reset")

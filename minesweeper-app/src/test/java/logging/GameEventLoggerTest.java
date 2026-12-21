@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Coord;
 import model.Difficulty;
 import model.GameState;
@@ -34,6 +35,7 @@ class GameEventLoggerTest {
     /** Verifies that starting a game is logged at INFO level
      * with the selected difficulty and first click coordinates.
      */
+    @TmsLink("REQ-066")
     @Test
     @Story("Game lifecycle logging")
     @DisplayName("Should log game start at INFO level")
@@ -54,6 +56,7 @@ class GameEventLoggerTest {
     /** Verifies that placing and removing flags are logged
      * at DEBUG level with the corresponding cell coordinates.
      */
+    @TmsLink("REQ-066")
     @Test
     @Story("Flag operation logging")
     @DisplayName("Should log flag placement and removal at DEBUG level")
@@ -76,6 +79,7 @@ class GameEventLoggerTest {
     /** Verifies that finishing a game is logged at INFO level
      * with the final game state.
      */
+    @TmsLink("REQ-066")
     @Test
     @Story("Game lifecycle logging")
     @DisplayName("Should log game completion at INFO level")

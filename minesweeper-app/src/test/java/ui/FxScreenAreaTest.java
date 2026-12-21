@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.geometry.Rectangle2D;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.DisplayName;
@@ -57,6 +58,7 @@ class FxScreenAreaTest extends ApplicationTest {
         assertThat(area.getHeight()).isPositive();
     }
 
+    @TmsLink("REQ-057")
     @Test
     @DisplayName("Should fit the window to the real screen by default")
     @Story("Screen area")

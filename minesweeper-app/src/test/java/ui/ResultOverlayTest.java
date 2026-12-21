@@ -114,6 +114,7 @@ class ResultOverlayTest extends ApplicationTest {
                 .isEqualTo("Defeat!");
     }
 
+    @TmsLink("REQ-036")
     @Test
     @DisplayName("Should format zero elapsed time")
     @Story("Result formatting")
@@ -146,6 +147,7 @@ class ResultOverlayTest extends ApplicationTest {
                 .isEqualTo(UiIds.RESULT_OVERLAY);
     }
 
+    @TmsLink("REQ-035")
     @Test
     @DisplayName("Should display victory result")
     @Story("Victory presentation")
@@ -171,6 +173,7 @@ class ResultOverlayTest extends ApplicationTest {
         assertThat(overlay.isVisible()).isTrue();
     }
 
+    @TmsLink("REQ-035")
     @Test
     @DisplayName("Should display defeat result")
     @Story("Defeat presentation")
@@ -196,6 +199,7 @@ class ResultOverlayTest extends ApplicationTest {
         assertThat(overlay.isVisible()).isTrue();
     }
 
+    @TmsLink("REQ-036")
     @Test
     @DisplayName("Should format elapsed time with leading zeros")
     @Story("Result formatting")
@@ -213,6 +217,7 @@ class ResultOverlayTest extends ApplicationTest {
                 .isEqualTo("00:05");
     }
 
+    @TmsLink("REQ-037")
     @Test
     @DisplayName("Should display play again button after victory")
     @Story("Victory presentation")
@@ -230,6 +235,7 @@ class ResultOverlayTest extends ApplicationTest {
                 .isEqualTo("Play Again");
     }
 
+    @TmsLink("REQ-037")
     @Test
     @DisplayName("Should display try again button after defeat")
     @Story("Defeat presentation")
@@ -247,6 +253,8 @@ class ResultOverlayTest extends ApplicationTest {
                 .isEqualTo("Try Again");
     }
 
+    @TmsLink("REQ-005")
+    @TmsLink("REQ-037")
     @Test
     @DisplayName("Should execute play again action")
     @Story("Result interaction")
@@ -265,6 +273,8 @@ class ResultOverlayTest extends ApplicationTest {
         assertThat(playAgainCalled).isTrue();
     }
 
+    @TmsLink("REQ-006")
+    @TmsLink("REQ-037")
     @Test
     @DisplayName("Should execute main menu action")
     @Story("Result interaction")
@@ -300,6 +310,7 @@ class ResultOverlayTest extends ApplicationTest {
         assertThat(overlay.isVisible()).isFalse();
     }
 
+    @TmsLink("REQ-035")
     @Test
     @DisplayName("Should replace victory result with defeat result")
     @Story("Result presentation")

@@ -29,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("UI")
 class CellViewTest {
 
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should display wrong flag")
     @Story("Cell rendering")
@@ -153,6 +154,7 @@ class CellViewTest {
                 .contains("cell-glyph-large");
     }
 
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should display opened cell with number")
     @Story("Cell rendering")
@@ -217,6 +219,8 @@ class CellViewTest {
                 .doesNotContain("number-1", "cell-number-old");
     }
 
+    @TmsLink("REQ-012")
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should display all numbered cell contents")
     @Story("Cell rendering")
@@ -254,6 +258,7 @@ class CellViewTest {
         }
     }
 
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should display empty opened cell without children")
     @Story("Cell rendering")
@@ -275,6 +280,7 @@ class CellViewTest {
                 .isEmpty();
     }
 
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should display closed cell")
     @Story("Cell rendering")
@@ -296,6 +302,7 @@ class CellViewTest {
                 .isEmpty();
     }
 
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should display flagged cell")
     @Story("Cell rendering")
@@ -325,6 +332,7 @@ class CellViewTest {
                 .contains("cell-flag");
     }
 
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should display exploded mine")
     @Story("Cell rendering")
@@ -349,6 +357,7 @@ class CellViewTest {
                 .isInstanceOf(MineIcon.class);
     }
 
+    @TmsLink("REQ-056")
     @Test
     @DisplayName("Should display opened mine")
     @Story("Cell rendering")

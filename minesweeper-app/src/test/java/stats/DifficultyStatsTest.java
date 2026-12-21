@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("Unit")
 class DifficultyStatsTest {
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should have no results when statistics are empty")
     @Story("Statistics initialization")
@@ -65,6 +67,7 @@ class DifficultyStatsTest {
                 .isEqualTo(OptionalInt.of(20));
     }
 
+    @TmsLink("REQ-040")
     @Test
     @DisplayName("Should keep the fastest completion time")
     @Story("Best completion time")
@@ -84,6 +87,7 @@ class DifficultyStatsTest {
         assertThat(stats.bestTimeSeconds()).isEqualTo(OptionalInt.of(30));
     }
 
+    @TmsLink("REQ-041")
     @Test
     @DisplayName("Should change only losses when recording a loss")
     @Story("Statistics updates")
@@ -117,6 +121,7 @@ class DifficultyStatsTest {
         assertThat(original).isEqualTo(DifficultyStats.EMPTY);
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should reject negative completion time")
     @Story("Statistics validation")
@@ -131,6 +136,7 @@ class DifficultyStatsTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should accept zero completion time")
     @Story("Statistics validation")
@@ -144,6 +150,7 @@ class DifficultyStatsTest {
                 .isEqualTo(OptionalInt.of(0));
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should reject invalid constructor arguments")
     @Story("Statistics validation")
@@ -191,6 +198,7 @@ class DifficultyStatsTest {
                 .isEqualTo(OptionalInt.of(30));
     }
 
+    @TmsLink("REQ-039")
     @Test
     @DisplayName("Should reject best time when wins counter is zero")
     @Story("Statistics validation")

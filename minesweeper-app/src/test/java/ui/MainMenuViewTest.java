@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -61,6 +62,7 @@ class MainMenuViewTest extends ApplicationTest {
         stage.show();
     }
 
+    @TmsLink("REQ-054")
     @Test
     @DisplayName("Should display application title")
     @Story("Menu initialization")
@@ -76,6 +78,8 @@ class MainMenuViewTest extends ApplicationTest {
         assertThat(title.getText()).isEqualTo("Minesweeper");
     }
 
+    @TmsLink("REQ-002")
+    @TmsLink("REQ-054")
     @Test
     @DisplayName("Should create difficulty selection buttons")
     @Story("Difficulty selection")
@@ -95,6 +99,8 @@ class MainMenuViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-001")
+    @TmsLink("REQ-054")
     @Test
     @DisplayName("Should display difficulty information")
     @Story("Difficulty selection")
@@ -132,6 +138,7 @@ class MainMenuViewTest extends ApplicationTest {
         }
     }
 
+    @TmsLink("REQ-002")
     @Test
     @DisplayName("Should select game difficulty")
     @Story("Difficulty selection")
@@ -153,6 +160,7 @@ class MainMenuViewTest extends ApplicationTest {
                 .contains("selected");
     }
 
+    @TmsLink("REQ-002")
     @Test
     @DisplayName("Should remove previous difficulty selection")
     @Story("Difficulty selection")
@@ -184,6 +192,7 @@ class MainMenuViewTest extends ApplicationTest {
                 .contains("selected");
     }
 
+    @TmsLink("REQ-054")
     @Test
     @DisplayName("Should create play button")
     @Story("Menu actions")
@@ -199,6 +208,7 @@ class MainMenuViewTest extends ApplicationTest {
         assertThat(button.getText()).contains("Play Game");
     }
 
+    @TmsLink("REQ-054")
     @Test
     @DisplayName("Should create statistics button")
     @Story("Menu actions")
@@ -216,6 +226,7 @@ class MainMenuViewTest extends ApplicationTest {
                 .isEqualTo("View Statistics");
     }
 
+    @TmsLink("REQ-044")
     @Test
     @DisplayName("Should open statistics")
     @Story("Menu actions")
@@ -234,6 +245,7 @@ class MainMenuViewTest extends ApplicationTest {
         assertThat(statisticsRequested.get()).isTrue();
     }
 
+    @TmsLink("REQ-004")
     @Test
     @DisplayName("Should not start game without selected difficulty")
     @Story("Game initialization")
@@ -315,6 +327,8 @@ class MainMenuViewTest extends ApplicationTest {
         assertThat(statsButton.isDisabled()).isTrue();
     }
 
+    @TmsLink("REQ-003")
+    @TmsLink("REQ-058")
     @Test
     @DisplayName("Should start game with selected difficulty")
     @Story("Game initialization")

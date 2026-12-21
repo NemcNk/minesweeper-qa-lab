@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Coord;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Label;
@@ -81,6 +82,7 @@ class BoardGeometryPropertyTest {
      * @param rows number of rows
      * @param x column of the center coordinate
      * @param y row of the center coordinate.*/
+    @TmsLink("REQ-007")
     @Property(tries = 300)
     @Story("Neighbor calculation")
     @Label("Should return only valid neighboring coordinates")
@@ -126,6 +128,7 @@ class BoardGeometryPropertyTest {
      * @param rows number of rows
      * @param x first coordinate column
      * @param y first coordinate row.*/
+    @TmsLink("REQ-007")
     @Property(tries = 200)
     @Story("Neighbor calculation")
     @Label("Should have symmetric neighboring relationships")
@@ -155,6 +158,7 @@ class BoardGeometryPropertyTest {
      * @param rows number of rows
      * @param x center column
      * @param y center row.*/
+    @TmsLink("REQ-010")
     @Property(tries = 200)
     @Story("Safe area construction")
     @Label("Should include the center coordinate in the safe area")

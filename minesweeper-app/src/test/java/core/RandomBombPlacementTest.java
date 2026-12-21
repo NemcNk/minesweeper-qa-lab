@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import model.Coord;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -37,6 +38,7 @@ class RandomBombPlacementTest {
     /** Verifies that bomb placement accepts the maximum number
      * of bombs that fit outside the safe area.
      */
+    @TmsLink("REQ-009")
     @Test
     @Story("Bomb placement boundaries")
     @DisplayName("Should accept the maximum number of bombs outside the safe area")
@@ -56,6 +58,7 @@ class RandomBombPlacementTest {
     /** Verifies that bomb placement uses a shuffled layout
      * instead of selecting only the first available cells.
      */
+    @TmsLink("REQ-009")
     @Test
     @Story("Bomb distribution")
     @DisplayName("Should distribute bombs randomly instead of selecting the first available cells")
@@ -80,6 +83,7 @@ class RandomBombPlacementTest {
     /** Verifies that placement generates exactly the requested
      * number of bombs within the board.
      */
+    @TmsLink("REQ-009")
     @Test
     @Story("Bomb placement")
     @DisplayName("Should place exactly the requested number of bombs within the board")
@@ -100,6 +104,7 @@ class RandomBombPlacementTest {
 
     /** Verifies that no bombs are placed inside the safe area.
      */
+    @TmsLink("REQ-010")
     @Test
     @Story("Safe area protection")
     @DisplayName("Should keep the entire safe area free of bombs")
@@ -122,6 +127,7 @@ class RandomBombPlacementTest {
     /** Verifies that identical random seeds produce identical
      * bomb layouts for the same board and first click.
      */
+    @TmsLink("REQ-064")
     @Test
     @Story("Deterministic bomb placement")
     @DisplayName("Should produce identical bomb layouts for the same random seed")
@@ -144,6 +150,7 @@ class RandomBombPlacementTest {
     /** Verifies that placement rejects a bomb count exceeding
      * the number of cells available outside the safe area.
      */
+    @TmsLink("REQ-009")
     @Test
     @Story("Bomb placement validation")
     @DisplayName("Should reject a bomb count exceeding the available safe-area cells")

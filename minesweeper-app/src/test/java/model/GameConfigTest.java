@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -84,6 +85,7 @@ class GameConfigTest {
      * @param rows number of rows
      * @param bombs number of bombs
      */
+    @TmsLink("REQ-009")
     @ParameterizedTest
     @CsvSource({
             "3, 3, 9",
@@ -141,6 +143,7 @@ class GameConfigTest {
     /** Verifies that the maximum bomb count allowed by
      * the configuration is accepted.
      */
+    @TmsLink("REQ-009")
     @Test
     @Story("Bomb count boundaries")
     @DisplayName("Should accept the maximum allowed bomb count")
@@ -177,6 +180,7 @@ class GameConfigTest {
      *
      * @param difficulty difficulty level to test
      */
+    @TmsLink("REQ-001")
     @ParameterizedTest
     @EnumSource(Difficulty.class)
     @DisplayName("Should create a valid configuration for every difficulty")

@@ -1,12 +1,14 @@
 package e2e;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.control.Label;
 import model.CellState;
 import model.Difficulty;
@@ -23,6 +25,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
@@ -57,6 +60,9 @@ class FullGameE2ETest extends RealAppTestBase {
 
     // Scenarios
 
+    @TmsLink("REQ-040")
+    @TmsLink("REQ-041")
+    @TmsLink("REQ-045")
     @Test
     @Story("Statistics persistence")
     @DisplayName("Should save a played game and show it in statistics")
@@ -65,20 +71,33 @@ class FullGameE2ETest extends RealAppTestBase {
             + "and displayed on the statistics screen.")
     void shouldSavePlayedGameAndShowItInStatistics() {
 
-        startGame();
-        boolean won = playUntilResult();
+        Allure.step("Start an Easy game", () -> {
+            startGame();
+        });
+
+        AtomicBoolean won = new AtomicBoolean();
+        Allure.step("Open cells in random order until the result screen", () -> {
+            won.set(playUntilResult());
+        });
 
         Counts counts = fileCounts();
-        assertThat(counts.wins()).as("wins, seed=%d", seed)
-                .isEqualTo(won ? 1 : 0);
-        assertThat(counts.losses()).as("losses, seed=%d", seed)
-                .isEqualTo(won ? 0 : 1);
+        Allure.step("Check that exactly one result is saved in the file", () -> {
+            assertThat(counts.wins()).as("wins, seed=%d", seed)
+                    .isEqualTo(won.get() ? 1 : 0);
+            assertThat(counts.losses()).as("losses, seed=%d", seed)
+                    .isEqualTo(won.get() ? 0 : 1);
+        });
 
-        openStatisticsFromResultScreen();
+        Allure.step("Open the statistics screen from the result screen", () -> {
+            openStatisticsFromResultScreen();
+        });
 
-        assertStatisticsScreenShows(counts);
+        Allure.step("Check that the statistics screen shows the saved result", () -> {
+            assertStatisticsScreenShows(counts);
+        });
     }
 
+    @TmsLink("REQ-048")
     @Test
     @Story("Statistics persistence")
     @DisplayName("Should keep statistics after the application restarts")
@@ -86,24 +105,37 @@ class FullGameE2ETest extends RealAppTestBase {
             + "statistics file and checks that the result is loaded.")
     void shouldKeepStatisticsAfterRestart() {
 
-        startGame();
-        playUntilResult();
+        Allure.step("Start a game and play it to the result screen", () -> {
+            startGame();
+            playUntilResult();
+        });
 
         Counts beforeRestart = fileCounts();
-        assertThat(beforeRestart.total()).isEqualTo(1);
+        Allure.step("Check that one result is saved before the restart", () -> {
+            assertThat(beforeRestart.total()).isEqualTo(1);
+        });
 
-        returnToMenuFromResultScreen();
-        restartApplication();
+        Allure.step("Return to the menu and restart the application", () -> {
+            returnToMenuFromResultScreen();
+            restartApplication();
+            awaitNode(UiIds.PLAY_BUTTON);
+        });
 
-        awaitNode(UiIds.PLAY_BUTTON);
-        clickUntil(
-                UiIds.STATISTICS_BUTTON,
-                () -> isPresent(UiIds.STATISTICS_VIEW)
-        );
+        Allure.step("Open the statistics screen", () -> {
+            clickUntil(
+                    UiIds.STATISTICS_BUTTON,
+                    () -> isPresent(UiIds.STATISTICS_VIEW)
+            );
+        });
 
-        assertStatisticsScreenShows(beforeRestart);
+        Allure.step("Check that the saved result is shown after the restart", () -> {
+            assertStatisticsScreenShows(beforeRestart);
+        });
     }
 
+    @TmsLink("REQ-040")
+    @TmsLink("REQ-041")
+    @TmsLink("REQ-048")
     @Test
     @Story("Statistics persistence")
     @DisplayName("Should accumulate results across application sessions")
@@ -111,25 +143,39 @@ class FullGameE2ETest extends RealAppTestBase {
             + "another; the file and the screen must show both games.")
     void shouldAccumulateResultsAcrossSessions() {
 
-        startGame();
-        playUntilResult();
-        returnToMenuFromResultScreen();
+        Allure.step("Play the first game and return to the menu", () -> {
+            startGame();
+            playUntilResult();
+            returnToMenuFromResultScreen();
+        });
 
-        restartApplication();
-        awaitNode(UiIds.PLAY_BUTTON);
+        Allure.step("Restart the application", () -> {
+            restartApplication();
+            awaitNode(UiIds.PLAY_BUTTON);
+        });
 
-        startGame();
-        playUntilResult();
+        Allure.step("Play the second game", () -> {
+            startGame();
+            playUntilResult();
+        });
 
         Counts counts = fileCounts();
-        assertThat(counts.total()).as("games in file, seed=%d", seed)
-                .isEqualTo(2);
+        Allure.step("Check that both games are saved in the file", () -> {
+            assertThat(counts.total()).as("games in file, seed=%d", seed)
+                    .isEqualTo(2);
+        });
 
-        openStatisticsFromResultScreen();
+        Allure.step("Open the statistics screen from the result screen", () -> {
+            openStatisticsFromResultScreen();
+        });
 
-        assertStatisticsScreenShows(counts);
+        Allure.step("Check that the statistics screen shows both games", () -> {
+            assertStatisticsScreenShows(counts);
+        });
     }
 
+    @TmsLink("REQ-024")
+    @TmsLink("REQ-029")
     @Test
     @Story("Game timer")
     @DisplayName("Should count real elapsed time")
@@ -137,26 +183,36 @@ class FullGameE2ETest extends RealAppTestBase {
             + "and checks that the result screen shows a non-zero time.")
     void shouldCountRealElapsedTime() {
 
-        startGame();
+        Allure.step("Start an Easy game", () -> {
+            startGame();
+        });
 
         List<int[]> order = shuffledCells();
-        openFirstCell(order);
+        Allure.step("Make the first move", () -> {
+            openFirstCell(order);
+        });
 
         // Real time passes: the production JavaFX clock must tick.
-        WaitForAsyncUtils.sleep(2200, TimeUnit.MILLISECONDS);
+        Allure.step("Wait for real seconds to pass", () -> {
+            WaitForAsyncUtils.sleep(2200, TimeUnit.MILLISECONDS);
+        });
 
         // A first click that already finished the game cannot show the timer.
         assumeFalse(isVisible(UiIds.RESULT_OVERLAY) || anyExploded());
 
-        playRemainingCells(order);
-        awaitResult();
+        Allure.step("Open the remaining cells until the result screen", () -> {
+            playRemainingCells(order);
+            awaitResult();
+        });
 
-        String[] parts = label(UiIds.RESULT_TIME).getText().split(":");
-        int seconds = Integer.parseInt(parts[0]) * 60
-                + Integer.parseInt(parts[1]);
+        Allure.step("Check that the result screen shows a non-zero time", () -> {
+            String[] parts = label(UiIds.RESULT_TIME).getText().split(":");
+            int seconds = Integer.parseInt(parts[0]) * 60
+                    + Integer.parseInt(parts[1]);
 
-        assertThat(seconds).as("elapsed seconds, seed=%d", seed)
-                .isGreaterThanOrEqualTo(1);
+            assertThat(seconds).as("elapsed seconds, seed=%d", seed)
+                    .isGreaterThanOrEqualTo(1);
+        });
     }
 
     // Steps

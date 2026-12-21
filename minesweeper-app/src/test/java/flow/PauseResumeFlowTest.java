@@ -7,6 +7,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
+import io.qameta.allure.TmsLink;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
@@ -150,6 +151,7 @@ class PauseResumeFlowTest extends ApplicationTest {
 
     // Pause functionality
 
+    @TmsLink("REQ-027")
     @Test
     @DisplayName("Should pause game successfully")
     @Story("Pause and resume")
@@ -189,6 +191,7 @@ class PauseResumeFlowTest extends ApplicationTest {
 
     // Timer functionality
 
+    @TmsLink("REQ-027")
     @Test
     @DisplayName("Should stop game timer while paused")
     @Story("Pause and resume")
@@ -231,6 +234,7 @@ class PauseResumeFlowTest extends ApplicationTest {
 
     // Resume functionality
 
+    @TmsLink("REQ-028")
     @Test
     @DisplayName("Should resume game successfully")
     @Story("Pause and resume")

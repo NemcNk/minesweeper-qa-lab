@@ -61,7 +61,7 @@
         <pitest-junit5.version>1.2.3</pitest-junit5.version>
 
         <!-- Logging -->
-        <logback.version>1.6.8</logback.version>
+        <logback.version>1.6.10</logback.version>
 
         <!-- Static Analysis -->
         <checkstyle.version>14.3.0</checkstyle.version>

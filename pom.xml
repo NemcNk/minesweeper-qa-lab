@@ -35,7 +35,7 @@
 
         <!-- Application -->
         <javafx.version>25</javafx.version>
-        <jackson.version>2.21.8</jackson.version>
+        <jackson.version>2.23.1</jackson.version>
 
         <!-- Testing -->
         <junit.version>6.1.3</junit.version>

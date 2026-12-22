@@ -71,6 +71,9 @@ public final class MarkdownWriter {
         out.add("");
         summary(out, report);
         matrix(out, report);
+        criteria(out, report);
+        manualChecks(out, report);
+        labelProblems(out, report);
         gaps(out, report);
         singleTest(out, report);
         unknown(out, report);
@@ -111,6 +114,20 @@ public final class MarkdownWriter {
                 + report.count(CoverageStatus.MANUAL) + " |");
         out.add("| **No tests** | **"
                 + report.count(CoverageStatus.NO_TESTS) + "** |");
+        if (!report.criteria().isEmpty()) {
+            out.add("| Acceptance criteria in SRS | "
+                    + report.criteria().size() + " |");
+            out.add("| Criteria with passed automated tests | "
+                    + report.countCriteria(CoverageStatus.PASSED) + " |");
+            out.add("| Criteria with failed tests | "
+                    + report.countCriteria(CoverageStatus.FAILED) + " |");
+            out.add("| Criteria with only skipped tests | "
+                    + report.countCriteria(CoverageStatus.SKIPPED) + " |");
+            out.add("| Criteria with a manual test case only | "
+                    + report.countCriteria(CoverageStatus.MANUAL) + " |");
+            out.add("| **Criteria not covered** | **"
+                    + report.countCriteria(CoverageStatus.NO_TESTS) + "** |");
+        }
         out.add("| Tests in the run | " + report.tests().size() + " |");
         out.add("| Tests without a requirement link | "
                 + report.untraced().size() + " |");
@@ -293,10 +310,100 @@ public final class MarkdownWriter {
     }
 
     /**
-     * Escapes the characters that break a Markdown table cell.
+     * Appends the acceptance criteria coverage section to the Markdown report.
      *
-     * @param value cell text
-     * @return escaped text
+     * <p>If no criteria are available, the section is omitted.
+     *
+     * @param out output list of Markdown lines
+     * @param report traceability report containing criterion coverage data
+     */
+    private static void criteria(
+            final List<String> out,
+            final TraceabilityReport report
+    ) {
+        if (report.criteria().isEmpty()) {
+            return;
+        }
+        out.add("## Acceptance criteria");
+        out.add("");
+        out.add("| REQ / AC | Priority | Tests | Status | Manual checks |");
+        out.add("|---|---|---:|---|---|");
+        for (final CriterionCoverage row : report.criteria()) {
+            out.add("| " + row.id()
+                    + " | " + row.requirement().priority()
+                    + " | " + row.tests().size()
+                    + " | " + row.status().label()
+                    + " | " + row.checkIds() + " |");
+        }
+        out.add("");
+    }
+
+    /**
+     * Appends the manual and exploratory checks section to the Markdown report.
+     *
+     * <p>Collects all manual checks associated with the reported criteria.
+     * If no checks are available, the section is omitted.
+     *
+     * <p>The generated section lists existing checks but does not indicate
+     * whether they have been executed.
+     *
+     * @param out output list of Markdown lines
+     * @param report traceability report containing criterion and check data
+     */
+    private static void manualChecks(
+            final List<String> out,
+            final TraceabilityReport report
+    ) {
+        final List<ManualCriterion> checks = report.criteria().stream()
+                .flatMap(c -> c.checks().stream())
+                .toList();
+        if (checks.isEmpty()) {
+            return;
+        }
+        out.add("## Manual and exploratory checks: REQ/AC → TC ID");
+        out.add("");
+        out.add("A listed check exists; this matrix does not know whether "
+                + "it has been executed.");
+        out.add("");
+        out.add("| REQ / AC | Check ID | Kind | Reason |");
+        out.add("|---|---|---|---|");
+        for (final ManualCriterion check : checks) {
+            out.add("| " + check.requirement() + " AC-" + check.number()
+                    + " | " + check.checkId()
+                    + " | " + check.kind()
+                    + " | " + escape(check.reason()) + " |");
+        }
+        out.add("");
+    }
+
+    /**
+     * Appends acceptance criteria reference problems to the Markdown report.
+     *
+     * <p>If no label problems are found, the section is omitted.
+     * Otherwise, each problem is added as a separate Markdown list item.
+     *
+     * @param out output list of Markdown lines
+     * @param report traceability report containing label validation problems
+     */
+    private static void labelProblems(
+            final List<String> out,
+            final TraceabilityReport report
+    ) {
+        if (report.labelProblems().isEmpty()) {
+            return;
+        }
+        out.add("## Wrong acceptance criteria references (ERROR)");
+        out.add("");
+        report.labelProblems().forEach(p -> out.add("- " + p));
+        out.add("");
+    }
+
+    /**
+     * Escapes the pipe character to prevent it from breaking
+     * Markdown table cells.
+     *
+     * @param value original cell text
+     * @return text with pipe characters escaped
      */
     private static String escape(final String value) {
         return value.replace("|", "\\|");

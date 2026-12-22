@@ -103,7 +103,7 @@ class BoardGeometryTest {
     @TmsLink("REQ-007")
     @Test
     @Story("Neighbor calculation")
-    @DisplayName("Should return three neighbors for a corner cell")
+    @DisplayName("AC-1: Should return three neighbors for a corner cell")
     @Description(
             "Verifies that a corner cell has exactly three neighboring "
                     + "coordinates on a 5x4 board."
@@ -118,7 +118,7 @@ class BoardGeometryTest {
     @TmsLink("REQ-007")
     @Test
     @Story("Neighbor calculation")
-    @DisplayName("Should return five neighbors for an edge cell")
+    @DisplayName("AC-2: Should return five neighbors for an edge cell")
     @Description(
             "Verifies that a non-corner edge cell has exactly "
                     + "five neighboring coordinates."
@@ -132,7 +132,7 @@ class BoardGeometryTest {
     @TmsLink("REQ-007")
     @Test
     @Story("Neighbor calculation")
-    @DisplayName("Should return eight neighbors without the center cell")
+    @DisplayName("AC-3: Should return eight neighbors without the center cell")
     @Description(
             "Verifies that a center cell has exactly eight neighbors "
                     + "and is not included in its own neighbor list."

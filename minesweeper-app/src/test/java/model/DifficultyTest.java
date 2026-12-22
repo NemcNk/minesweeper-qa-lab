@@ -51,9 +51,9 @@ public class DifficultyTest {
      * @param difficulty difficulty level to test
      */
     @TmsLink("REQ-001")
-    @ParameterizedTest
+    @ParameterizedTest(name = "AC-2: Should create a matching game configuration for every difficulty [{0}]")
     @EnumSource(Difficulty.class)
-    @DisplayName("Should create a matching game configuration for every difficulty")
+    @DisplayName("AC-2: Should create a matching game configuration for every difficulty")
     @Story("Difficulty configuration")
     @Description(
             "Verifies that createConfig() returns a non-null GameConfig "
@@ -70,10 +70,10 @@ public class DifficultyTest {
     }
 
     @TmsLink("REQ-001")
-    @ParameterizedTest
+    @ParameterizedTest(name = "AC-1: Should have valid parameters for every difficulty [{0}]")
     @EnumSource(Difficulty.class)
     @Story("Difficulty configuration")
-    @DisplayName("Should have valid parameters for every difficulty")
+    @DisplayName("AC-1: Should have valid parameters for every difficulty")
     @Description(
             "Verifies the exact board size, bomb count and time limit "
                     + "for every difficulty level."
@@ -162,6 +162,13 @@ public class DifficultyTest {
             }
         }
     }
+
+    @TmsLink("REQ-001")
+    @org.junit.jupiter.api.Test
+    @DisplayName("AC-3: Should offer exactly five levels in the order of the SRS")
+    void offersFiveLevelsInOrder() {
+        assertThat(Difficulty.values()).containsExactly(
+                Difficulty.EASY, Difficulty.MEDIUM, Difficulty.HARD,
+                Difficulty.EXPERT, Difficulty.GOD);
+    }
 }
-
-

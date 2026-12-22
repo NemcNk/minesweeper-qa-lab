@@ -199,7 +199,7 @@ class FaceButtonTest extends ApplicationTest {
 
     @TmsLink("REQ-005")
     @Test
-    @DisplayName("Should ignore secondary mouse click")
+    @DisplayName("AC-5: Should ignore secondary mouse click")
     @Story("Restart interaction")
     @Description(
             "Verifies that clicking the button with a secondary "

@@ -47,7 +47,7 @@ class BoardStateTest {
     @TmsLink("REQ-008")
     @Test
     @Story("Board initialization")
-    @DisplayName("Should start with all cells closed and zero counters")
+    @DisplayName("AC-1: Should start with all cells closed and zero counters")
     @Description(
             "Verifies that every cell is initially CLOSED "
                     + "and both flagged and opened safe cell counters are zero."
@@ -69,7 +69,7 @@ class BoardStateTest {
     @TmsLink("REQ-005")
     @Test
     @Story("Board initialization")
-    @DisplayName("Should reset all cells and counters when restarted")
+    @DisplayName("AC-1: Should reset all cells and counters when restarted")
     @Description(
             "Verifies that restarting the board closes previously opened "
                     + "and flagged cells and resets all counters to zero."
@@ -148,11 +148,11 @@ class BoardStateTest {
         assertThat(state.getOpenedSafeCount()).isEqualTo(1);
     }
 
-    /** Verifies that a flagged cell cannot be opened.*/
+    @TmsLink("REQ-008")
     @TmsLink("REQ-016")
     @Test
     @Story("Cell opening")
-    @DisplayName("Should not open a flagged cell")
+    @DisplayName("REQ-008 AC-2: Should not open a flagged cell")
     @Description(
             "Verifies that attempting to open a flagged cell "
                     + "does not change its state or increment the safe cell counter."
@@ -168,15 +168,12 @@ class BoardStateTest {
         assertThat(state.getOpenedSafeCount()).isZero();
     }
 
-    // Flags
-
-    /** Verifies that toggling a flag places and removes it.
-     */
+    @TmsLink("REQ-008")
     @TmsLink("REQ-017")
     @TmsLink("REQ-018")
     @Test
     @Story("Flag management")
-    @DisplayName("Should place and remove a flag")
+    @DisplayName("REQ-008 AC-2: Should place and remove a flag")
     @Description(
             "Verifies that toggling a closed cell places a flag "
                     + "and increments the counter, while toggling it again "
@@ -226,7 +223,7 @@ class BoardStateTest {
     @TmsLink("REQ-019")
     @Test
     @Story("Flag management")
-    @DisplayName("Should allow another flag after removing an existing flag")
+    @DisplayName("REQ-019 AC-2: Should allow another flag after removing an existing flag")
     @Description(
             "Verifies that removing a previously placed flag frees "
                     + "the available flag limit for another cell."
@@ -242,11 +239,11 @@ class BoardStateTest {
         assertThat(state.get(at(1, 0))).isEqualTo(CellState.FLAGGED);
     }
 
-    /** Verifies that an opened cell cannot be flagged.*/
+    @TmsLink("REQ-008")
     @TmsLink("REQ-020")
     @Test
     @Story("Flag management")
-    @DisplayName("Should not allow flagging an opened cell")
+    @DisplayName("REQ-008 AC-2, REQ-020 AC-1: Should not allow flagging an opened cell")
     @Description(
             "Verifies that attempting to flag an opened cell "
                     + "does not change its state or the flagged counter."

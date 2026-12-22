@@ -13,6 +13,7 @@ import java.util.List;
  * @param requirements requirement IDs from the {@code tms} links
  * @param invalidLinks {@code tms} links that are not requirement IDs
  * @param stop stop time of the run in milliseconds
+ * @param criteria acceptance criteria named by the test
  */
 public record TestResult(
         String name,
@@ -22,7 +23,8 @@ public record TestResult(
         List<String> levels,
         List<String> requirements,
         List<String> invalidLinks,
-        long stop
+        long stop,
+        List<String> criteria
 ) {
 
     /** Test levels recognised from the tags, in the display order. */
@@ -47,6 +49,33 @@ public record TestResult(
         levels = List.copyOf(levels);
         requirements = List.copyOf(requirements);
         invalidLinks = List.copyOf(invalidLinks);
+        criteria = List.copyOf(criteria);
+    }
+
+    /** Creates a result and reads the criteria from its display name.
+     *
+     * @param name display name
+     * @param fullName class and method
+     * @param status Allure status
+     * @param suite suite name
+     * @param levels test levels
+     * @param requirements linked requirement IDs
+     * @param invalidLinks links that are not requirement IDs
+     * @param stop stop time
+     */
+    public TestResult(
+            final String name,
+            final String fullName,
+            final String status,
+            final String suite,
+            final List<String> levels,
+            final List<String> requirements,
+            final List<String> invalidLinks,
+            final long stop
+    ) {
+        this(name, fullName, status, suite, levels, requirements,
+                invalidLinks, stop,
+                CriterionLabels.parse(name, requirements));
     }
 
     /**

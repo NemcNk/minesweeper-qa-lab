@@ -28,7 +28,8 @@ import java.util.stream.Collectors;
  *     --srs docs/requirements/Minesweeper_SRS_EN.md \
  *     --results minesweeper-app/target/allure-results \
  *     --manual docs/requirements/manual-verification.json \
- *     --out target/traceability --fail-on High
+ *     --manual-ac docs/test-docs/manual-criteria.md \
+ *     --out target/traceability --fail-on High --fail-on-ac Low
  * </pre>
  *
  * <p>Options: {@code --srs} (required), {@code --results} (required, one
@@ -40,6 +41,9 @@ import java.util.stream.Collectors;
  * <p>The process fails when a requirement of the chosen priority or higher
  * has no test and no manual verification, or when a test points to a
  * requirement that does not exist.</p>
+ * <p>{@code --manual-ac} is the list of manual checks (REQ/AC and check
+ * ID). {@code --fail-on-ac} takes the same values as {@code --fail-on}
+ * ({@code none} by default) and also reports wrong criterion labels.</p>
  */
 public final class TraceabilityMatrixGenerator {
 
@@ -75,6 +79,9 @@ public final class TraceabilityMatrixGenerator {
      * @param failOn lowest priority for which a missing test is an error,
      *               empty to disable the check
      * @param xlsx whether to write the Excel file
+     * @param manualAc Markdown list of manual checks, may be empty
+     * @param failOnAc lowest priority for which an uncovered criterion is
+     *                 an error, empty to disable the check
      */
     record Options(
             Path srs,
@@ -82,7 +89,9 @@ public final class TraceabilityMatrixGenerator {
             Path out,
             Optional<Path> manual,
             Optional<String> failOn,
-            boolean xlsx
+            boolean xlsx,
+            Optional<Path> manualAc,
+            Optional<String> failOnAc
     ) {
     }
 
@@ -152,6 +161,8 @@ public final class TraceabilityMatrixGenerator {
         Path manual = null;
         String failOn = "High";
         boolean xlsx = true;
+        Path manualAc = null;
+        String failOnAc = "none";
 
         int i = 0;
         while (i < args.length) {
@@ -161,6 +172,9 @@ public final class TraceabilityMatrixGenerator {
                 case "--out" -> out = Path.of(value(args, i++, arg));
                 case "--manual" -> manual = Path.of(value(args, i++, arg));
                 case "--fail-on" -> failOn = value(args, i++, arg);
+                case "--manual-ac" ->
+                        manualAc = Path.of(value(args, i++, arg));
+                case "--fail-on-ac" -> failOnAc = value(args, i++, arg);
                 case "--no-xlsx" -> xlsx = false;
                 case "--results" -> {
                     results.add(Path.of(value(args, i++, arg)));
@@ -179,9 +193,10 @@ public final class TraceabilityMatrixGenerator {
         if (results.isEmpty()) {
             throw new IllegalArgumentException("--results is required");
         }
-        final Optional<String> level = failLevel(failOn);
+        final Optional<String> level = failLevel("--fail-on", failOn);
         return new Options(srs, results, out, Optional.ofNullable(manual),
-                level, xlsx);
+                level, xlsx, Optional.ofNullable(manualAc),
+                failLevel("--fail-on-ac", failOnAc));
     }
 
     /**
@@ -211,7 +226,10 @@ public final class TraceabilityMatrixGenerator {
      * @return the priority, or empty for {@code none}
      * @throws IllegalArgumentException if the value is not recognised
      */
-    private static Optional<String> failLevel(final String failOn) {
+    private static Optional<String> failLevel(
+            final String option,
+            final String failOn
+    ) {
         if ("none".equalsIgnoreCase(failOn)) {
             return Optional.empty();
         }
@@ -221,7 +239,7 @@ public final class TraceabilityMatrixGenerator {
             }
         }
         throw new IllegalArgumentException(
-                "--fail-on must be none, High, Medium or Low: " + failOn);
+                option + " must be none, High, Medium or Low: " + failOn);
     }
 
     /**
@@ -267,8 +285,14 @@ public final class TraceabilityMatrixGenerator {
         final Map<String, String> manual =
                 ManualVerification.load(options.manual().orElse(null));
 
+        if (options.manualAc().isPresent()
+                && !Files.isRegularFile(options.manualAc().get())) {
+            err.println("WARN: list of manual checks not found: "
+                    + options.manualAc().get());
+        }
         final TraceabilityReport report = TraceabilityBuilder.build(
-                requirements, outcome.tests(), manual);
+                requirements, outcome.tests(), manual,
+                ManualCriteria.load(options.manualAc().orElse(null)));
 
         Files.createDirectories(options.out());
         MarkdownWriter.write(
@@ -285,13 +309,72 @@ public final class TraceabilityMatrixGenerator {
     }
 
     /**
-     * Prints the summary and checks the matrix.
+     * Prints the acceptance criteria summary and checks for uncovered
+     * criteria according to the configured priority threshold.
      *
-     * @param options command-line options
-     * @param report the report
-     * @param out stream for the normal output
-     * @param err stream for errors
-     * @return {@link #OK} or {@link #CHECK_FAILED}
+     * <p>Criteria without automated tests or manual test cases are
+     * reported as problems if their requirement priority meets
+     * the configured threshold.
+     *
+     * <p>All acceptance criteria label problems from the report
+     * are also added to the problem list.
+     *
+     * @param options command-line options, including the acceptance
+     *                criteria priority threshold
+     * @param report traceability report containing criterion coverage data
+     * @param out stream for the summary output
+     * @param problems output list for detected problems
+     */
+    private static void checkCriteria(
+            final Options options,
+            final TraceabilityReport report,
+            final PrintStream out,
+            final List<String> problems
+    ) {
+        if (report.criteria().isEmpty()) {
+            return;
+        }
+        out.printf("Acceptance criteria: %d; automated and passed: %d; "
+                        + "manual only: %d; not covered: %d%n",
+                report.criteria().size(),
+                report.countCriteria(CoverageStatus.PASSED),
+                report.countCriteria(CoverageStatus.MANUAL),
+                report.countCriteria(CoverageStatus.NO_TESTS));
+        options.failOnAc().ifPresent(level -> {
+            final int limit = new Requirement("", "", "", "", level, "")
+                    .priorityRank();
+            final List<String> missing = report.criteria().stream()
+                    .filter(c -> c.status() == CoverageStatus.NO_TESTS)
+                    .filter(c -> c.requirement().priorityRank() <= limit)
+                    .map(CriterionCoverage::id)
+                    .toList();
+            if (!missing.isEmpty()) {
+                problems.add("acceptance criteria without a check, priority "
+                        + level + " or higher: " + String.join(", ", missing));
+            }
+        });
+        problems.addAll(report.labelProblems());
+    }
+
+    /**
+     * Prints the traceability summary, evaluates configured coverage
+     * requirements, and reports detected problems.
+     *
+     * <p>Checks requirement coverage against the configured priority
+     * threshold, validates requirement references in test results,
+     * and delegates acceptance criteria validation to
+     * {@link #checkCriteria(Options, TraceabilityReport, PrintStream, List)}.
+     *
+     * <p>Failed tests are reported as informational notes and do not
+     * directly affect the returned exit code.
+     *
+     * @param options command-line options controlling report validation
+     * @param report traceability report containing requirements,
+     *               test results, and coverage information
+     * @param out stream for normal output and informational messages
+     * @param err stream for error messages
+     * @return {@link #OK} if no problems are detected,
+     *         or {@link #CHECK_FAILED} if any problems are found
      */
     private static int check(
             final Options options,
@@ -338,6 +421,7 @@ public final class TraceabilityMatrixGenerator {
             problems.add("@TmsLink with a wrong requirement ID: " + invalid);
         }
 
+        checkCriteria(options, report, out, problems);
         problems.forEach(p -> err.println("ERROR: " + p));
 
         final String red = report.rows().stream()

@@ -149,7 +149,7 @@ class JsonStatsRepositoryTest {
 
     @TmsLink("REQ-049")
     @Test
-    @DisplayName("Should return empty statistics when file is missing")
+    @DisplayName("AC-1, AC-2: Should start empty without a file and create it on the first write")
     @Story("Statistics initialization")
     @Description(
             "Verifies that a repository without an existing "
@@ -163,11 +163,19 @@ class JsonStatsRepositoryTest {
         assertThat(repository.get(Difficulty.EASY))
                 .isEqualTo(DifficultyStats.EMPTY);
         assertThat(file()).doesNotExist();
+        for (Difficulty difficulty : Difficulty.values()) {
+            assertThat(repository.get(difficulty))
+                    .isEqualTo(DifficultyStats.EMPTY);
+        }
+
+        repository.recordLoss(Difficulty.EASY);
+
+        assertThat(file()).exists();
     }
 
     @TmsLink("REQ-048")
     @Test
-    @DisplayName("Should restore statistics after repository restart")
+    @DisplayName("AC-1: Should restore statistics after repository restart")
     @Story("Statistics persistence")
     @Description(
             "Verifies that wins, losses and best completion times "
@@ -395,7 +403,7 @@ class JsonStatsRepositoryTest {
 
     @TmsLink("REQ-052")
     @Test
-    @DisplayName("Should log warning when saving unsupported format")
+    @DisplayName("AC-2: Should log warning when saving unsupported format")
     @Story("Statistics error handling")
     @Description(
             "Verifies that attempting to save statistics when the "
@@ -696,7 +704,7 @@ class JsonStatsRepositoryTest {
 
     @TmsLink("REQ-050")
     @Test
-    @DisplayName("Should recover from broken JSON and preserve backup")
+    @DisplayName("AC-1, AC-2, AC-3: Should recover from broken JSON and preserve backup")
     @Story("Statistics recovery")
     @Description(
             "Verifies that invalid JSON results in empty statistics, "
@@ -1026,7 +1034,7 @@ class JsonStatsRepositoryTest {
 
     @TmsLink("REQ-050")
     @Test
-    @DisplayName("Should preserve previous corrupted file backups")
+    @DisplayName("AC-2: Should preserve previous corrupted file backups")
     @Story("Statistics recovery")
     @Description(
             "Verifies that moving another corrupted statistics file "
@@ -1057,7 +1065,7 @@ class JsonStatsRepositoryTest {
 
     @TmsLink("REQ-052")
     @Test
-    @DisplayName("Should not overwrite unsupported future format")
+    @DisplayName("AC-1: Should not overwrite unsupported future format")
     @Story("Statistics file format validation")
     @Description(
             "Verifies that recording results does not overwrite "

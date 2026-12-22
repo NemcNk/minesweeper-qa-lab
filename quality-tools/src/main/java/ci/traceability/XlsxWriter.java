@@ -56,6 +56,23 @@ public final class XlsxWriter {
     private static final int[] UNKNOWN_WIDTHS = {14, 90};
 
     /**
+     * Zero-based index of the status column in the acceptance criteria sheet.
+     */
+    private static final int CRITERIA_STATUS_COLUMN = 4;
+
+    /**
+     * Column widths of the acceptance criteria worksheet,
+     * in the order of its columns.
+     */
+    private static final int[] CRITERIA_WIDTHS = {10, 8, 10, 7, 11, 34};
+
+    /**
+     * Column widths of the manual checks worksheet,
+     * in the order of its columns.
+     */
+    private static final int[] CHECKS_WIDTHS = {10, 8, 16, 14, 80};
+
+    /**
      * Prevents instantiation of this utility class.
      */
     private XlsxWriter() {
@@ -86,6 +103,10 @@ public final class XlsxWriter {
             untracedSheet(workbook, styles, report);
             if (!report.unknown().isEmpty()) {
                 unknownSheet(workbook, styles, report);
+            }
+            if (!report.criteria().isEmpty()) {
+                criteriaSheet(workbook, styles, report);
+                manualChecksSheet(workbook, styles, report);
             }
             workbook.write(out);
         }
@@ -328,11 +349,78 @@ public final class XlsxWriter {
     }
 
     /**
-     * Writes the header row of a sheet.
+     * Creates a worksheet containing acceptance criteria coverage.
      *
-     * @param sheet target sheet
-     * @param styles cell styles
-     * @param titles column titles
+     * <p>Each row represents one acceptance criterion and includes
+     * its requirement ID, criterion number, priority, automated test
+     * count, coverage status, and associated manual check IDs.
+     *
+     * @param workbook target workbook
+     * @param styles cell styles used for formatting
+     * @param report traceability report containing criterion coverage data
+     */
+    private static void criteriaSheet(
+            final XSSFWorkbook workbook,
+            final Styles styles,
+            final TraceabilityReport report
+    ) {
+        final Sheet sheet = workbook.createSheet("Acceptance criteria");
+        header(sheet, styles, "REQ", "AC", "Priority", "Tests", "Status",
+                "Manual checks");
+        int rowIndex = 1;
+        for (final CriterionCoverage row : report.criteria()) {
+            final Row line = sheet.createRow(rowIndex++);
+            text(line, styles, 0, row.requirement().id());
+            text(line, styles, 1, "AC-" + row.number());
+            text(line, styles, 2, row.requirement().priority());
+            number(line, styles, 3, row.tests().size());
+            status(line, styles, CRITERIA_STATUS_COLUMN, row.status());
+            text(line, styles, CRITERIA_STATUS_COLUMN + 1, row.checkIds());
+        }
+        finish(sheet, CRITERIA_WIDTHS, rowIndex);
+    }
+
+    /**
+     * Creates a worksheet containing manual and exploratory checks.
+     *
+     * <p>Each row represents one manual check associated with an
+     * acceptance criterion and includes its requirement ID,
+     * criterion number, check ID, type, and reason.
+     *
+     * @param workbook target workbook
+     * @param styles cell styles used for formatting
+     * @param report traceability report containing manual check data
+     */
+    private static void manualChecksSheet(
+            final XSSFWorkbook workbook,
+            final Styles styles,
+            final TraceabilityReport report
+    ) {
+        final Sheet sheet = workbook.createSheet("Manual checks");
+        header(sheet, styles, "REQ", "AC", "Check ID", "Kind", "Reason");
+        int rowIndex = 1;
+        for (final CriterionCoverage row : report.criteria()) {
+            for (final ManualCriterion check : row.checks()) {
+                final Row line = sheet.createRow(rowIndex++);
+                text(line, styles, 0, check.requirement());
+                text(line, styles, 1, "AC-" + check.number());
+                text(line, styles, 2, check.checkId());
+                text(line, styles, 3, check.kind());
+                text(line, styles, 4, check.reason());
+            }
+        }
+        finish(sheet, CHECKS_WIDTHS, rowIndex);
+    }
+
+    /**
+     * Creates and formats the header row of a worksheet.
+     *
+     * <p>Each supplied title is written to a separate cell
+     * and assigned the configured header style.
+     *
+     * @param sheet target worksheet
+     * @param styles cell styles containing the header style
+     * @param titles column titles in display order
      */
     private static void header(
             final Sheet sheet,

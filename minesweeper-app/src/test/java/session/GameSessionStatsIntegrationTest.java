@@ -155,7 +155,7 @@ class GameSessionStatsIntegrationTest {
     @TmsLink("REQ-048")
     @Test
     @Story("Result persistence")
-    @DisplayName("Lost game is stored and survives application restart")
+    @DisplayName("REQ-041 AC-1, REQ-048 AC-2: Lost game is stored and survives application restart")
     @Description(
             "Verifies that losing a game stores one loss in the "
                     + "JSON statistics repository and that the result "
@@ -230,7 +230,7 @@ class GameSessionStatsIntegrationTest {
     @TmsLink("REQ-041")
     @Test
     @Story("Timeout statistics")
-    @DisplayName("Timeout is recorded as a game loss")
+    @DisplayName("REQ-041 AC-1: Timeout is recorded as a game loss")
     @Description(
             "Verifies that reaching the time limit changes the "
                     + "game state to TIMEOUT and records the result "
@@ -348,15 +348,11 @@ class GameSessionStatsIntegrationTest {
                 .isEqualTo(stats(1, 1, OptionalInt.of(7)));
     }
 
-    // Games that are not finished are not counted
-
-    /** Verifies that abandoning an unfinished game does not
-     * create a statistics file or store a result.
-     */
+    @TmsLink("REQ-006")
     @TmsLink("REQ-043")
     @Test
     @Story("Unfinished game handling")
-    @DisplayName("Abandoned unfinished game is not stored")
+    @DisplayName("REQ-006 AC-3, REQ-043 AC-2: Abandoned unfinished game is not stored")
     @Description(
             "Verifies that disposing an unfinished game session "
                     + "does not persist any result and does not "
@@ -432,7 +428,7 @@ class GameSessionStatsIntegrationTest {
     @TmsLink("REQ-042")
     @Test
     @Story("Random game statistics")
-    @DisplayName("Random game result is stored exactly once")
+    @DisplayName("AC-1: Random game result is stored exactly once")
     @Description(
             "Verifies that a game using RandomGameFactory is "
                     + "persisted exactly once after completion, "

@@ -30,9 +30,10 @@ class InMemoryStatsRepositoryResetTest {
     private final InMemoryStatsRepository repository =
             new InMemoryStatsRepository();
 
+    @TmsLink("REQ-063")
     @TmsLink("REQ-047")
     @Test
-    @DisplayName("Should clear statistics for every difficulty")
+    @DisplayName("REQ-047 AC-1, REQ-063 AC-1: Should clear statistics for every difficulty")
     @Story("Statistics reset")
     @Description(
             "Verifies that resetting the repository clears "

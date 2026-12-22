@@ -51,7 +51,7 @@ class InMemoryStatsRepositoryTest {
 
     @TmsLink("REQ-040")
     @Test
-    @DisplayName("Should set best time when recording the first win")
+    @DisplayName("AC-1: Should set best time when recording the first win")
     @Story("Win statistics")
     @Description(
             "Verifies that recording the first win increments "
@@ -71,7 +71,7 @@ class InMemoryStatsRepositoryTest {
 
     @TmsLink("REQ-040")
     @Test
-    @DisplayName("Should update best time only when improved")
+    @DisplayName("AC-2: Should update best time only when improved")
     @Story("Best completion time")
     @Description(
             "Verifies that a slower completion time does not replace "
@@ -95,7 +95,7 @@ class InMemoryStatsRepositoryTest {
 
     @TmsLink("REQ-040")
     @Test
-    @DisplayName("Should preserve best time when completion times are equal")
+    @DisplayName("AC-3: Should preserve best time when completion times are equal")
     @Story("Best completion time")
     @Description(
             "Verifies that recording another win with the same "
@@ -149,7 +149,7 @@ class InMemoryStatsRepositoryTest {
 
     @TmsLink("REQ-039")
     @Test
-    @DisplayName("Should maintain independent statistics for each difficulty")
+    @DisplayName("AC-3: Should maintain independent statistics for each difficulty")
     @Story("Difficulty statistics")
     @Description(
             "Verifies that wins and losses recorded for one difficulty "

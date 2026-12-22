@@ -98,7 +98,7 @@ class JsonStatsRepositoryResetTest {
     @TmsLink("REQ-047")
     @TmsLink("REQ-048")
     @Test
-    @DisplayName("Should persist reset results in the statistics file")
+    @DisplayName("REQ-047 AC-2, REQ-048 AC-2: Should persist reset results in the statistics file")
     @Story("Statistics persistence")
     @Description(
             "Verifies that resetting the repository is persisted "

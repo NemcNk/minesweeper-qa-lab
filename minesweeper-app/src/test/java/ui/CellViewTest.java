@@ -1,5 +1,6 @@
 package ui;
 
+import io.qameta.allure.TmsLink;
 import io.qameta.allure.*;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -222,7 +223,7 @@ class CellViewTest {
     @TmsLink("REQ-012")
     @TmsLink("REQ-056")
     @Test
-    @DisplayName("Should display all numbered cell contents")
+    @DisplayName("REQ-056 AC-2: Should display all numbered cell contents")
     @Story("Cell rendering")
     @Description("Verifies that all numbered cell contents from 1 to 8 "
             + "are displayed with their corresponding CSS styles.")
@@ -258,9 +259,10 @@ class CellViewTest {
         }
     }
 
+    @TmsLink("REQ-012")
     @TmsLink("REQ-056")
     @Test
-    @DisplayName("Should display empty opened cell without children")
+    @DisplayName("REQ-012 AC-2: Should display empty opened cell without children")
     @Story("Cell rendering")
     @Description("Verifies that an opened empty cell has the opened CSS style "
             + "and contains no child nodes.")

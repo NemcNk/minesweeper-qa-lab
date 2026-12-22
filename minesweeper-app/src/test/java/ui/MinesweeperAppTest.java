@@ -129,7 +129,7 @@ class MinesweeperAppTest extends ApplicationTest {
 
     @TmsLink("REQ-057")
     @Test
-    @DisplayName("Should disable window resizing")
+    @DisplayName("AC-1: Should disable window resizing")
     @Story("Window configuration")
     @Description(
             "Verifies that the application window cannot be resized."

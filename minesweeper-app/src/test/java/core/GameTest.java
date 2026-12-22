@@ -148,7 +148,7 @@ class GameTest {
     @TmsLink("REQ-012")
     @Test
     @Story("Cell opening")
-    @DisplayName("Should open only the clicked numbered cell")
+    @DisplayName("REQ-011 AC-1: Should open only the clicked numbered cell")
     @Description("Verifies that clicking a numbered cell opens only that cell without changing the game state.")
     void clickOnNumberOpensOnlyThatCell() {
         Game game = board3x3();
@@ -156,6 +156,8 @@ class GameTest {
         game.pressLeftButton(at(1, 1));
 
         assertThat(stateOf(game, 1, 1)).isEqualTo(CellState.OPENED);
+        assertThat(game.getCell(at(1, 1)).getContent())
+                .isEqualTo(CellContent.NUM1);
         assertThat(stateOf(game, 2, 2)).isEqualTo(CellState.CLOSED);
         assertThat(game.getState()).isEqualTo(GameState.PLAYING);
     }
@@ -192,12 +194,11 @@ class GameTest {
                 .isEqualTo(CellContent.BOMB);
     }
 
-    // loss
-
+    @TmsLink("REQ-011")
     @TmsLink("REQ-031")
     @Test
     @Story("Game completion")
-    @DisplayName("Should lose the game and mark the exploded cell when opening a bomb")
+    @DisplayName("REQ-011 AC-2, REQ-031 AC-1: Should lose the game and mark the exploded cell when opening a bomb")
     @Description("Verifies that opening a bomb causes a loss and marks the exploded cell.")
     void openingBombLosesAndMarksExplodedCell() {
         Game game = board2x2();
@@ -236,10 +237,11 @@ class GameTest {
                 .isEqualTo(CellState.OPENED);
     }
 
+    @TmsLink("REQ-034")
     @TmsLink("REQ-033")
     @Test
     @Story("Game completion")
-    @DisplayName("Should ignore clicks after the game is over")
+    @DisplayName("REQ-034 AC-2: Should ignore clicks after the game is over")
     @Description("Verifies that left and right clicks are ignored after the game has ended.")
     void clicksAreIgnoredAfterGameOver() {
         Game game = board2x2();
@@ -255,10 +257,11 @@ class GameTest {
         assertThat(stateOf(game, 0, 1)).isEqualTo(CellState.CLOSED);
     }
 
+    @TmsLink("REQ-008")
     @TmsLink("REQ-031")
     @Test
     @Story("Game completion")
-    @DisplayName("Should mark an incorrectly placed flag after losing")
+    @DisplayName("REQ-008 AC-3, REQ-031 AC-3: Should mark an incorrectly placed flag after losing")
     @Description("Verifies that an incorrectly placed flag is marked as WRONG_FLAG after losing the game.")
     void wrongFlagIsMarkedAfterLoss() {
         Game game = board2x2();
@@ -278,7 +281,7 @@ class GameTest {
     @Tag("Regression")
     @Issue("BUG-001")
     @Story("Game completion")
-    @DisplayName("Should preserve the remaining bomb count after losing")
+    @DisplayName("AC-4: Should preserve the remaining bomb count after losing")
     @Description("Verifies that revealing the board after losing does not change the remaining bomb counter."
     )
     void remainingBombsDoNotChangeAfterLoss() {
@@ -356,7 +359,7 @@ class GameTest {
     @TmsLink("REQ-021")
     @Test
     @Story("Flag management")
-    @DisplayName("Should toggle a flag and update the remaining bomb count")
+    @DisplayName("REQ-018 AC-1, REQ-021 AC-2: Should toggle a flag and update the remaining bomb count")
     @Description("Verifies that right-clicking a closed cell toggles its flag and updates the remaining bomb counter.")
     void rightClickTogglesFlag() {
         Game game = board3x3();
@@ -372,10 +375,11 @@ class GameTest {
         assertThat(game.getRemainingBombs()).isEqualTo(1);
     }
 
+    @TmsLink("REQ-021")
     @TmsLink("REQ-019")
     @Test
     @Story("Flag management")
-    @DisplayName("Should prevent placing more flags than the bomb count")
+    @DisplayName("REQ-019 AC-1, REQ-021 AC-3: Should prevent placing more flags than the bomb count")
     @Description("Verifies that the number of placed flags cannot exceed the total bomb count.")
     void flagsAreLimitedByBombCount() {
         Game game = board3x3();
@@ -390,7 +394,7 @@ class GameTest {
     @TmsLink("REQ-033")
     @Test
     @Story("Game completion")
-    @DisplayName("Should ignore all input after winning")
+    @DisplayName("AC-1: Should ignore all input after winning")
     @Description(
             "Verifies that left and right clicks do not modify "
                     + "the board after the player has won."
@@ -416,7 +420,7 @@ class GameTest {
     @TmsLink("REQ-016")
     @Test
     @Story("Flag management")
-    @DisplayName("Should ignore left clicks on flagged cells before the game starts")
+    @DisplayName("AC-2: Should ignore left clicks on flagged cells before the game starts")
     @Description("Verifies that clicking a flagged cell with the left button does not start the game.")
     void leftClickOnFlagIsIgnoredBeforeStart() {
         Game game = board3x3();
@@ -431,7 +435,7 @@ class GameTest {
     @TmsLink("REQ-016")
     @Test
     @Story("Flag management")
-    @DisplayName("Should ignore left clicks on flagged cells after the game starts")
+    @DisplayName("AC-1: Should ignore left clicks on flagged cells after the game starts")
     @Description("Verifies that clicking a flagged cell with the left button is ignored after the game starts.")
     void leftClickOnFlagIsIgnoredAfterStart() {
         Game game = board2x2();
@@ -449,7 +453,7 @@ class GameTest {
     @TmsLink("REQ-014")
     @Test
     @Story("Chord operation")
-    @DisplayName("Should open neighbours when the chord has matching flags")
+    @DisplayName("AC-1: Should open neighbours when the chord has matching flags")
     @Description("Verifies that chord activation with the correct number of flags opens neighbouring cells.")
     void chordWithMatchingFlagsOpensNeighbours() {
         Game game = board3x3();
@@ -465,7 +469,7 @@ class GameTest {
     @TmsLink("REQ-014")
     @Test
     @Story("Chord operation")
-    @DisplayName("Should do nothing when the chord has too few flags")
+    @DisplayName("AC-3: Should do nothing when the chord has too few flags")
     @Description("Verifies that chord activation does nothing when fewer flags than required are placed.")
     void chordWithTooFewFlagsDoesNothing() {
         Game game = board3x3();
@@ -481,7 +485,7 @@ class GameTest {
     @TmsLink("REQ-031")
     @Test
     @Story("Chord operation")
-    @DisplayName("Should lose the game when a chord opens a bomb due to a wrong flag")
+    @DisplayName("REQ-014 AC-2: Should lose the game when a chord opens a bomb due to a wrong flag")
     @Description("Verifies that chord activation with an incorrectly placed flag can open a bomb and cause a loss.")
     void chordWithWrongFlagOpensBombAndLoses() {
         Game game = board3x3();
@@ -496,7 +500,7 @@ class GameTest {
     @TmsLink("REQ-014")
     @Test
     @Story("Chord operation")
-    @DisplayName("Should do nothing when the chord has too many flags")
+    @DisplayName("AC-3: Should do nothing when the chord has too many flags")
     @Description("Verifies that chord activation does nothing when more flags than required are placed.")
     void chordWithTooManyFlagsDoesNothing() {
         Game game = TestBoards.game(
@@ -564,7 +568,7 @@ class GameTest {
     @TmsLink("REQ-013")
     @Test
     @Story("Cell opening")
-    @DisplayName("Should flood fill a large 24x24 empty board")
+    @DisplayName("AC-1, AC-2, AC-4: Should flood fill a large 24x24 empty board")
     @Description(
             "Verifies that flood fill correctly opens all safe cells "
                     + "on a large 24x24 board without stack overflow."
@@ -653,7 +657,7 @@ class GameTest {
     @TmsLink("REQ-030")
     @Test
     @Story("Game completion")
-    @DisplayName("Should win without placing any flags")
+    @DisplayName("AC-2: Should win without placing any flags")
     @Description("Verifies that opening all safe cells results in a win without requiring any flags.")
     void winsWithoutPlacingAnyFlags() {
 
@@ -719,7 +723,7 @@ class GameTest {
     @TmsLink("REQ-034")
     @Test
     @Story("Timeout handling")
-    @DisplayName("Should preserve the WON state after timeout")
+    @DisplayName("REQ-034 AC-1, AC-2: Should preserve the WON state after timeout")
     @Description("Verifies that a timeout occurring after winning does not change the WON state.")
     void timeoutAfterWinningDoesNotChangeState() {
         Game game = board3x3();
@@ -737,7 +741,7 @@ class GameTest {
     @TmsLink("REQ-034")
     @Test
     @Story("Timeout handling")
-    @DisplayName("Should preserve the LOST_BOMB state after timeout")
+    @DisplayName("REQ-034 AC-2: Should preserve the LOST_BOMB state after timeout")
     @Description("Verifies that a timeout occurring after losing does not change the LOST_BOMB state.")
     void timeoutAfterLosingDoesNotChangeState() {
         Game game = board2x2();

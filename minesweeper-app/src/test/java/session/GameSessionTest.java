@@ -174,7 +174,7 @@ class GameSessionTest {
 
     @TmsLink("REQ-023")
     @Test
-    @DisplayName("Should not start timer before first left click")
+    @DisplayName("AC-1: Should not start timer before first left click")
     @Story("Timer management")
     @Description(
             "Verifies that right-clicking and attempting to pause "
@@ -187,7 +187,7 @@ class GameSessionTest {
 
         session.rightClick(at(1, 0));
         session.togglePause();
-        ticker.tick(5);
+        ticker.tick(10);
 
         assertThat(ticker.isRunning()).isFalse();
         assertThat(session.isPaused()).isFalse();
@@ -217,7 +217,7 @@ class GameSessionTest {
 
     @TmsLink("REQ-024")
     @Test
-    @DisplayName("Should count down and report every second")
+    @DisplayName("AC-2: Should count down and report every second")
     @Story("Timer management")
     @Description(
             "Verifies that the remaining time decreases with each timer "
@@ -239,7 +239,7 @@ class GameSessionTest {
     @TmsLink("REQ-016")
     @TmsLink("REQ-023")
     @Test
-    @DisplayName("Should not start timer when clicking flagged cell")
+    @DisplayName("REQ-016 AC-2, REQ-023 AC-3: Should not start timer when clicking flagged cell")
     @Story("Timer management")
     @Description(
             "Verifies that clicking a flagged cell does not open it, "
@@ -262,7 +262,7 @@ class GameSessionTest {
     @TmsLink("REQ-016")
     @TmsLink("REQ-023")
     @Test
-    @DisplayName("Should start timer after removing flag and clicking cell")
+    @DisplayName("REQ-016 AC-3: Should start timer after removing flag and clicking cell")
     @Story("Timer management")
     @Description(
             "Verifies that removing a flag allows the first left click "
@@ -284,11 +284,12 @@ class GameSessionTest {
                 .containsOnlyOnce("pauseAvailable:true");
     }
 
+    @TmsLink("REQ-028")
     // Pause
 
     @TmsLink("REQ-027")
     @Test
-    @DisplayName("Should stop timer and block clicks while paused")
+    @DisplayName("REQ-027 AC-1, AC-3, REQ-028 AC-2, AC-3: Should stop timer and block clicks while paused")
     @Story("Pause management")
     @Description(
             "Verifies that pausing stops the timer and blocks board "
@@ -326,9 +327,10 @@ class GameSessionTest {
         assertThat(stateOf(session, 1, 0)).isEqualTo(CellState.OPENED);
     }
 
+    @TmsLink("REQ-033")
     @TmsLink("REQ-026")
     @Test
-    @DisplayName("Should make pause unavailable after game ends")
+    @DisplayName("REQ-026 AC-3, REQ-033 AC-2: Should make pause unavailable after game ends")
     @Story("Pause management")
     @Description(
             "Verifies that the pause functionality is unavailable "
@@ -352,7 +354,7 @@ class GameSessionTest {
     @TmsLink("REQ-017")
     @TmsLink("REQ-023")
     @Test
-    @DisplayName("Should place flag without starting timer")
+    @DisplayName("REQ-017 AC-1, AC-2: Should place flag without starting timer")
     @Story("Flag management")
     @Description(
             "Verifies that right-clicking a closed cell places a flag, "
@@ -371,13 +373,12 @@ class GameSessionTest {
         assertThat(ticker.isRunning()).isFalse();
     }
 
-    // Results
-
+    @TmsLink("REQ-031")
     @TmsLink("REQ-025")
     @TmsLink("REQ-041")
     @TmsLink("REQ-042")
     @Test
-    @DisplayName("Should record loss once and stop timer")
+    @DisplayName("REQ-031 AC-4: Should record loss once and stop timer")
     @Story("Game result handling")
     @Description(
             "Verifies that losing by opening a bomb records exactly "
@@ -455,10 +456,11 @@ class GameSessionTest {
         assertThat(ticker.isRunning()).isFalse();
     }
 
+    @TmsLink("REQ-029")
     @TmsLink("REQ-032")
     @TmsLink("REQ-041")
     @Test
-    @DisplayName("Should record timeout as loss")
+    @DisplayName("REQ-029 AC-3, REQ-032 AC-1: Should record timeout as loss")
     @Story("Game result handling")
     @Description(
             "Verifies that reaching the time limit changes the session "
@@ -521,7 +523,7 @@ class GameSessionTest {
 
     @TmsLink("REQ-005")
     @Test
-    @DisplayName("Should reset timer, board and pause on restart")
+    @DisplayName("AC-2: Should reset timer, board and pause on restart")
     @Story("Session restart")
     @Description(
             "Verifies that restarting a finished game restores the initial "
@@ -615,9 +617,10 @@ class GameSessionTest {
         assertThat(listener.events).contains("pause:false");
     }
 
+    @TmsLink("REQ-005")
     @TmsLink("REQ-043")
     @Test
-    @DisplayName("Should not record result when restarting unfinished game")
+    @DisplayName("REQ-005 AC-6, REQ-043 AC-1: Should not record result when restarting unfinished game")
     @Story("Session restart")
     @Description(
             "Verifies that restarting an unfinished game does not "
@@ -751,7 +754,7 @@ class GameSessionTest {
 
     @TmsLink("REQ-006")
     @Test
-    @DisplayName("Should stop timer and ignore input after disposal")
+    @DisplayName("AC-2: Should stop timer and ignore input after disposal")
     @Story("Session lifecycle")
     @Description(
             "Verifies that disposing a session stops its timer, "
@@ -780,7 +783,7 @@ class GameSessionTest {
 
     @TmsLink("REQ-053")
     @Test
-    @DisplayName("Should handle statistics repository failure")
+    @DisplayName("AC-1: Should handle statistics repository failure")
     @Story("Game result handling")
     @Description(
             "Verifies that a runtime exception thrown by the statistics "

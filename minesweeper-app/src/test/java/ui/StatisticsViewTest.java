@@ -219,7 +219,7 @@ class StatisticsViewTest extends ApplicationTest {
 
     @TmsLink("REQ-045")
     @Test
-    @DisplayName("Should display formatted best time")
+    @DisplayName("AC-2: Should display formatted best time")
     @Story("Statistics table")
     @Description(
             "Verifies that the best time is displayed "
@@ -240,7 +240,7 @@ class StatisticsViewTest extends ApplicationTest {
 
     @TmsLink("REQ-045")
     @Test
-    @DisplayName("Should display unavailable best time")
+    @DisplayName("AC-3: Should display unavailable best time")
     @Story("Statistics table")
     @Description(
             "Verifies that an unavailable best time "
@@ -328,7 +328,7 @@ class StatisticsViewTest extends ApplicationTest {
     @TmsLink("REQ-046")
     @TmsLink("REQ-047")
     @Test
-    @DisplayName("Should cancel statistics reset")
+    @DisplayName("REQ-047 AC-3: Should cancel statistics reset")
     @Story("Statistics reset")
     @Description(
             "Verifies that declining reset confirmation "

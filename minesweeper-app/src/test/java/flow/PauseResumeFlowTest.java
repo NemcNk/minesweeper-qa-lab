@@ -153,7 +153,7 @@ class PauseResumeFlowTest extends ApplicationTest {
 
     @TmsLink("REQ-027")
     @Test
-    @DisplayName("Should pause game successfully")
+    @DisplayName("AC-4: Should pause game successfully")
     @Story("Pause and resume")
     @Description(
             "Verifies that activating the pause button "
@@ -236,7 +236,7 @@ class PauseResumeFlowTest extends ApplicationTest {
 
     @TmsLink("REQ-028")
     @Test
-    @DisplayName("Should resume game successfully")
+    @DisplayName("AC-1: Should resume game successfully")
     @Story("Pause and resume")
     @Description(
             "Verifies that activating the Resume button "

@@ -1,5 +1,6 @@
 package ui;
 
+import io.qameta.allure.TmsLink;
 import core.FixedLayoutGameFactory;
 import io.qameta.allure.*;
 import javafx.scene.Scene;
@@ -259,7 +260,7 @@ class GameScreenTest extends ApplicationTest {
 
     @TmsLink("REQ-026")
     @Test
-    @DisplayName("Should update pause availability")
+    @DisplayName("AC-1, AC-2: Should update pause availability")
     @Story("Listener notifications")
     @Description(
             "Verifies that the pause button becomes enabled "
@@ -333,7 +334,7 @@ class GameScreenTest extends ApplicationTest {
     @TmsLink("REQ-031")
     @TmsLink("REQ-035")
     @Test
-    @DisplayName("Should show lost result after delay")
+    @DisplayName("REQ-035 AC-2: Should show lost result after delay")
     @Story("Result overlay")
     @Description(
             "Verifies that hitting a mine shows the GAME OVER overlay "
@@ -353,7 +354,7 @@ class GameScreenTest extends ApplicationTest {
     @TmsLink("REQ-030")
     @TmsLink("REQ-035")
     @Test
-    @DisplayName("Should show won result after delay")
+    @DisplayName("REQ-035 AC-1: Should show won result after delay")
     @Story("Result overlay")
     @Description(
             "Verifies that opening all safe cells shows the YOU WON! "
@@ -377,7 +378,7 @@ class GameScreenTest extends ApplicationTest {
     @TmsLink("REQ-032")
     @TmsLink("REQ-035")
     @Test
-    @DisplayName("Should show timeout result when time runs out")
+    @DisplayName("REQ-032 AC-3, REQ-035 AC-2: Should show timeout result when time runs out")
     @Story("Result overlay")
     @Description(
             "Verifies that running out of time shows the GAME OVER "

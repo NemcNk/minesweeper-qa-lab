@@ -104,17 +104,12 @@ class StatisticsResetFlowTest extends ApplicationTest {
         return lookup("#" + id).queryButton();
     }
 
-    /** Verifies that statistics from completed games
-     * are displayed correctly for every difficulty.
-     *
-     * <p>Checks the number of victories, defeats and the best
-     * completion time for EASY, MEDIUM and HARD difficulties.
-     */
+    @TmsLink("REQ-044")
     @TmsLink("REQ-040")
     @TmsLink("REQ-045")
     @Test
     @Story("Statistics display")
-    @DisplayName("Should display statistics from completed games")
+    @DisplayName("REQ-044 AC-1, REQ-045 AC-4: Should display statistics from completed games")
     @Description(
             "Verifies that wins, losses and the best completion "
                     + "time recorded in the repository are displayed "
@@ -169,7 +164,7 @@ class StatisticsResetFlowTest extends ApplicationTest {
     @TmsLink("REQ-047")
     @Test
     @Story("Statistics reset")
-    @DisplayName("Should clear statistics for all difficulties")
+    @DisplayName("AC-1: Should clear statistics for all difficulties")
     @Description(
             "Verifies that confirming a statistics reset removes "
                     + "all recorded wins, losses and best completion times."

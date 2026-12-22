@@ -102,7 +102,7 @@ class MainMenuViewTest extends ApplicationTest {
     @TmsLink("REQ-001")
     @TmsLink("REQ-054")
     @Test
-    @DisplayName("Should display difficulty information")
+    @DisplayName("REQ-054 AC-1: Should display difficulty information")
     @Story("Difficulty selection")
     @Description(
             "Verifies that each difficulty button displays "
@@ -140,7 +140,7 @@ class MainMenuViewTest extends ApplicationTest {
 
     @TmsLink("REQ-002")
     @Test
-    @DisplayName("Should select game difficulty")
+    @DisplayName("AC-2: Should select game difficulty")
     @Story("Difficulty selection")
     @Description(
             "Verifies that activating a difficulty button "
@@ -162,7 +162,7 @@ class MainMenuViewTest extends ApplicationTest {
 
     @TmsLink("REQ-002")
     @Test
-    @DisplayName("Should remove previous difficulty selection")
+    @DisplayName("AC-3: Should remove previous difficulty selection")
     @Story("Difficulty selection")
     @Description(
             "Verifies that activating another difficulty button "
@@ -247,7 +247,7 @@ class MainMenuViewTest extends ApplicationTest {
 
     @TmsLink("REQ-004")
     @Test
-    @DisplayName("Should not start game without selected difficulty")
+    @DisplayName("AC-1, AC-2: Should not start game without selected difficulty")
     @Story("Game initialization")
     @Description(
             "Verifies that activating the play button without selecting "
@@ -330,7 +330,7 @@ class MainMenuViewTest extends ApplicationTest {
     @TmsLink("REQ-003")
     @TmsLink("REQ-058")
     @Test
-    @DisplayName("Should start game with selected difficulty")
+    @DisplayName("REQ-058 AC-1: Should start game with selected difficulty")
     @Story("Game initialization")
     @Description(
             "Verifies that selecting a difficulty and activating "

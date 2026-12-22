@@ -528,7 +528,9 @@ jobs:
   # Built from the merged Allure results by the @TmsLink("REQ-xxx") links
   # (quality-tools, ci.traceability.TraceabilityMatrixGenerator).
   # Fails if a High-priority requirement has no tests and is not listed in
-  # docs/test-docs/manual-verification.json. It is a separate job, so a gap
+  # docs/test-docs/manual-verification.json, or if an acceptance criterion
+  # has no test and no test case in docs/test-docs/manual-criteria.md, or a
+  # criterion label in a test name is wrong. It is a separate job, so a gap
   # in the matrix never blocks publishing of the Allure report.
 
   traceability:
@@ -542,6 +544,7 @@ jobs:
     env:
       SRS_FILE: docs/requirements/SRS.md
       MANUAL_FILE: docs/test-docs/manual-verification.json
+      MANUAL_AC_FILE: docs/test-docs/manual-criteria.md
 
     steps:
       - name: Checkout
@@ -572,8 +575,10 @@ jobs:
             --srs "$SRS_FILE" \
             --results allure-results \
             --manual "$MANUAL_FILE" \
+            --manual-ac "$MANUAL_AC_FILE" \
             --out traceability \
-            --fail-on High
+            --fail-on High \
+            --fail-on-ac Low
 
       - name: Add matrix to the job summary
         if: always()

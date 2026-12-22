@@ -44,7 +44,7 @@ class ApplicationStartupSmokeTest extends RealAppTestBase {
     @TmsLink("REQ-054")
     @Test
     @Story("Application startup")
-    @DisplayName("Should show the main menu on startup")
+    @DisplayName("AC-3: Should show the main menu on startup")
     @Description("Verifies that the primary scene contains the main menu "
             + "with the play and statistics buttons.")
     void shouldShowMainMenuOnStartup() {

@@ -166,6 +166,7 @@ An unstable test is a defect of the test suite. It is investigated and fixed as 
 - The link between a requirement and a test is the `@TmsLink` annotation; Allure writes it into the result of the test.
 - The matrix is generated automatically on every CI run in Markdown and Excel form; it is not edited by hand.
 - Requirements that are verified without an automated test are listed with an explanation in the file docs/requirements/manual-verification.json.
+- Acceptance criteria that need a manual or exploratory check are listed as REQ/AC → TC ID in docs/test-docs/manual-criteria.md. The matrix shows every criterion as passed, failed, skipped, manual or not covered.
 - Tests without a requirement link are reviewed from time to time: a technical check is acceptable, a test that actually checks a requirement gets a link.
 
 ### 5.10 Maintaining the Tests

@@ -152,7 +152,7 @@ class DifficultyStatsTest {
 
     @TmsLink("REQ-039")
     @Test
-    @DisplayName("Should reject invalid constructor arguments")
+    @DisplayName("AC-1: Should reject invalid constructor arguments")
     @Story("Statistics validation")
     @Description(
             "Verifies that the DifficultyStats constructor rejects "
@@ -200,7 +200,7 @@ class DifficultyStatsTest {
 
     @TmsLink("REQ-039")
     @Test
-    @DisplayName("Should reject best time when wins counter is zero")
+    @DisplayName("AC-2: Should reject best time when wins counter is zero")
     @Story("Statistics validation")
     @Description(
             "Verifies that the constructor rejects statistics "

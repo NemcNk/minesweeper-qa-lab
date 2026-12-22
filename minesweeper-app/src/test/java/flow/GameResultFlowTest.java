@@ -1,5 +1,6 @@
 package flow;
 
+import io.qameta.allure.TmsLink;
 import core.FixedLayoutGameFactory;
 import io.qameta.allure.*;
 import javafx.scene.Scene;
@@ -338,21 +339,12 @@ class GameResultFlowTest extends ApplicationTest {
                 .matches("\\d{2}:\\d{2}");
     }
 
-    // Restart
-
-    /** Verifies that the game can be restarted after winning.
-     *
-     * <p>Checks that the session returns to the playing state,
-     * the game is not paused, the result overlay is hidden
-     * and the pause button is disabled.
-     *
-     * @throws InterruptedException if the waiting thread is interrupted
-     */
+    @TmsLink("REQ-026")
     @TmsLink("REQ-005")
     @TmsLink("REQ-037")
     @Test
     @Story("Game restart")
-    @DisplayName("Should restart game after victory")
+    @DisplayName("REQ-005 AC-3, REQ-026 AC-4, REQ-037 AC-1: Should restart game after victory")
     void shouldRestartGameAfterVictory()
             throws InterruptedException {
 
@@ -378,18 +370,12 @@ class GameResultFlowTest extends ApplicationTest {
                 .isTrue();
     }
 
-    /** Verifies that the game can be restarted after losing.
-     *
-     * <p>Checks that the session returns to the playing state,
-     * the result overlay is hidden and the pause button is disabled.
-     *
-     * @throws InterruptedException if the waiting thread is interrupted
-     */
+    @TmsLink("REQ-026")
     @TmsLink("REQ-005")
     @TmsLink("REQ-037")
     @Test
     @Story("Game restart")
-    @DisplayName("Should restart game after defeat")
+    @DisplayName("REQ-037 AC-1, REQ-026 AC-4: Should restart game after defeat")
     void shouldRestartGameAfterDefeat()
             throws InterruptedException {
 

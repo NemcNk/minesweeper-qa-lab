@@ -41,7 +41,7 @@ class RandomBombPlacementPropertyTest {
     @TmsLink("REQ-009")
     @Property(tries = 200)
     @Story("Bomb placement")
-    @Label("Should place the correct number of bombs")
+    @Label("AC-1, AC-2: Should place the correct number of bombs")
     @Description(
             "Verifies that bomb placement generates exactly the "
                     + "requested number of unique bomb coordinates, "

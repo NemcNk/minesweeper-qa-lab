@@ -26,6 +26,14 @@ public final class SrsParser {
             Pattern.MULTILINE
     );
 
+    /** An acceptance criterion line: {@code - AC-1: ...}. */
+    private static final Pattern CRITERION = Pattern.compile(
+            "^\\s*[-*]\\s+AC-(\\d+)\\s*:", Pattern.MULTILINE);
+
+    /** A heading that closes the block of a requirement. */
+    private static final Pattern SECTION = Pattern.compile(
+            "^#{1,3}\\s", Pattern.MULTILINE);
+
     /**
      * Prevents instantiation of this utility class.
      */
@@ -76,18 +84,42 @@ public final class SrsParser {
                     field(block, "Epic"),
                     field(block, "Type"),
                     field(block, "Priority"),
-                    field(block, "Source")
+                    field(block, "Source"),
+                    criteria(block)
             ));
         }
         return requirements;
     }
 
     /**
-     * Extracts the value of a {@code **Name:** value} field.
+     * Extracts acceptance criterion numbers from a requirement block.
+     *
+     * <p>Only the content preceding the next section is processed.
+     * Duplicate criterion numbers are removed while preserving
+     * their original order.
+     *
+     * @param block text of one requirement
+     * @return distinct acceptance criterion numbers
+     */
+    private static List<Integer> criteria(final String block) {
+        final Matcher end = SECTION.matcher(block);
+        final String own = end.find() ? block.substring(0, end.start()) : block;
+        return CRITERION.matcher(own).results()
+                .map(m -> Integer.valueOf(m.group(1)))
+                .distinct()
+                .toList();
+    }
+
+    /**
+     * Extracts the value of a named Markdown field in the format
+     * {@code **Name:** value}.
+     *
+     * <p>Matches the field name exactly. If the field is absent,
+     * an empty string is returned.
      *
      * @param block text of one requirement
      * @param name field name
-     * @return field value or an empty string if the field is absent
+     * @return trimmed field value or an empty string if the field is absent
      */
     private static String field(final String block, final String name) {
         final Matcher matcher = Pattern

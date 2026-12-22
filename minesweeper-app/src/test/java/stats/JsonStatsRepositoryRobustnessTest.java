@@ -391,7 +391,7 @@ class JsonStatsRepositoryRobustnessTest {
 
     @TmsLink("REQ-053")
     @Test
-    @DisplayName("Should log failed save without throwing exception")
+    @DisplayName("AC-2: Should log failed save without throwing exception")
     @Story("Statistics error handling")
     @Description(
             "Verifies that a filesystem failure during statistics "

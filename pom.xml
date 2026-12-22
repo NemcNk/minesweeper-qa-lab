@@ -45,7 +45,7 @@
 
         <!-- Reporting -->
         <allure.version>3.0.0</allure.version>
-        <allure-maven.version>3.2.0</allure-maven.version>
+        <allure-maven.version>3.2.1</allure-maven.version>
         <allure-report.version>3.17.0</allure-report.version>
         <poi.version>5.4.1</poi.version>
 

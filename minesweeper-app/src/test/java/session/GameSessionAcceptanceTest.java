@@ -110,6 +110,7 @@ class GameSessionAcceptanceTest {
 
     @TmsLink("REQ-021")
     @ParameterizedTest(name = "AC-1: MINES starts with the number of mines of the level [{0}]")
+    @DisplayName("AC-1: MINES starts with the number of mines of the level")
     @EnumSource(Difficulty.class)
     void minesStartAtLevelValue(Difficulty difficulty) {
         GameSession session = new GameSession(
@@ -134,6 +135,7 @@ class GameSessionAcceptanceTest {
 
     @TmsLink("REQ-025")
     @ParameterizedTest(name = "AC-1: TIME does not change after the game ends [{0}]")
+    @DisplayName("AC-1: TIME does not change after the game ends")
     @EnumSource(value = GameState.class, names = {"WON", "LOST_BOMB"})
     void timeFrozenAfterEnd(GameState outcome) {
         GameSession session = easy2x2();
@@ -221,6 +223,7 @@ class GameSessionAcceptanceTest {
 
     @TmsLink("REQ-059")
     @ParameterizedTest(name = "AC-1: all scenarios run without exceptions [{0}]")
+    @DisplayName("AC-1: all scenarios run without exceptions")
     @EnumSource(Difficulty.class)
     void fullScenariosOnEveryLevel(Difficulty difficulty) {
         JsonStatsRepository file =

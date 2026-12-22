@@ -88,6 +88,7 @@ class BoardRulesAcceptanceTest {
 
     @TmsLink("REQ-009")
     @ParameterizedTest(name = "AC-3: mines leave room for the safe area [{0}]")
+    @DisplayName("AC-3: mines leave room for the safe area")
     @EnumSource(Difficulty.class)
     void minesLeaveRoomForSafeArea(Difficulty difficulty) {
         assertThat(difficulty.getMines())
@@ -96,6 +97,7 @@ class BoardRulesAcceptanceTest {
 
     @TmsLink("REQ-009")
     @ParameterizedTest(name = "AC-4: 20 layouts are not all the same [{0}]")
+    @DisplayName("AC-4: 20 layouts are not all the same")
     @EnumSource(Difficulty.class)
     void layoutsDiffer(Difficulty difficulty) {
         Set<Set<Coord>> layouts = new HashSet<>();
@@ -109,6 +111,7 @@ class BoardRulesAcceptanceTest {
 
     @TmsLink("REQ-010")
     @ParameterizedTest(name = "AC-1, AC-2, AC-3: first move is safe and opens an empty cell [{0}]")
+    @DisplayName("AC-1, AC-2, AC-3: first move is safe and opens an empty cell")
     @EnumSource(Difficulty.class)
     void firstMoveIsSafe(Difficulty difficulty) {
         int last = difficulty.getSize() - 1;

@@ -378,6 +378,7 @@ class ScreenAcceptanceTest extends ApplicationTest {
     @TmsLink("REQ-003")
     @TmsLink("REQ-038")
     @ParameterizedTest(name = "REQ-003 AC-1, AC-2, AC-3, AC-4, AC-5, REQ-038 AC-1: new game screen [{0}]")
+    @DisplayName("REQ-003 AC-1, AC-2, AC-3, AC-4, AC-5, REQ-038 AC-1: new game screen")
     @EnumSource(Difficulty.class)
     void newGameScreen(Difficulty difficulty) throws TimeoutException {
         startGame(difficulty);
@@ -402,6 +403,7 @@ class ScreenAcceptanceTest extends ApplicationTest {
     @TmsLink("REQ-055")
     @TmsLink("REQ-057")
     @ParameterizedTest(name = "REQ-055 AC-1, REQ-057 AC-2: all elements fit the window [{0}]")
+    @DisplayName("REQ-055 AC-1, REQ-057 AC-2: all elements fit the window")
     @EnumSource(Difficulty.class)
     void allElementsFit(Difficulty difficulty) throws TimeoutException {
         startGame(difficulty);
@@ -482,6 +484,10 @@ class ScreenAcceptanceTest extends ApplicationTest {
         assertThat(sameFace(FaceButton.Face.PLAYING)).isTrue();
     }
 
+    /**
+     * Simulates a primary mouse click on the face button and waits
+     * for all pending JavaFX events to be processed.
+     */
     private void clickFace() {
         Node face = lookup("#" + UiIds.FACE_BUTTON).query();
         interact(() -> javafx.event.Event.fireEvent(face,

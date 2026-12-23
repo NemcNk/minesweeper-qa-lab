@@ -624,4 +624,83 @@ class GameScreenTest extends ApplicationTest {
             bestTime = Integer.MAX_VALUE;
         }
     }
+
+    // Ctrl-click (BUG-002)
+
+    /**
+     * Delivers a primary click with the Control key held, as if the
+     * application ran on the given operating system.
+     *
+     * @param osName value of the {@code os.name} system property
+     * @param x horizontal coordinate of the cell
+     * @param y vertical coordinate of the cell
+     */
+    private void ctrlClickCell(String osName, int x, int y) {
+        Node cell = lookup("#" + UiIds.cell(x, y)).query();
+        MouseEvent click = new MouseEvent(
+                MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0, MouseButton.PRIMARY, 1,
+                false, true, false, false,
+                true, false, false,
+                false, false, true, null
+        );
+        String previous = System.getProperty("os.name");
+        System.setProperty("os.name", osName);
+        try {
+            interact(() -> Event.fireEvent(cell, click));
+        } finally {
+            System.setProperty("os.name", previous);
+        }
+    }
+
+    /**
+     * Returns the state of a cell of the board.
+     *
+     * @param x horizontal coordinate
+     * @param y vertical coordinate
+     * @return current state of the cell
+     */
+    private CellState cellState(int x, int y) {
+        return session.getBoard().getCell(at(x, y)).getState();
+    }
+
+    /** Regression test for BUG-002: before the first move. */
+    @TmsLink("REQ-017")
+    @Test
+    @Tag("Regression")
+    @Issue("BUG-002")
+    @DisplayName("AC-1, AC-2: Ctrl-click on macOS flags a cell without starting the game")
+    void ctrlClickOnMacPlacesFlag() {
+        GameState before = session.getState();
+        int mines = session.getRemainingBombs();
+
+        ctrlClickCell("Mac OS X", 0, 0);
+
+        assertThat(cellState(0, 0)).isEqualTo(CellState.FLAGGED);
+        assertThat(session.getState()).isEqualTo(before);
+        assertThat(session.getRemainingBombs())
+                .isEqualTo(mines - 1);
+    }
+
+    /** Regression test for BUG-002: removing the flag. */
+    @TmsLink("REQ-018")
+    @Test
+    @Tag("Regression")
+    @Issue("BUG-002")
+    @DisplayName("AC-1: Ctrl-click on macOS removes a flag")
+    void ctrlClickOnMacRemovesFlag() {
+        ctrlClickCell("Mac OS X", 0, 0);
+
+        ctrlClickCell("Mac OS X", 0, 0);
+
+        assertThat(cellState(0, 0)).isEqualTo(CellState.CLOSED);
+    }
+
+    /** On other systems Ctrl-click stays an ordinary primary click. */
+    @Test
+    @DisplayName("Ctrl-click on Windows opens the cell as before")
+    void ctrlClickOnWindowsOpensCell() {
+        ctrlClickCell("Windows 11", 1, 1);
+
+        assertThat(cellState(1, 1)).isEqualTo(CellState.OPENED);
+    }
 }

@@ -30,13 +30,13 @@ New Easy game is started.
 
 ## TC-INPUT-002
 
-| Field | Value                  |
-|---|------------------------|
-| ID | TC-INPUT-002           |
-| Priority | Medium                 |
-| Type | Manual, Functional     |
-| Requirement | REQ-014 AC-1, AC-3     |
-| Description | hord with a real mouse |
+| Field | Value                   |
+|---|-------------------------|
+| ID | TC-INPUT-002            |
+| Priority | Medium                  |
+| Type | Manual, Functional      |
+| Requirement | REQ-014 AC-1, AC-3      |
+| Description | Сhord with a real mouse |
 
 **Preconditions**
 

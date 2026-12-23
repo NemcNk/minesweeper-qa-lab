@@ -164,11 +164,25 @@ public final class GameScreen extends StackPane {
      * @param event mouse event containing the pressed button
      */
     private void handleClick(Coord coord, MouseEvent event) {
-        if (event.getButton() == MouseButton.PRIMARY) {
-            session.leftClick(coord);
-        } else if (event.getButton() == MouseButton.SECONDARY) {
+        if (event.getButton() == MouseButton.SECONDARY
+                || isMacControlClick(event)) {
             session.rightClick(coord);
+        } else if (event.getButton() == MouseButton.PRIMARY) {
+            session.leftClick(coord);
         }
+    }
+
+    /** Tells whether the click is the macOS equivalent of a right click.
+     * JavaFX reports Ctrl-click on macOS as a primary button click with
+     * the Control key held.
+     *
+     * @param event mouse event of the click
+     * @return true for Ctrl-click on macOS
+     */
+    private static boolean isMacControlClick(MouseEvent event) {
+        return event.getButton() == MouseButton.PRIMARY
+                && event.isControlDown()
+                && System.getProperty("os.name", "").startsWith("Mac");
     }
 
     // Handles updates received from the game session.

@@ -75,6 +75,7 @@ jobs:
             --type app-image \
             --name Minesweeper \
             --app-version 1.2.0 \
+            --icon packaging/Minesweeper.icns \
             --module-path "$APP_DIR/target/classes:$APP_DIR/target/mods" \
             --module "minesweeper/app.Main" \
             --dest dist \

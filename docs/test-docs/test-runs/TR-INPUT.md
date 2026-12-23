@@ -20,12 +20,12 @@
 | Right-click a closed cell                                                         | The first click places a flag and MINES decreases by 1                                        | The first click places a flag successfully                    | Passed |
 | Right-click the same cell again                                                   | The second click removes it and MINES increases by 1                                          | The first click removes a flag successfully                   | Passed |
 | Right-click a closed cell + Right-click the same cell again                       | Time does not start before the first opened cell                                              | As expected, time does not start before the first opened cell | Passed |
-| Repeat with the alternative secondary click of the system (trackpad, Ctrl-click)  | The alternative secondary click (trackpad, Ctrl-click) places a flag and MINES decreases by 1 | The flag is not placed, the game starts instead.              | Failed |
+| Repeat with the alternative secondary click of the system (trackpad, Ctrl-click)  | The alternative secondary click (trackpad, Ctrl-click) places a flag and MINES decreases by 1 | The flag is successfully placed and MINES decreases by 1      | Passed |
 
 ***Overall Actual Result***
-Instead of placing a flag using the alternative second-click method (trackpad or Ctrl + right-click), the game starts.
+The alternative secondary click method (trackpad, Ctrl-click) now works as expected. The flag is successfully placed, and the MINES counter decreases by 1. The previously reported defect (BUG-002) has been fixed and successfully verified during regression testing.
 **Evidence**: N/A <br>
-**Defect ID**: BUG-002 
+**Defect ID**: [BUG-002](/docs/issues/bugs/BUG-002.md) (Fixed 2026-12-23, `CI #138 Pull request #61`)
 
 ## TR-INPUT-002
 

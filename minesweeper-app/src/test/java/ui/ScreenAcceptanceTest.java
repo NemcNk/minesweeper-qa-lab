@@ -173,8 +173,13 @@ class ScreenAcceptanceTest extends ApplicationTest {
     private void startGame(Difficulty difficulty) throws TimeoutException {
         fire(UiIds.difficultyButton(difficulty));
         fire(UiIds.PLAY_BUTTON);
-        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS,
-                () -> present(UiIds.GAME_SCREEN));
+        // look for the screen on the JavaFX thread: reading the scene graph
+        // from another thread while a large board is added is not safe
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> {
+            AtomicBoolean shown = new AtomicBoolean();
+            interact(() -> shown.set(present(UiIds.GAME_SCREEN)));
+            return shown.get();
+        });
         WaitForAsyncUtils.waitForFxEvents();
     }
 
@@ -485,8 +490,12 @@ class ScreenAcceptanceTest extends ApplicationTest {
     }
 
     /**
-     * Simulates a primary mouse click on the face button and waits
-     * for all pending JavaFX events to be processed.
+     * Simulates a left mouse click on the Face button.
+     * <p>
+     * Locates the UI element using its {@link UiIds#FACE_BUTTON} identifier,
+     * fires a {@link javafx.scene.input.MouseEvent#MOUSE_CLICKED} event
+     * on it, and waits for all pending JavaFX events to be processed.
+     * </p>
      */
     private void clickFace() {
         Node face = lookup("#" + UiIds.FACE_BUTTON).query();

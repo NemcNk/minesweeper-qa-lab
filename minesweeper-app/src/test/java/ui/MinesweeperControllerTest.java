@@ -7,6 +7,8 @@ import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import io.qameta.allure.TmsLink;
+import javafx.stage.Screen;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Button;
 import javafx.stage.Stage;
 import model.Difficulty;
@@ -127,8 +129,14 @@ class MinesweeperControllerTest extends ApplicationTest {
     )
     void configuresInitialWindowDimensions() {
 
-        assertThat(stage.getWidth()).isEqualTo(420);
-        assertThat(stage.getHeight()).isEqualTo(850);
+        // the window never exceeds the screen: CI runners can have
+        // a screen that is only 768 pixels high
+        Rectangle2D area = Screen.getPrimary().getVisualBounds();
+
+        assertThat(stage.getWidth())
+                .isEqualTo(Math.min(420, area.getWidth()));
+        assertThat(stage.getHeight())
+                .isEqualTo(Math.min(850, area.getHeight()));
     }
 
     @TmsLink("REQ-044")

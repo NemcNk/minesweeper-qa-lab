@@ -5,12 +5,12 @@ them directly from this file. Edit the code blocks, not images.
 
 The document goes from the outside in. Each diagram answers one question:
 
-| Diagram | Question it answers |
-|---------|---------------------|
-| [Modules and subordination](#modules-and-subordination) | Who owns what in the repository, and who depends on whom? |
-| [Quality pipeline](#quality-pipeline) | How code turns into reports, badges and an application artifact? |
-| [Package dependencies](#package-dependencies) | How is the application split into layers? |
-| [Runtime ownership and control](#runtime-ownership-and-control) | Who creates and calls whom while the game runs? |
+| Diagram                                                         | Question it answers                                              |
+|-----------------------------------------------------------------|------------------------------------------------------------------|
+| [Modules and subordination](#modules-and-subordination)         | Who owns what in the repository, and who depends on whom?        |
+| [Quality pipeline](#quality-pipeline)                           | How code turns into reports, badges and an application artifact? |
+| [Package dependencies](#package-dependencies)                   | How is the application split into layers?                        |
+| [Runtime ownership and control](#runtime-ownership-and-control) | Who creates and calls whom while the game runs?                  |
 
 ## Modules and subordination
 
@@ -56,11 +56,11 @@ flowchart TB
     class BADGES,ALLURE,JAR out
 ```
 
-| Module | Responsibility | Depends on | Shipped |
-|--------|----------------|------------|---------|
-| Parent POM | Versions, plugin configuration, shared `config/` | none | no |
-| `minesweeper-app` | The game and its tests | JavaFX, Jackson (runtime); JUnit, AssertJ, Mockito, jqwik, TestFX (tests) | yes |
-| `quality-tools` | Badge generators and their tests | test libraries only; reads app reports as files | no |
+| Module            | Responsibility                                   | Depends on                                                                | Shipped  |
+|-------------------|--------------------------------------------------|---------------------------------------------------------------------------|----------|
+| Parent POM        | Versions, plugin configuration, shared `config/` | none                                                                      | no       |
+| `minesweeper-app` | The game and its tests                           | JavaFX, Jackson (runtime); JUnit, AssertJ, Mockito, jqwik, TestFX (tests) | yes      |
+| `quality-tools`   | Badge generators and their tests                 | test libraries only; reads app reports as files                           | no       |
 
 The application never depends on `quality-tools`, and `quality-tools` has no
 code dependency on the application. Either module can be built and tested alone.
@@ -186,10 +186,10 @@ flowchart TB
 
 ## Test seams
 
-| Seam | Purpose |
-|------|---------|
-| `BombPlacement` | Fixed bomb layouts in tests |
-| `BoardReader` | Read-only board view for the UI |
-| `Ticker` / `ManualTicker` | Deterministic timer tests |
-| `StatsRepository` | In-memory or JSON statistics storage |
-| `GameEventListener` | Observing game events (logging, tests) |
+| Seam                      | Purpose                                |
+|---------------------------|----------------------------------------|
+| `BombPlacement`           | Fixed bomb layouts in tests            |
+| `BoardReader`             | Read-only board view for the UI        |
+| `Ticker` / `ManualTicker` | Deterministic timer tests              |
+| `StatsRepository`         | In-memory or JSON statistics storage   |
+| `GameEventListener`       | Observing game events (logging, tests) |

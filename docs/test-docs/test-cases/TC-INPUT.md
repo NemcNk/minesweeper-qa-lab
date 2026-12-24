@@ -4,12 +4,12 @@ Area of manual checks: MC-03 (Test Strategy, section 6.2). Results are recorded 
 
 ## TC-INPUT-001
 
-| Field | Value |
-|---|---|
-| ID | TC-INPUT-001 |
-| Priority | High |
-| Type | Manual, Functional |
-| Requirement | REQ-017, REQ-018, REQ-021 |
+| Field       | Value                                               |
+|-------------|-----------------------------------------------------|
+| ID          | TC-INPUT-001                                        |
+| Priority    | High                                                |
+| Type        | Manual, Functional                                  |
+| Requirement | REQ-017, REQ-018, REQ-021                           |
 | Description | Flag placing and removing with the secondary button |
 
 **Preconditions**
@@ -30,11 +30,11 @@ New Easy game is started.
 
 ## TC-INPUT-002
 
-| Field | Value                   |
-|---|-------------------------|
-| ID | TC-INPUT-002            |
-| Priority | Medium                  |
-| Type | Manual, Functional      |
+| Field       | Value                   |
+|-------------|-------------------------|
+| ID          | TC-INPUT-002            |
+| Priority    | Medium                  |
+| Type        | Manual, Functional      |
 | Requirement | REQ-014 AC-1, AC-3      |
 | Description | Сhord with a real mouse |
 
@@ -55,12 +55,12 @@ Easy game is started and the first cell is opened; the game is active
 
 ## TC-INPUT-003
 
-| Field | Value                  |
-|---|------------------------|
-| ID | TC-INPUT-003           |
-| Priority | Medium                 |
-| Type | Manual, Negative       |
-| Requirement | REQ-011, REQ-019, REQ-033     |
+| Field       | Value                                         |
+|-------------|-----------------------------------------------|
+| ID          | TC-INPUT-003                                  |
+| Priority    | Medium                                        |
+| Type        | Manual, Negative                              |
+| Requirement | REQ-011, REQ-019, REQ-033                     |
 | Description | Rapid and double clicks do not break the game |
 
 **Preconditions**

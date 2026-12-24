@@ -311,8 +311,8 @@ Or launch app.Main from your IDE.
 
 ## Project Documentation
 
-* **Defect Reports** — Known and fixed defects, including their descriptions and resolutions, are documented in: [`docs/qa/bugs`](docs/qa/bugs).
-* **Technical Dept** - Identified technical debt items, including their descriptions, impact, and proposed improvements, are documented in:[`docs/qa/technical-debt`](docs/qa/technical-debt).
+* **Defect Reports** — Known and fixed defects, including their descriptions and resolutions, are documented in: [`docs/issues/bugs`](docs/issues/bugs).
+* **Technical Dept** - Identified technical debt items, including their descriptions, impact, and proposed improvements, are documented in:[`docs/issues/technical-debt`](docs/issues/technical-debt).
 
 **Project:** Minesweeper — QA Lab
 

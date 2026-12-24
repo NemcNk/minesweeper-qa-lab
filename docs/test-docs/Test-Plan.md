@@ -22,7 +22,7 @@ This document defines what is tested in the Minesweeper QA Lab project, how, wit
 - BRD 2.0 — quality objectives (section 5), success criteria SC-01 – SC-08.
 - URD 2.0 — user requirements.
 - SRS 2.0 — 66 software requirements with acceptance criteria (AC), product acceptance criteria PA-01 – PA-05.
-- Defect and technical debt records (the docs/qa directory of the repository).
+- Defect and technical debt records (the [docs/issues](/docs/issues) directory of the repository).
 
 ### 1.3 Definitions
 

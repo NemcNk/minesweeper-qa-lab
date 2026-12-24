@@ -4,12 +4,12 @@ Area of manual checks: MC-01, MC-07 (Test Strategy, section 6.2). Results are re
 
 ## TC-REL-001
 
-| Field | Value                                         |
-|---|-----------------------------------------------|
-| ID | TC-REL-001                                    |
-| Priority | High                                          |
-| Type | Manual, Smoke                                 |
-| Requirement | REQ-054 AC-3, REQ-003                     |
+| Field       | Value                                              |
+|-------------|----------------------------------------------------|
+| ID          | TC-REL-001                                         |
+| Priority    | High                                               |
+| Type        | Manual, Smoke                                      |
+| Requirement | REQ-054 AC-3, REQ-003                              |
 | Description | Built application starts and a game can be started |
 
 **Preconditions**
@@ -31,12 +31,12 @@ Physical computer; the built application (not an IDE run)
 
 ## TC-REL-002
 
-| Field | Value                                              |
-|---|----------------------------------------------------|
-| ID | TC-REL-002                                         |
-| Priority | High                                               |
-| Type | Manual, Emd-to-end                                 |
-| Requirement | REQ-035, REQ-036, REQ-048 AC-1                             |
+| Field       | Value                                                        |
+|-------------|--------------------------------------------------------------|
+| ID          | TC-REL-002                                                   |
+| Priority    | High                                                         |
+| Type        | Manual, Emd-to-end                                           |
+| Requirement | REQ-035, REQ-036, REQ-048 AC-1                               |
 | Description | Win screen and statistics after a restart of the application |
 
 **Preconditions**
@@ -58,12 +58,12 @@ Application is started; current values of Easy statistics are written down
 
 ## TC-REL-003
 
-| Field | Value                                                        |
-|---|--------------------------------------------------------------|
-| ID | TC-REL-003                                                   |
-| Priority | High                                                         |
-| Type | Manual, Functional                                           |
-| Requirement | REQ-031, REQ-035, REQ-037, REQ-005                               |
+| Field       | Value                                     |
+|-------------|-------------------------------------------|
+| ID          | TC-REL-003                                |
+| Priority    | High                                      |
+| Type        | Manual, Functional                        |
+| Requirement | REQ-031, REQ-035, REQ-037, REQ-005        |
 | Description | Loss by a mine and the «Try Again» button |
 
 **Preconditions**
@@ -83,12 +83,12 @@ Easy game is started and the first cell is opened; the game is active
 
 ## TC-REL-004
 
-| Field | Value                                     |
-|---|-------------------------------------------|
-| ID | TC-REL-004                                |
-| Priority | High                                      |
-| Type | Manual, Stability                         |
-| Requirement | REQ-059 AC-1        |
+| Field       | Value                                             |
+|-------------|---------------------------------------------------|
+| ID          | TC-REL-004                                        |
+| Priority    | High                                              |
+| Type        | Manual, Stability                                 |
+| Requirement | REQ-059 AC-1                                      |
 | Description | Long session with repeated restarts on all levels |
 
 **Preconditions**
@@ -110,12 +110,12 @@ Application is started from a terminal so that log output is visible
 
 ## TC-REL-005
 
-| Field | Value                                             |
-|---|---------------------------------------------------|
-| ID | TC-REL-005                                        |
-| Priority | Medium                                            |
-| Type | Manual, Performance                               |
-| Requirement | REQ-060 AC-1                                      |
+| Field       | Value                                                 |
+|-------------|-------------------------------------------------------|
+| ID          | TC-REL-005                                            |
+| Priority    | Medium                                                |
+| Type        | Manual, Performance                                   |
+| Requirement | REQ-060 AC-1                                          |
 | Description | Response time of the largest opening on the God level |
 
 **Preconditions**
@@ -136,11 +136,11 @@ Physical computer; screen recording tool is available
 
 ## TC-REL-006
 
-| Field | Value                                                 |
-|---|-------------------------------------------------------|
-| ID | TC-REL-006                                            |
-| Priority | Low                                                   |
-| Type | Manual, Maintainability                               |
+| Field       | Value                                                 |
+|-------------|-------------------------------------------------------|
+| ID          | TC-REL-006                                            |
+| Priority    | Low                                                   |
+| Type        | Manual, Maintainability                               |
 | Requirement | REQ-065 AC-1                                          |
 | Description | A new level appears in the menu and in the statistics |
 

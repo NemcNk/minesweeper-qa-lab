@@ -9,7 +9,7 @@
 | Execution Date   | 2026-12-23                                                     |
 | Tester           | `NemcNk`                                                       |
 | Requirements     | REQ-017, REQ-018, REQ-021                                      |
-| Build            | 2.0                                                            |
+| Build            | 1.2.0                                                          |
 | Environment      | Local                                                          |
 | Operating system | macOS, 15.3                                                    |
 
@@ -37,7 +37,7 @@ The alternative secondary click method (trackpad, Ctrl-click) now works as expec
 | Execution Date   | 2026-12-23                                    |
 | Tester           | `NemcNk`                                      |
 | Requirements     | REQ-014 AC-1, AC-3                            |
-| Build            | 2.0                                           |
+| Build            | 1.2.0                                         |
 | Environment      | Local                                         |
 | Operating system | macOS, 15.3                                   |
 
@@ -69,7 +69,7 @@ The chord functionality works as expected when using a real mouse. Left-clicking
 | Execution Date   | 2026-12-23                                                |
 | Tester           | `NemcNk`                                                  |
 | Requirements     | REQ-011, REQ-019, REQ-033                                 |
-| Build            | 2.0                                                       |
+| Build            | 1.2.0                                                     |
 | Environment      | Local                                                     |
 | Operating system | macOS, 15.3                                               |
 

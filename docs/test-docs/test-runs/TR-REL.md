@@ -9,13 +9,13 @@
 | Execution Date   | 2026-12-24                                                    |
 | Tester           | `NemcNk`                                                      |
 | Requirements     | REQ-003, REQ-054 AC-3                                         |
-| Build            | 2.0                                                           |
+| Build            | 1.2.0                                                         |
 | Environment      | Local                                                         |
 | Operating system | macOS, 15.3                                                   |
 
 **Preconditions**
 
-* Physical macOS computer
+* Application is installed on a physical computer
 * The built application (not an IDE run)
 
 **Execution Results**
@@ -42,13 +42,13 @@ The application launches successfully, and the main menu, difficulty selection, 
 | Execution Date   | 2026-12-24                                                          |
 | Tester           | `NemcNk`                                                            |
 | Requirements     | REQ-035, REQ-036, REQ-048 AC-1                                      |
-| Build            | 2.0                                                                 |
+| Build            | 1.2.0                                                               |
 | Environment      | Local                                                               |
 | Operating system | macOS, 15.3                                                         |
 
 **Preconditions**
 
-* Application is installed and launched on a physical computer
+* Application is installed on a physical computer
 * Application is started
 * Current values of Easy statistics are written down
 
@@ -78,12 +78,13 @@ All tested functionalities behave as expected.
 | Execution Date   | 2026-12-24                                       |
 | Tester           | `NemcNk`                                         |
 | Requirements     | REQ-005, REQ-031, REQ-035, REQ-037               |
-| Build            | 2.0                                              |
+| Build            | 1.2.0                                            |
 | Environment      | Local                                            |
 | Operating system | macOS, 15.3                                      |
 
 **Preconditions**
 
+* Application is installed on a physical computer
 * Easy game is started and the first cell is opened
 * The game is active
 
@@ -113,7 +114,7 @@ All tested functionalities work without errors.
 | Execution Date   | 2026-12-24                                               |
 | Tester           | `NemcNk`                                                 |
 | Requirements     | REQ-059 AC-1                                             |
-| Build            | 2.0                                                      |
+| Build            | 1.2.0                                                    |
 | Environment      | Local                                                    |
 | Operating system | macOS, 15.3                                              |
 
@@ -141,16 +142,16 @@ All tested functionalities operate successfully, and no critical stability issue
 
 ## TR-REL-005
 
-| Field            | Value                                                        |
-|------------------|--------------------------------------------------------------|
-| TR-REL ID        | TR-REL-005                                                   |
+| Field            | Value                                                       |
+|------------------|-------------------------------------------------------------|
+| TR-REL ID        | TR-REL-005                                                  |
 | Test case        | Verify response time of the largest opening on the God level |
-| Execution Date   | 2026-12-24                                                   |
-| Tester           | `NemcNk`                                                     |
-| Requirements     | REQ-060 AC-1                                                 |
-| Build            | 2.0                                                          |
-| Environment      | Local                                                        |
-| Operating system | macOS, 15.3                                                  |
+| Execution Date   | 2026-12-24                                                  |
+| Tester           | `NemcNk`                                                    |
+| Requirements     | REQ-060 AC-1                                                |
+| Build            | 1.2.0                                                       |
+| Environment      | Local                                                       |
+| Operating system | macOS, 15.3                                                 |
 
 **Preconditions**
 
@@ -184,7 +185,7 @@ All tested functionalities operate as expected
 | Execution Date   | 2026-12-24                                                   |
 | Tester           | `NemcNk`                                                     |
 | Requirements     | REQ-065 AC-1                                                 |
-| Build            | 2.0                                                          |
+| Build            | 1.2.0                                                        |
 | Environment      | Local                                                        |
 | Operating system | macOS, 15.3                                                  |
 

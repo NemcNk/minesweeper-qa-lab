@@ -146,3 +146,77 @@ The previously reported defect (BUG-003) has been fixed and successfully verifie
 
 **Evidence**: [TR-STATS-004](/docs/test-docs/test-runs/evidence/TR-STATS/TR-STATS-004.gif)  <br>
 **Defect ID**: [BUG-003](/docs/issues/bugs/BUG-003.md) (Fixed 2026-12-25, `CI #145 Pull request #64`)
+
+## TR-STATS-005
+
+| Field            | Value                                                |
+|------------------|------------------------------------------------------|
+| TR-STATS ID      | TR-STATS-005                                         |
+| Test case        | Verify unsupported format version is not overwritten |
+| Execution Date   | 2026-12-25                                           |
+| Tester           | `NemcNk`                                             |
+| Requirements     | REQ-052 AC-1, AC-2                                   |
+| Build            | 1.2.0                                                |
+| Environment      | Local                                                |
+| Operating system | macOS, 15.3                                          |
+
+**Preconditions**
+
+* Application is installed on a physical computer
+* Application is closed.
+* `statistics.json` contains `"version": 2` (an unsupported format version).
+* A copy of the original statistics.json file is kept for comparison.
+
+**Execution Results**
+
+| Steps to reproduce                                               | Expected Result                                                       | Actual Result                                                                                         | Status |
+|------------------------------------------------------------------|-----------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|--------|
+| Start the application and open «View Statistics»                 | The application starts without crashing and displays zero statistics  | The application started successfully without crashing and displayed zero statistics for all levels    | Passed |
+| Finish one game and close the application                        | The game finishes normally, and the application closes without errors | The game was completed successfully, and the application closed normally                              | Passed |
+| Compare the contents of `statistics.json` with the original copy | The content of `statistics.json` remains unchanged                    | The contents of `statistics.json` matched the original copy. No changes or overwriting were detected  | Passed |
+
+***Overall Actual Result*** <br>
+The application correctly handled the unsupported statistics file format version. It started without crashing and displayed zero statistics for all levels. <br>
+After completing a game and closing the application, the contents of statistics.json remained unchanged and matched the original backup. <br>
+All test steps passed successfully.
+
+**Evidence**: [TR-STATS-005](/docs/test-docs/test-runs/evidence/TR-STATS/TR-STATS-005.gif)  <br>
+**Defect ID**: N/A
+
+## TR-STATS-006
+
+| Field            | Value                                               |
+|------------------|-----------------------------------------------------|
+| TR-STATS ID      | TR-STATS-006                                        |
+| Test case        | Verify statistics work without a network connection |
+| Execution Date   | 2026-12-25                                          |
+| Tester           | `NemcNk`                                            |
+| Requirements     | REQ-048 AC-3                                        |
+| Build            | 1.2.0                                               |
+| Environment      | Local                                               |
+| Operating system | macOS, 15.3                                         |
+
+**Preconditions**
+
+* Application is installed on a physical computer
+* Application is closed
+* All network connections of the computer are switched off
+
+**Execution Results**
+
+| Steps to reproduce                                               | Expected Result                              | Actual Result                                                                                          | Status |
+|------------------------------------------------------------------|----------------------------------------------|--------------------------------------------------------------------------------------------------------|--------|
+| Start the application and open «View Statistics»                 | All levels show 0, 0 and «—»                 | The application started successfully without an internet connection. All levels displayed 0, 0 and «—» | Passed |
+| Finish one Easy game                                             | The Easy game ended                          | The Easy game was completed successfully, and the result screen was displayed                          | Passed |
+| Close the application, start it again and open «View Statistics» | The finished game is shown after the restart | After restarting the application, the completed Easy game was correctly reflected in the statistics    | Passed |
+| Press «Reset Statistics» and confirm                             | After the reset all levels show 0, 0 and «—» | The statistics were successfully reset. All levels displayed 0, 0 and «—»                              | Passed |
+
+***Overall Actual Result*** <br>
+The application correctly handled statistics storage and reset operations without an internet connection on a physical macOS computer. <br>
+Initially, all levels displayed zero statistics. After completing an Easy game, the result was successfully saved and remained available after restarting the application. <br>
+The «Reset Statistics» function also worked correctly, clearing all statistics and restoring the initial values. <br>
+All expected results were achieved. Statistics were saved, preserved after application restart, and successfully reset without requiring an internet connection. <br>
+All test steps passed successfully.
+
+**Evidence**: N/A <br>
+**Defect ID**: N/A

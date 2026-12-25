@@ -14,7 +14,7 @@ Area of manual checks: MC-02, MC-05 (Test Strategy, section 6.2). Results are re
 
 **Preconditions**
 
-* Application is installed and launched on a physical computer
+* Application is installed on a physical computer
 * Screen resolution is recorded
 * Display scaling can be changed
 * All five game levels are available
@@ -22,22 +22,16 @@ Area of manual checks: MC-02, MC-05 (Test Strategy, section 6.2). Results are re
 
 **Test Data**
 
-* Display scaling: 100%, 125%, 150% 
-* Game levels: Beginner, Easy, Medium, Hard, God
+* Display modes: macOS (default, one step towards «Larger Text», «Larger Text»), Windows (100%, 125%, 150%)
+* Game levels: Easy, Medium, Hard, Expert, God
 
 **Steps to reproduce**
 
-1. Set display scaling to 100%
+1. Set the first display mode and write down the resolution
 2. Restart the application
-3. Start a new game on Beginner level
-4. Check that all board cells, counters and buttons are fully visible
-5. Repeat steps 3–4 for Easy, Medium, Hard and God levels
-6. Set display scaling to 125%
-7. Restart the application
-8. Repeat the checks for all five levels
-9. Set display scaling to 150%
-10. Restart the application
-11. Repeat the checks for all five levels
+3. Check that all elements of the main menu and the statistics screen are fully visible.
+4. Start a game on each level and check the cells, counters and buttons.
+5. Repeat steps 1–4 for the other display modes.
 
 **Expected result**
 

@@ -2,6 +2,7 @@ package stats;
 
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
+import io.qameta.allure.Issue;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
@@ -16,6 +17,8 @@ import model.Difficulty;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -57,5 +60,67 @@ class JsonStatsPartialDataAcceptanceTest {
         assertThat(repository.get(Difficulty.EXPERT).bestTimeSeconds()).hasValue(30);
         assertThat(repository.get(Difficulty.GOD).wins()).isEqualTo(7);
         assertThat(repository.get(Difficulty.HARD)).isEqualTo(DifficultyStats.EMPTY);
+    }
+
+    /** Regression test for BUG-003: a restart without a finished game. */
+    @TmsLink("REQ-051")
+    @Test
+    @Tag("Regression")
+    @Issue("BUG-003")
+    @DisplayName("AC-1, AC-2: valid levels survive a restart without a finished game")
+    void validLevelsSurviveRestart() throws IOException {
+        Path file = writePartlyInvalidFile();
+        String original = Files.readString(file);
+
+        new JsonStatsRepository(file);
+        JsonStatsRepository restarted = new JsonStatsRepository(file);
+
+        assertThat(restarted.get(Difficulty.EASY).losses()).isEqualTo(3);
+        assertThat(restarted.get(Difficulty.HARD)).isEqualTo(DifficultyStats.EMPTY);
+        assertThat(backups()).hasSize(1);
+        assertThat(backups().getFirst()).hasContent(original);
+    }
+
+    /** If the backup cannot be made, the only copy must stay untouched. */
+    @TmsLink("REQ-051")
+    @Test
+    @Tag("Regression")
+    @Issue("BUG-003")
+    @DisplayName("Should keep the original file when the backup cannot be made")
+    void failedBackupKeepsOriginalFile() throws IOException {
+        Path file = writePartlyInvalidFile();
+        String original = Files.readString(file);
+
+        new JsonStatsRepository(
+                file,
+                System.getLogger("test"),
+                (source, target, options) -> {
+                    if (target.getFileName().toString().contains(".corrupt.")) {
+                        throw new IOException("backup is not possible");
+                    }
+                    Files.move(source, target, options);
+                }
+        );
+
+        assertThat(file).hasContent(original);
+    }
+
+    /** Writes a file with a valid Easy entry and an invalid Hard entry. */
+    private Path writePartlyInvalidFile() throws IOException {
+        Path file = dir.resolve("statistics.json");
+        Files.writeString(file, """
+                {"version":1,"stats":{
+                  "EASY":{"wins":0,"losses":3,"bestTimeSeconds":null},
+                  "HARD":{"wins":"abc","losses":3,"bestTimeSeconds":null}}}
+                """);
+        return file;
+    }
+
+    /** Returns the backup copies of the damaged file. */
+    private List<Path> backups() throws IOException {
+        try (Stream<Path> files = Files.list(dir)) {
+            return files.filter(path -> path.getFileName().toString()
+                    .startsWith("statistics.json.corrupt.")).toList();
+        }
     }
 }

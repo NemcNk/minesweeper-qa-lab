@@ -240,7 +240,8 @@ public final class JsonStatsRepository implements StatsRepository {
      *
      * <p>Invalid difficulty entries are skipped independently. Valid entries
      * remain available, and the original file is backed up if any entry
-     * contains invalid data.
+     * contains invalid data. After a successful backup the valid entries
+     * are saved to the original file immediately.
      *
      * @param root root JSON node containing repository data
      */
@@ -311,8 +312,10 @@ public final class JsonStatsRepository implements StatsRepository {
             }
         }
 
-        if (hasCorruptedEntries) {
-            moveCorruptFileAside();
+        // Write the valid entries back at once: without this they exist only
+        // in memory and are lost if no result is recorded before the exit.
+        if (hasCorruptedEntries && moveCorruptFileAside()) {
+            save();
         }
     }
 
@@ -359,8 +362,10 @@ public final class JsonStatsRepository implements StatsRepository {
      * <p>The backup file uses a timestamped {@code .corrupt} suffix.
      * Existing backups are never overwritten.
      * If the move fails, the error is logged.
+     *
+     * @return true if the file was moved
      */
-    private void moveCorruptFileAside() {
+    private boolean moveCorruptFileAside() {
 
         String timestamp = LocalDateTime.now()
                 .format(BACKUP_TIMESTAMP);
@@ -377,14 +382,14 @@ public final class JsonStatsRepository implements StatsRepository {
 
             try {
                 fileOperations.move(file, backup);
-                return;
+                return true;
 
             } catch (FileAlreadyExistsException e) {
                 continue;
             } catch (IOException e) {
                 log.log(System.Logger.Level.WARNING,
                         "Cannot move the damaged file aside: " + file, e);
-                return;
+                return false;
             }
         }
     }

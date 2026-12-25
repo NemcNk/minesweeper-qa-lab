@@ -1,0 +1,1 @@
+{"id":"ff80e2a5836acc879ab757508100ed12","fullName":"core.BoardRulesAcceptanceTest.floodFillKeepsFlags","name":"AC-3: a flagged cell is not opened automatically and keeps the flag","status":"passed","testResultsByEnv":{"default":"77cb68d1f42d38ad68a38c30f5a21c23"}}

@@ -1,0 +1,1 @@
+{"id":"082a6959dfd20976898953058de733dc","fullName":"core.GameTest.timeoutAfterLosingDoesNotChangeState","name":"REQ-034 AC-2: Should preserve the LOST_BOMB state after timeout","status":"passed","testResultsByEnv":{"default":"8be4d854886667391e6572557357ab91"}}

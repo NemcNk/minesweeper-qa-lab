@@ -1,0 +1,1 @@
+{"id":"c885628b1566e2b94729d723fa06cb1b","fullName":"core.BoardRulesAcceptanceTest.restartGeneratesNewLayout","name":"AC-4: a new layout is generated at the first move after restart","status":"passed","testResultsByEnv":{"default":"8f78064debcecb6e556b7d8a3dc2cd6a"}}

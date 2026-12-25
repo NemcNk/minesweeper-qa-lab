@@ -1,0 +1,1 @@
+{"id":"59f018c831477e73f5fd9c2959ddd445","fullName":"stats.JsonStatsRepositoryTest.missingWinsIsTreatedAsDamagedFile","name":"Should reject statistics entry with missing wins","status":"passed","testResultsByEnv":{"default":"01e15b90539f3ab0db9ec6d85e339856"}}

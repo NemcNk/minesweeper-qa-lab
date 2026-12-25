@@ -1,0 +1,1 @@
+{"id":"faa35cef096ed90a0d8c214e2dc1284e","fullName":"core.BoardGeometryTest.shouldReturnEightNeighborsForCenterWithoutItself","name":"AC-3: Should return eight neighbors without the center cell","status":"passed","testResultsByEnv":{"default":"39da3f4e1a937c29b39515eb2c16abd2"}}

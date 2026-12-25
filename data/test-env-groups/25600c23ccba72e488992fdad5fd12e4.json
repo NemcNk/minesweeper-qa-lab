@@ -1,0 +1,1 @@
+{"id":"25600c23ccba72e488992fdad5fd12e4","fullName":"stats.JsonStatsRepositoryResetTest.resetLeavesNoTemporaryFilesBehind","name":"Should remove temporary files after reset","status":"passed","testResultsByEnv":{"default":"f8872bd8547db3a35eb3a91cec5da55b"}}

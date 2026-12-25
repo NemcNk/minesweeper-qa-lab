@@ -1,0 +1,1 @@
+{"id":"8b699d7e59193246b870ed36d23e3e35","fullName":"session.GameSessionStatsIntegrationTest.timeoutIsStoredAsLoss","name":"REQ-041 AC-1: Timeout is recorded as a game loss","status":"passed","testResultsByEnv":{"default":"bf63f20dc4a9f7814847139af7da470a"}}

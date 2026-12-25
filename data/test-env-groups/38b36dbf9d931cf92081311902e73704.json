@@ -1,0 +1,1 @@
+{"id":"38b36dbf9d931cf92081311902e73704","fullName":"core.MatrixTest.readingOutsideBoardThrows","name":"Should reject reading cells outside the board","status":"passed","testResultsByEnv":{"default":"a92110495dc8c55f75a9fdfbeb3a8b69"}}

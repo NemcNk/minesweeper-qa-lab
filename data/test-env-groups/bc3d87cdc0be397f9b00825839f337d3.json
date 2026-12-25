@@ -1,0 +1,1 @@
+{"id":"bc3d87cdc0be397f9b00825839f337d3","fullName":"core.GameTest.leftClickOnFlagIsIgnoredAfterStart","name":"AC-1: Should ignore left clicks on flagged cells after the game starts","status":"passed","testResultsByEnv":{"default":"e3c8955e58d02453055b5ea0e1807a97"}}

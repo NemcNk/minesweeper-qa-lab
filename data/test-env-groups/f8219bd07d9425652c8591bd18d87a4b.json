@@ -1,0 +1,1 @@
+{"id":"f8219bd07d9425652c8591bd18d87a4b","fullName":"core.BoardStateTest.shouldResetEverythingWhenStartedAgain","name":"AC-1: Should reset all cells and counters when restarted","status":"passed","testResultsByEnv":{"default":"ce1a761867c74bf51df78eadc731c02e"}}

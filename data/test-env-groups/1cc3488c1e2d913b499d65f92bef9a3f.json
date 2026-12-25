@@ -1,0 +1,1 @@
+{"id":"1cc3488c1e2d913b499d65f92bef9a3f","fullName":"core.BoardRulesAcceptanceTest.fixedLayoutIsReproducible","name":"AC-1: a fixed layout gives the same result over 10 runs","status":"passed","testResultsByEnv":{"default":"3581d6562f71bc117fa2450be11deae4"}}

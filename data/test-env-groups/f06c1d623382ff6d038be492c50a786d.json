@@ -1,0 +1,1 @@
+{"id":"f06c1d623382ff6d038be492c50a786d","fullName":"session.GameSessionTest.timeoutIsRecordedAsLoss","name":"REQ-029 AC-3, REQ-032 AC-1: Should record timeout as loss","status":"passed","testResultsByEnv":{"default":"ccb3fdbbd4aab476dddd4231a7643f06"}}

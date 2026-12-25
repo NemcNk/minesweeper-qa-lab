@@ -1,0 +1,1 @@
+{"id":"2f342fe829b59dcb318cb6f0928e736e","fullName":"model.GameConfigTest.rejectsInvalidDimensions","name":"Should reject zero and negative board dimensions [2] \"5\", \"0\"","status":"passed","testResultsByEnv":{"default":"2486ec714f19b2ccb1d20e2d908b9eb2"}}

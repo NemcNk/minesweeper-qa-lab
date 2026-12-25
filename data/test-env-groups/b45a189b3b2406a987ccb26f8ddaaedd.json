@@ -1,0 +1,1 @@
+{"id":"b45a189b3b2406a987ccb26f8ddaaedd","fullName":"core.BoardRulesAcceptanceTest.flagsBeforeFirstMove","name":"AC-4: flags placed before the first move do not break the layout","status":"passed","testResultsByEnv":{"default":"38ef30b0cddfa0b6183d69b577b01bcc"}}

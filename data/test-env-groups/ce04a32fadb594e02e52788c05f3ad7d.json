@@ -1,0 +1,1 @@
+{"id":"ce04a32fadb594e02e52788c05f3ad7d","fullName":"stats.JsonStatsRepositoryTest.missingLossesIsTreatedAsDamagedFile","name":"Should reject statistics entry with missing losses","status":"passed","testResultsByEnv":{"default":"85d25a310b031b9359065ce1fe05f912"}}

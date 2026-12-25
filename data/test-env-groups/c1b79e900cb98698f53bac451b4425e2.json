@@ -1,0 +1,1 @@
+{"id":"c1b79e900cb98698f53bac451b4425e2","fullName":"session.GameResultTest.shouldThrowExceptionWhenStateIsNull","name":"Should reject a null game state","status":"passed","testResultsByEnv":{"default":"69262a1f02b4a35d91ecc19bf878dd5b"}}

@@ -1,0 +1,1 @@
+{"id":"2a30d29e1fe58aa9b6072a7d17fe806a","fullName":"session.GameSessionStatsIntegrationTest.abandonedGameWritesNothing","name":"REQ-006 AC-3, REQ-043 AC-2: Abandoned unfinished game is not stored","status":"passed","testResultsByEnv":{"default":"c3e8563721b559a612f34bdbbce5d1f0"}}

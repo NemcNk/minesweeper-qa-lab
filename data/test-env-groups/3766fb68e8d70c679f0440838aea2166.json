@@ -1,0 +1,1 @@
+{"id":"3766fb68e8d70c679f0440838aea2166","fullName":"core.BoardStateTest.shouldNotFlagOpenedCell","name":"REQ-008 AC-2, REQ-020 AC-1: Should not allow flagging an opened cell","status":"passed","testResultsByEnv":{"default":"3be802b084663f3b92e825ee19d672bb"}}

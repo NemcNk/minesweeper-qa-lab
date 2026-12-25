@@ -1,0 +1,1 @@
+{"id":"1a8a9398ad2927c80abd3f665ea6c452","fullName":"app.LogicIndependenceAcceptanceTest.logicDoesNotUseToolkit","name":"AC-1: logic packages and their tests use no graphics toolkit","status":"passed","testResultsByEnv":{"default":"fd3d5d651d8626c9542026a1aea77a65"}}

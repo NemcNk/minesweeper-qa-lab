@@ -1,0 +1,1 @@
+{"id":"a998d8d83114dcd9cb29d4fa3c736c29","fullName":"core.GameTest.remainingBombsDoNotChangeAfterLoss","name":"AC-4: Should preserve the remaining bomb count after losing","status":"passed","testResultsByEnv":{"default":"7f4b41d5f45fc34e5bbb492d261dc8ef"}}

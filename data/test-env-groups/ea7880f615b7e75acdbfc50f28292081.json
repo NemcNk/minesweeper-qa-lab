@@ -1,0 +1,1 @@
+{"id":"ea7880f615b7e75acdbfc50f28292081","fullName":"core.GameTest.clickingOpenedEmptyCellDoesNotOpenNeighbours","name":"Should not open neighbours when clicking an already opened empty cell","status":"passed","testResultsByEnv":{"default":"c086b7f34aa2cee8933da3e56d1be1ea"}}

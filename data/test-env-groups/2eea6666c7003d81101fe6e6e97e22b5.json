@@ -1,0 +1,1 @@
+{"id":"2eea6666c7003d81101fe6e6e97e22b5","fullName":"session.GameSessionAcceptanceTest.finishedGameRecordedOnce","name":"AC-2: restart and leaving after the end do not duplicate the record","status":"passed","testResultsByEnv":{"default":"56f9d93049d548769248a483755e1aa8"}}

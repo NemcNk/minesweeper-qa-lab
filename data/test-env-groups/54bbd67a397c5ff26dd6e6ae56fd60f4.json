@@ -1,0 +1,1 @@
+{"id":"54bbd67a397c5ff26dd6e6ae56fd60f4","fullName":"session.GameSessionTest.disposeStopsTimerAndIgnoresInput","name":"AC-2: Should stop timer and ignore input after disposal","status":"passed","testResultsByEnv":{"default":"3148995fe6c353e7447d444c385cbc13"}}

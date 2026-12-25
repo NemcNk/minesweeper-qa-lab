@@ -1,0 +1,1 @@
+{"id":"1531dedaf89e75686cdac0cc75b8013e","fullName":"session.GameSessionAcceptanceTest.pauseResumeExpiryWithoutRealTime","name":"AC-1: pause, resume and time expiry on Easy run far below the limit","status":"passed","testResultsByEnv":{"default":"1881cbbb82711050a1cc25aa8d9d0d95"}}

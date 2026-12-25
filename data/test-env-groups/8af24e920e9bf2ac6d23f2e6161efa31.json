@@ -1,0 +1,1 @@
+{"id":"8af24e920e9bf2ac6d23f2e6161efa31","fullName":"session.GameSessionAcceptanceTest.openedEmptyCellPressChangesNothing","name":"AC-1: pressing an opened empty cell changes neither cells, MINES nor TIME","status":"passed","testResultsByEnv":{"default":"d5d4ed615b5e28a8b0775a1977277782"}}

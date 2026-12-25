@@ -1,0 +1,1 @@
+{"id":"255fd9b2104359d71cfac733bff91a09","fullName":"session.GameSessionStatsIntegrationTest.lostGameIsStoredAndSurvivesRestart","name":"REQ-041 AC-1, REQ-048 AC-2: Lost game is stored and survives application restart","status":"passed","testResultsByEnv":{"default":"3b57db659d3c88a607d0380a0336b792"}}

@@ -1,0 +1,1 @@
+{"id":"6a6edf6e81b101d62460f0bb98fa0218","fullName":"stats.DifficultyStatsTest.constructorRejectsBestTimeWithoutWins","name":"AC-2: Should reject best time when wins counter is zero","status":"passed","testResultsByEnv":{"default":"e0d4365c374edf1cea7dd359e3fdddfb"}}

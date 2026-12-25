@@ -1,0 +1,1 @@
+{"id":"2fd317ca150493b5256b1e5e836b2ede","fullName":"core.BoardRulesAcceptanceTest.timeoutHasNoExplodedMine","name":"REQ-008 AC-3, REQ-032 AC-2: time-out shows mines and wrong flags without an exploded mine","status":"passed","testResultsByEnv":{"default":"233097c71d9a8337509749bf8626cd20"}}

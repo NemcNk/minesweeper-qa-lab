@@ -1,0 +1,1 @@
+{"id":"ed4f53abe60b3bf2d4ffaa9304050142","fullName":"session.GameSessionTest.pauseStopsTimerAndBlocksClicksUntilResume","name":"REQ-027 AC-1, AC-3, REQ-028 AC-2, AC-3: Should stop timer and block clicks while paused","status":"passed","testResultsByEnv":{"default":"4e74f29e5c0412ba0fb1f339159aaf1b"}}

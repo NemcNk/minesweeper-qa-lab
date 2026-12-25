@@ -1,0 +1,1 @@
+{"id":"fc6110775684ab24b74bef50c12bf0f7","fullName":"core.GameTest.openingBombLosesAndMarksExplodedCell","name":"REQ-011 AC-2, REQ-031 AC-1: Should lose the game and mark the exploded cell when opening a bomb","status":"passed","testResultsByEnv":{"default":"f31336190abfc1afaa0859fc8c75496c"}}

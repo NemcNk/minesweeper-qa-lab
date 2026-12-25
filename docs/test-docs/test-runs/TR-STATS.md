@@ -131,15 +131,18 @@ All expected results were achieved, and all test steps passed successfully.
 
 **Execution Results**
 
-| Steps to reproduce                               | Expected Result                                                                                       | Actual Result                                                                                                                   | Status |
-|--------------------------------------------------|-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|--------|
-| Start the application and open «View Statistics» | Easy, Medium, Expert and God display their original statistics. Hard displays zero statistics         | Easy, Medium, Expert and God displayed their original statistics correctly. Hard displayed zero statistics due to invalid data  | Passed |
-| Close the application without playing            | The application closes normally without modifying the existing valid statistics                       | The application closed successfully without playing, and the existing statistics remained unchanged                             | Passed |
-| Start it again and open «View Statistics»        | Easy, Medium, Expert and God retain their original values. Hard continues to display zero statistics  | After restarting the application, Easy, Medium, Expert, and God lost their original statistics and now display zero statistics  | Failed |
+| Steps to reproduce                               | Expected Result                                                                                       | Actual Result                                                                                                                                                                                            | Status |
+|--------------------------------------------------|-------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------|
+| Start the application and open «View Statistics» | Easy, Medium, Expert and God display their original statistics. Hard displays zero statistics         | Easy, Medium, Expert and God displayed their original statistics correctly. Hard displayed zero statistics due to invalid data                                                                           | Passed |
+| Close the application without playing            | The application closes normally without modifying the existing valid statistics                       | The application closed successfully without playing, and the existing statistics remained unchanged                                                                                                      | Passed |
+| Start it again and open «View Statistics»        | Easy, Medium, Expert and God retain their original values. Hard continues to display zero statistics  | Easy, Medium, Expert and God retained their original statistics after restarting the application. Hard continued to display zero statistics,<br/> and the existing valid statistics remained unchanged   | Passed |
 
 ***Overall Actual Result*** <br>
-The application correctly handled partially invalid statistics data. Valid statistics for Easy, Medium, Expert and God were preserved without changes, while the Hard level displayed zero statistics due to its invalid data. <br>
-After closing and restarting the application, all valid statistics were lost.
+The application behaved as expected. Easy, Medium, Expert and God statistics remained intact throughout the testing process. <br> 
+Hard continued to display zero statistics due to invalid data. <br>
+Closing and restarting the application did not modify or corrupt the existing valid statistics. <br>
+All test cases passed.
+The previously reported defect (BUG-003) has been fixed and successfully verified during regression testing.
 
-**Evidence**: [BUG-003 Evidence](/docs/issues/bugs/evidence/BUG-003.gif)  <br>
-**Defect ID**: [BUG-003](/docs/issues/bugs/BUG-003.md)
+**Evidence**: [TR-STATS-004](/docs/test-docs/test-runs/evidence/TR-STATS/TR-STATS-004.gif)  <br>
+**Defect ID**: [BUG-003](/docs/issues/bugs/BUG-003.md) (Fixed 2026-12-25, `CI #145 Pull request #64`)

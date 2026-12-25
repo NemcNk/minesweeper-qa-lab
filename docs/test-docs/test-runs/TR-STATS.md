@@ -141,5 +141,5 @@ All expected results were achieved, and all test steps passed successfully.
 The application correctly handled partially invalid statistics data. Valid statistics for Easy, Medium, Expert and God were preserved without changes, while the Hard level displayed zero statistics due to its invalid data. <br>
 After closing and restarting the application, all valid statistics were lost.
 
-**Evidence**: [BUG-003](/docs/issues/bugs/img_png/BUG-003.gif)  <br>
-**Defect ID**: N/A
+**Evidence**: [BUG-003 Evidence](/docs/issues/bugs/evidence/BUG-003.gif)  <br>
+**Defect ID**: [BUG-003](/docs/issues/bugs/BUG-003.md)

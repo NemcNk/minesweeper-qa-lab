@@ -3,8 +3,7 @@
 ![Coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/coverage.svg)
 ![Mutation](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/mutation.svg)
 
-A QA engineering portfolio project: a JavaFX Minesweeper taken through the full test cycle,
-from requirements to a release report. The game is the system under test.
+Minesweeper QA Lab is a practical QA engineering portfolio project built around a Java-based classic Minesweeper application with a JavaFX graphical interface as the system under test, taken through the full test cycle, from requirements to a release report.
 
 The application follows a modular architecture with clearly defined component responsibilities, enabling isolated testing and supporting comprehensive quality validation.
 

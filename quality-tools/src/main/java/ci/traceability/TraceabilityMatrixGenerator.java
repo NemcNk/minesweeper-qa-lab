@@ -222,6 +222,7 @@ public final class TraceabilityMatrixGenerator {
     /**
      * Validates the value of {@code --fail-on}.
      *
+     * @param option name of the command-line option
      * @param failOn value given by the user
      * @return the priority, or empty for {@code none}
      * @throws IllegalArgumentException if the value is not recognised

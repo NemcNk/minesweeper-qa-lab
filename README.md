@@ -2,12 +2,22 @@
 ![Coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/coverage.svg)
 ![Mutation](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/mutation.svg)
 
-Minesweeper QA Lab is practical QA engineering portfolio project built around a Java-based classic Minesweeper application with a JavaFX graphical interface as the system under test. Its primary purpose is to demonstrate practical QA engineering skills through the design, implementation, and maintenance of a comprehensive automated testing and quality assurance infrastructure.
+Minesweeper QA Lab is a practical QA engineering portfolio project built around a Java-based classic Minesweeper application with a JavaFX graphical interface as the system under test. Its primary purpose is to demonstrate practical QA engineering skills through the design, implementation, and maintenance of a comprehensive automated testing and quality assurance infrastructure.
 
 The application follows a modular architecture with clearly defined component responsibilities, enabling isolated testing and supporting comprehensive quality validation.
 
 The project showcases experience with unit and integration testing, property-based testing, mutation testing, code coverage analysis, static code analysis, automated quality gates, and CI/CD workflows.
 
+## Quick Links
+
+| Topic          | Documents                                                                                                                                                                              |
+|----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Requirements   | [BRD](docs/requirements/BRD.md) · [URD](docs/requirements/URD.md) · [SRS](docs/requirements/SRS.md)                                                                                    |
+| Design         | [Architecture](docs/architecture.md)                                                                                                                                                   |
+| Test Planning  | [Test Strategy](docs/test-docs/Test-Strategy.md) · [Test Plan](docs/test-docs/Test-Plan.md)                                                                                            |
+| Test Execution | [Test Cases](docs/test-docs/test-cases) · [Test Runs](docs/test-docs/test-runs) · [Exploratory](docs/test-docs/exploratory) · [Defects](docs/issues)                                   |
+| Test Reports   | [Allure Report](https://nemcnk.github.io/minesweeper-qa-lab/) · [Test Summary Report](docs/test-docs/Test-Summary-Report.md)                                                           |
+| Test Metrics   | [Traceability Matrix](docs/test-docs/Traceability-Matrix.md) · [JaCoCo](https://nemcnk.github.io/minesweeper-qa-lab/jacoco/) · [PIT](https://nemcnk.github.io/minesweeper-qa-lab/pit/) |                                                                                        |
 
 ## Features
 
@@ -212,19 +222,19 @@ The project includes the following workflows:
 
 ### CI Pipeline
 
-| Stage              | Description                                                                      |
-|--------------------|----------------------------------------------------------------------------------|
-| Build & Test       | Maven verification and automated test execution                                  |
-| Artifact check     | Verifies the application jar contains no `ci` classes                            |
-| JaCoCo             | Code coverage generation                                                         |
-| Allure             | Test result collection and HTML report generation                                |
-| PIT                | Mutation testing                                                                 |
-| Static analysis    | Checkstyle, SpotBugs, and PDM for all modules                                    |
-| Smoke tests        | Real app: startup, first move, menu and statistics navigation (`-Psmoke`)        |
-| E2E tests          | Real app and real stats file: full random games, restart, real timer (`-Pe2e`)   |
-| Badge Generation   | Automated SVG badge generation                                                   |
-| Badge Publication  | Publication of quality badges to the badges branch                               |
-| Allure Publication | Deployment of the Allure report to GitHub Pages                                  |
+| Stage              | Description                                                                    |
+|--------------------|--------------------------------------------------------------------------------|
+| Build & Test       | Maven verification and automated test execution                                |
+| Artifact check     | Verifies the application jar contains no `ci` classes                          |
+| JaCoCo             | Code coverage generation                                                       |
+| Allure             | Test result collection and HTML report generation                              |
+| PIT                | Mutation testing                                                               |
+| Static analysis    | Checkstyle, SpotBugs, and PMD for all modules                                  |
+| Smoke tests        | Real app: startup, first move, menu and statistics navigation (`-Psmoke`)      |
+| E2E tests          | Real app and real stats file: full random games, restart, real timer (`-Pe2e`) |
+| Badge Generation   | Automated SVG badge generation                                                 |
+| Badge Publication  | Publication of quality badges to the badges branch                             |
+| Allure Publication | Deployment of the Allure report to GitHub Pages                                |
 
 ### Published Reports
 #### Allure Report
@@ -310,9 +320,53 @@ mvn -pl minesweeper-app clean javafx:run
 Or launch app.Main from your IDE.
 
 ## Project Documentation
+The project documentation is organized into the following categories:
 
-* **Defect Reports** — Known and fixed defects, including their descriptions and resolutions, are documented in: [`docs/issues/bugs`](docs/issues/bugs).
-* **Technical Dept** - Identified technical debt items, including their descriptions, impact, and proposed improvements, are documented in:[`docs/issues/technical-debt`](docs/issues/technical-debt).
+### Requirements Documentation
+
+Project requirements and specifications are documented in:
+
+* **BRD (Business Requirements Document)** — Business goals, project scope, and high-level requirements, are documented in: [BRD](docs/requirements/BRD.md).
+* **SRS (Software Requirements Specification)** — Functional and non-functional system requirements, are documented in: [SRS](docs/requirements/SRS.md).
+* **URD (User Requirements Document)** — User needs, expectations, and system usage requirements, are documented in: [URD](docs/requirements/URD.md).
+
+### Design Documentations
+
+System architecture and design decisions are documented in:
+
+* **Architecture** - System architecture, components, and their interactions are described in: [Architecture](docs/architecture.md)
+
+### Test Documentation
+
+Testing activities and related documentation are maintained in:
+
+* **Test Strategy** — Overall testing approach, objectives, scope, and testing principles, are documented in: [Test-Strategy](docs/test-docs/Test-Strategy.md).
+* **Test Plan** — Testing scope, resources, schedule, responsibilities, and execution approach, [Test-Plan](docs/test-docs/Test-Plan.md).
+* **Test Cases** — Documented test scenarios, preconditions, steps, and expected results, [test-cases](docs/test-docs/test-cases).
+* **Test Runs** — Test execution records, results, and execution status, [test-runs](docs/test-docs/test-runs).
+* **Exploratory Testing** — Exploratory testing sessions, charters, observations, and identified issues, [exploratory](docs/test-docs/exploratory).
+
+### Test Reports
+
+Test execution results and quality assessment are presented in:
+
+* **Allure Report** — Interactive test execution report with detailed results, test breakdowns, and execution history: [Allure Report](https://nemcnk.github.io/minesweeper-qa-lab/)
+* **Test Summary Report** — Summary of testing activities, executed tests, results, known issues, and overall test assessment: [Test Summary Report](docs/test-docs/Test-Summary-Report.md)
+
+### Test Metrics
+
+Test coverage and quality metrics are maintained in:
+
+* **Traceability Matrix** — Mapping between requirements and corresponding test cases to track test coverage and ensure requirements verification: [Traceability Matrix](docs/test-docs/Traceability-Matrix.md)
+* **Code Coverage Report (JaCoCo)** — Code coverage metrics, including instruction, branch, and line coverage, generated by JaCoCo: [JaCoCo](https://nemcnk.github.io/minesweeper-qa-lab/jacoco/)
+* **Mutation Testing Report (PIT)** — Mutation testing results used to evaluate test suite effectiveness and identify weaknesses in test coverage: [PIT](https://nemcnk.github.io/minesweeper-qa-lab/pit/)
+
+### Defect & Technical Debt Management
+
+Known defects and technical debt items are tracked in:
+
+* **Defect Reports** — Known and fixed defects, including their descriptions and resolutions, are documented in: [bugs](docs/issues/bugs).
+* **Technical Debt** - Identified technical debt items, including their descriptions, impact, and proposed improvements, are documented in: [technical-debt](docs/issues/technical-debt).
 
 **Project:** Minesweeper — QA Lab
 

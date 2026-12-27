@@ -116,6 +116,14 @@ jobs:
 
           echo "JaCoCo report verified."
 
+      - name: Upload JaCoCo HTML report
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: jacoco-html
+          path: minesweeper-app/target/site/jacoco/
+          if-no-files-found: error
+          retention-days: 14
+
       # JACOCO BADGES
 
       - name: Generate JaCoCo badges
@@ -682,6 +690,7 @@ jobs:
 
     needs:
       - test
+      - mutation
       - smoke-tests
       - e2e-tests
       - allure-report
@@ -689,6 +698,7 @@ jobs:
     if: >
       always() &&
       needs.test.result == 'success' &&
+      needs.mutation.result == 'success' &&
       needs.smoke-tests.result == 'success' &&
       needs.e2e-tests.result == 'success' &&
       needs.allure-report.result == 'success' &&
@@ -718,6 +728,24 @@ jobs:
           set -e
           test -s allure-report/index.html
           touch allure-report/.nojekyll
+
+      - name: Download JaCoCo report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: jacoco-html
+          path: allure-report/jacoco
+
+      - name: Download PIT report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: pit-report
+          path: allure-report/pit
+
+      - name: Verify coverage and mutation reports
+        run: |
+          set -e
+          test -s allure-report/jacoco/index.html
+          test -s allure-report/pit/index.html
 
       - name: Publish Allure Report
         if: steps.download.outcome == 'success'

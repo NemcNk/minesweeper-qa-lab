@@ -106,15 +106,15 @@ The application is intended for personal computers running Windows and macOS. Sp
 
 ### 2.5 Constraints and Assumptions
 
-| ID | Constraint / assumption |
-|-----|-------------------------------------------------------|
-| C-01 | The application is used by one player at a time. |
-| C-02 | The game and statistics work locally; network interaction and synchronization between devices are not provided. |
-| C-03 | Functionality is limited to the capabilities described in this document. |
+| ID | Constraint / assumption                                                                                                                                               |
+|-----|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| C-01 | The application is used by one player at a time.                                                                                                                      |
+| C-02 | The game and statistics work locally; network interaction and synchronization between devices are not provided.                                                       |
+| C-03 | Functionality is limited to the capabilities described in this document.                                                                                              |
 | A-01 | RMB is the secondary mouse button; on devices without a right button its role is played by the equivalent operating system action (for example, Ctrl-click on macOS). |
-| A-02 | Running several copies of the application with shared statistics storage at the same time is not considered. |
-| A-03 | The 1 s response time threshold (requirement {ids['response']}) is proposed by the author of the document and is subject to confirmation. |
-| A-04 | The application window is sized for an ordinary desktop monitor; the minimum screen resolution is not defined. |
+| A-02 | Running several copies of the application with shared statistics storage at the same time is not considered.                                                          |
+| A-03 | The 1 s response time threshold (requirement REQ-060) is proposed by the author of the document and is subject to confirmation.                                       |
+| A-04 | The application window is sized for an ordinary desktop monitor; the minimum screen resolution is not defined.                                                        |
 
 ## 3. Requirements
 

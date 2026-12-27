@@ -93,7 +93,7 @@ public final class XlsxWriter {
             final TraceabilityReport report
     ) throws IOException {
         try (XSSFWorkbook workbook = new XSSFWorkbook();
-             OutputStream out = Files.newOutputStream(file)) {
+                OutputStream out = Files.newOutputStream(file)) {
 
             final Styles styles = new Styles(workbook);
 

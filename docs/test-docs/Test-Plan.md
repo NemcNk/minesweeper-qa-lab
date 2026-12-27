@@ -69,16 +69,16 @@ The assignment of levels to each requirement is given in appendix A.
 
 ### 5.1 Test Levels
 
-| Level | What it verifies | Tag | Tools |
-|-----|---------------------------------|-----|-----------------|
-| Unit | Game rules, model, session, statistics in isolation | Unit | JUnit 5, AssertJ, Mockito |
-| Integration | Interaction of logic, session, timer and storage; game result flows | Integration | JUnit 5, AssertJ, controllable time source |
-| Property | Game invariants on many random layouts and move sequences | Property | jqwik |
-| UI | Screens and controls, texts, button states | UI | TestFX, Monocle (headless) |
-| Smoke | Application startup and the main game flow | Smoke | JUnit 5, TestFX |
-| E2E | A complete game from level selection to statistics | E2E | JUnit 5, TestFX |
-| Regression | Verification of fixed defects | Regression | JUnit 5; link to the defect record |
-| Manual | Visual checks, real time, platform specifics | — | Checklists |
+| Level | What it verifies | Tag | Tools                                      |
+|-----|---------------------------------|-----|--------------------------------------------|
+| Unit | Game rules, model, session, statistics in isolation | Unit | JUnit 6, AssertJ, Mockito                  |
+| Integration | Interaction of logic, session, timer and storage; game result flows | Integration | JUnit 6, AssertJ, controllable time source |
+| Property | Game invariants on many random layouts and move sequences | Property | jqwik                                      |
+| UI | Screens and controls, texts, button states | UI | TestFX, Monocle (headless)                 |
+| Smoke | Application startup and the main game flow | Smoke | JUnit 6, TestFX                            |
+| E2E | A complete game from level selection to statistics | E2E | JUnit 6, TestFX                            |
+| Regression | Verification of fixed defects | Regression | JUnit 6; link to the defect record         |
+| Manual | Visual checks, real time, platform specifics | — | Checklists                                 |
 
 Smoke and E2E run as separate build stages.
 

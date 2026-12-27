@@ -6,7 +6,7 @@
 |------------------|---------------------------------------------------------------|
 | TR-REL ID        | TR-REL-001                                                    |
 | Test case        | Verify the built application starts and a game can be started |
-| Execution Date   | 2026-12-24                                                    |
+| Execution Date   | 2026-12-25                                                    |
 | Tester           | `NemcNk`                                                      |
 | Requirements     | REQ-003, REQ-054 AC-3                                         |
 | Build            | 1.2.0                                                         |
@@ -137,21 +137,24 @@ Starting, pausing, resuming, restarting, and losing games work correctly without
 During the 15-minute stability test, repeated game restarts and difficulty switching do not cause any application failures or unmanaged exceptions in the terminal. <br>
 All tested functionalities operate successfully, and no critical stability issues are observed.
 
-**Evidence**: [TR-REL-004](/docs/test-docs/test-runs/evidence/TR-REL/TR-REL-004.jpeg) <br>
+**Evidence**: 
+* [TR-REL-004_1](/docs/test-docs/test-runs/evidence/TR-REL/TR-REL-004_1.jpeg)
+* [TR-REL-004_2](/docs/test-docs/test-runs/evidence/TR-REL/TR-REL-004_2.png) <br>
+
 **Defect ID**: N/A
 
 ## TR-REL-005
 
-| Field            | Value                                                       |
-|------------------|-------------------------------------------------------------|
-| TR-REL ID        | TR-REL-005                                                  |
-| Test case        | Verify response time of the largest opening on the God level |
-| Execution Date   | 2026-12-24                                                  |
-| Tester           | `NemcNk`                                                    |
-| Requirements     | REQ-060 AC-1                                                |
-| Build            | 1.2.0                                                       |
-| Environment      | Local                                                       |
-| Operating system | macOS, 15.3                                                 |
+| Field            | Value                                                         |
+|------------------|---------------------------------------------------------------|
+| TR-REL ID        | TR-REL-005                                                    |
+| Test case        | Verify response time of the largest opening on the God level  |
+| Execution Date   | 2026-12-24                                                    |
+| Tester           | `NemcNk`                                                      |
+| Requirements     | REQ-060 AC-1                                                  |
+| Build            | 1.2.0                                                         |
+| Environment      | Local                                                         |
+| Operating system | macOS, 15.3                                                   |
 
 **Preconditions**
 
@@ -160,12 +163,12 @@ All tested functionalities operate successfully, and no critical stability issue
 
 **Execution Results**
 
-| Steps to reproduce                                                         | Expected Result                                                            | Actual Result                                                                                                                                           | Status |
-|----------------------------------------------------------------------------|----------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|--------|
-| Start screen recording                                                     | Screen recording started                                                   | Screen recording starts successfully, and the gameplay is captured without interruptions                                                                | Passed |
-| Start a God game and open a cell that opens a large empty area             | The God game started, and the cell that opens a large empty area is opened | A new God game starts successfully. The selected cell opens a large empty area, and the board updates correctly                                         | Passed |
-| Repeat 5 times with restarts                                               | Restart function works without interruptions and issues                    | The test is repeated five times. The restart function works correctly on each attempt without interruptions, errors, or unexpected behavior             | Passed |
-| Measure the time between the click and the updated board in the recording  | The board updates immediately after the click, without noticeable delay    | The screen recording allows the time between the click and the board update to be measured. The board updates without noticeable delay after the click  | Passed |
+| Steps to reproduce                                                         | Expected Result                                                            | Actual Result                                                                                                                               | Status |
+|----------------------------------------------------------------------------|----------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|--------|
+| Start screen recording                                                     | Screen recording started                                                   | Screen recording starts successfully, and the gameplay is captured without interruptions                                                    | Passed |
+| Start a God game and open a cell that opens a large empty area             | The God game started, and the cell that opens a large empty area is opened | A new God game starts successfully. The selected cell opens a large empty area, and the board updates correctly                             | Passed |
+| Repeat 5 times with restarts                                               | Restart function works without interruptions and issues                    | The test is repeated five times. The restart function works correctly on each attempt without interruptions, errors, or unexpected behavior | Passed |
+| Measure the time between the click and the updated board in the recording  | The board updates immediately after the click, without noticeable delay    | The screen recording allows the time between the click and the board update to be measured. The board updates ≤ 1s after the click          | Passed |
 
 ***Overall Actual Result*** <br>
 The God game starts and operates successfully. Opening a cell that reveals a large empty area works correctly, and the game board updates without noticeable delays. <br>

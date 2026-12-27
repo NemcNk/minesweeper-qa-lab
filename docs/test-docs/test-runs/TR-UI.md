@@ -151,21 +151,21 @@ Before the game ended, no mine images or symbols were visible in closed cells. A
 * Participants receive no instructions about how to navigate the menu.
 
 **Test Data**
-* Number of participants: 3–5.
+* Number of participants: 3.
 * Selected difficulty: Medium.
 
 **Execution Results**
 
-| Steps to reproduce                                                    | Expected Result                                                                        | Actual Result                                                                     | Status |
-|-----------------------------------------------------------------------|----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|--------|
-| Ask each participant to start a Medium game from the Main Menu        | Each participant can start the game with no more than two clicks                       | Participants were able to start the game from the Main Menu                       | Passed |
-| Start counting clicks when the participant begins the task            | The first click selects the Medium difficulty level                                    | Click counting was started when each participant began the task                   | Passed |
-| Observe and record each participant's actions without providing hints | The second click presses «Play Game». No hints or assistance are required              | Participants completed the task without receiving hints or assistance             | Passed |
-| Record the number of clicks required to start the game                | The game starts successfully after the second click, with no additional clicks require | The number of clicks required to start the game was recorded for each participant |        |
-| Record any hesitation, confusion or comments                          | Any hesitation, confusion or participant comments are documented                       | Participants' hesitations, confusion and comments were observed and documented    | Passed |
+| Steps to reproduce                                                    | Expected Result                                                                        | Actual Result                                                                     | Status  |
+|-----------------------------------------------------------------------|----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|---------|
+| Ask each participant to start a Medium game from the Main Menu        | Each participant can start the game with no more than two clicks                       | Participants were able to start the game from the Main Menu                       | Passed  |
+| Start counting clicks when the participant begins the task            | The first click selects the Medium difficulty level                                    | Click counting was started when each participant began the task                   | Passed  |
+| Observe and record each participant's actions without providing hints | The second click presses «Play Game». No hints or assistance are required              | Participants completed the task without receiving hints or assistance             | Passed  |
+| Record the number of clicks required to start the game                | The game starts successfully after the second click, with no additional clicks require | The number of clicks required to start the game was recorded for each participant | Passed  |
+| Record any hesitation, confusion or comments                          | Any hesitation, confusion or participant comments are documented                       | Participants' hesitations, confusion and comments were observed and documented    | Passed  |
 
 ***Overall Actual Result*** <br>
-All participants successfully started a Medium game from the Main Menu within the expected two-click limit. <br>
+All 3 participants successfully started a Medium game from the Main Menu within the expected two-click limit. <br>
 The first click selected the Medium difficulty level, and the second click pressed «Play Game». The game started successfully without additional clicks or assistance. <br>
 Participant actions, hesitations, confusion and comments were observed and documented
 

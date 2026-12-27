@@ -1,373 +1,154 @@
-# Minesweeper (QA Lab)
+# Minesweeper QA Lab
+
 ![Coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/coverage.svg)
 ![Mutation](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/mutation.svg)
 
-Minesweeper QA Lab is a practical QA engineering portfolio project built around a Java-based classic Minesweeper application with a JavaFX graphical interface as the system under test. Its primary purpose is to demonstrate practical QA engineering skills through the design, implementation, and maintenance of a comprehensive automated testing and quality assurance infrastructure.
+A QA engineering portfolio project: a JavaFX Minesweeper taken through the full test cycle,
+from requirements to a release report. The game is the system under test.
 
 The application follows a modular architecture with clearly defined component responsibilities, enabling isolated testing and supporting comprehensive quality validation.
 
-The project showcases experience with unit and integration testing, property-based testing, mutation testing, code coverage analysis, static code analysis, automated quality gates, and CI/CD workflows.
+<img src="docs/gameplay/Minesweeper-Gameplay.gif" alt="A game on Easy followed by the statistics screen" width="420">
 
-## Quick Links
+## Results at a glance
 
-| Topic          | Documents                                                                                                                                                                              |
-|----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Requirements   | [BRD](docs/requirements/BRD.md) · [URD](docs/requirements/URD.md) · [SRS](docs/requirements/SRS.md)                                                                                    |
-| Design         | [Architecture](docs/architecture.md)                                                                                                                                                   |
-| Test Planning  | [Test Strategy](docs/test-docs/Test-Strategy.md) · [Test Plan](docs/test-docs/Test-Plan.md)                                                                                            |
-| Test Execution | [Test Cases](docs/test-docs/test-cases) · [Test Runs](docs/test-docs/test-runs) · [Exploratory](docs/test-docs/exploratory) · [Defects](docs/issues)                                   |
-| Test Reports   | [Allure Report](https://nemcnk.github.io/minesweeper-qa-lab/) · [Test Summary Report](docs/test-docs/Test-Summary-Report.md)                                                           |
-| Test Metrics   | [Traceability Matrix](docs/test-docs/Traceability-Matrix.md) · [JaCoCo](https://nemcnk.github.io/minesweeper-qa-lab/jacoco/) · [PIT](https://nemcnk.github.io/minesweeper-qa-lab/pit/) |                                                                                        |
+| Requirements | Automated tests | Line coverage | Mutation score | Manual test cases | Defects fixed |
+|:------------:|:---------------:|:-------------:|:--------------:|:-----------------:|:-------------:|
+|      66      |       586       |     99.6%     |      97%       |        24         |       3       |
 
-## Features
+Figures are from the [Test Summary Report](docs/test-docs/Test-Summary-Report.md) (build 1.2.0).
+Mutation testing covers the logic packages; the UI package is not mutated.
 
-- Five difficulty levels (Easy to God) with a time limit per level.
-- Safe first click.
-- Automatic opening of adjacent empty cells (flood fill).
-- Chord action: opening neighboring cells around a numbered cell.
-- Flags with a limit equal to the number of bombs.
-- Countdown timer, pause, and restart. 
-- Win and loss screens.
-- Persistent session statistics: wins, losses, and best completion time.
+## Defects found
 
-## Project Structure
+| Defect                                 | Severity | Found by             | What happened                                                                        |
+|----------------------------------------|----------|----------------------|--------------------------------------------------------------------------------------|
+| [BUG-003](docs/issues/bugs/BUG-003.md) | Critical | Manual test          | Valid statistics were lost on the second launch if one entry in the file was invalid |
+| [BUG-002](docs/issues/bugs/BUG-002.md) | Major    | Writing manual tests | Ctrl-click on macOS opened a cell instead of placing a flag                          |
+| [BUG-001](docs/issues/bugs/BUG-001.md) | Minor    | Writing unit tests   | The MINES counter changed after a loss                                               |
 
-The project is a Maven multi-module build. Product code and quality infrastructure are separated, so the application artifact contains only what the game needs.
+Each fix has regression tests and evidence of the run before and after it.
 
-| Module            | Responsibility                                                                                           |
-|-------------------|----------------------------------------------------------------------------------------------------------|
-| `minesweeper-app` | The JavaFX game and all its tests (unit, integration, property-based, smoke, UI). Packaged as the app.   |
-| `quality-tools`   | Quality infrastructure: JaCoCo and PIT badge generators (ci package) and their tests.                    |
+## How it is tested
 
-```text
+| Level                  | What it checks                                                  |
+|------------------------|-----------------------------------------------------------------|
+| Unit                   | Rules, model, session and statistics in isolation               |
+| Property (jqwik)       | Invariants over generated input                                 |
+| Integration            | Game logic, session, timer and storage working together         |
+| UI (TestFX)            | Screens, controls, texts and states                             |
+| Smoke                  | Startup and the main flow of the real application               |
+| E2E                    | Complete games with the real statistics file                    |
+| Manual and exploratory | Real hardware, operating system, usability, abnormal conditions |
 
-minesweeper-qa-lab/
-│
-├── .github/
-│   └── workflows/       # CI workflows
-│
-├── config/              # Shared Checkstyle and SpotBugs configuration
-│
-├── minesweeper-app/     # Game application and tests
-│
-├── quality-tools/       # Badge generators and tests
-│
-├── badges/              # Generated SVG badges
-│
-├── docs/                # Project documentation
-│
-├── packaging/           # Packaging resources
-│
-└── pom.xml              # Parent POM: versions, plugin management, modules
+- **Deterministic core tests:** fixed mine layouts and a controllable time source.
+- **Traceability:** tests are linked to requirements, and a generated matrix fails the build on gaps.
+- **Testable design:** replaceable time source, mine placement, statistics storage and file operations.
 
+## CI and quality gates
+
+GitHub Actions runs build and tests, mutation testing, static analysis (Checkstyle, SpotBugs, PMD),
+smoke and E2E tests, then builds the Allure report and the traceability matrix.
+
+| Gate                 | Threshold                                                            |
+|----------------------|----------------------------------------------------------------------|
+| Automated tests      | 100% pass                                                            |
+| Coverage per package | lines ≥ 90%, branches ≥ 80%                                          |
+| Mutation score       | ≥ 90%                                                                |
+| Static analysis      | no error-level violations                                            |
+| Traceability         | no High requirement and no acceptance criterion left without a check |
+
+Separate workflows build portable applications for Windows and macOS.
+
+**Reports:** [Allure](https://nemcnk.github.io/minesweeper-qa-lab/) ·
+[JaCoCo](https://nemcnk.github.io/minesweeper-qa-lab/jacoco/) ·
+[PIT](https://nemcnk.github.io/minesweeper-qa-lab/pit/)
+
+## Coverage by package
+
+| Package   | Line coverage                                                                                              | Mutation score                                                                                          |
+|-----------|------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| `core`    | ![core coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/core.svg)       | ![core mutation](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/pit/core.svg)       |
+| `logging` | ![logging coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/logging.svg) | ![logging mutation](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/pit/logging.svg) |
+| `session` | ![session coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/session.svg) | ![session mutation](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/pit/session.svg) |
+| `model`   | ![model coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/model.svg)     | ![model mutation](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/pit/model.svg)     |
+| `stats`   | ![stats coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/stats.svg)     | ![stats mutation](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/pit/stats.svg)     |
+| `ui`      | ![ui coverage](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/ui.svg)           | not mutated                                                                                             |
+
+## The game
+
+- Five difficulty levels (Easy to God), each with a time limit.
+- Safe first click and automatic opening of empty areas.
+- Chord action on numbered cells.
+- Flags limited to the number of mines.
+- Countdown timer, pause and restart.
+- Statistics saved between launches: wins, losses and best time.
+
+## Getting started
+
+Requirements: JDK 25, Maven 3.9+, a desktop environment that can run JavaFX.
+
+```bash
+# Run the game
+mvn -pl minesweeper-app clean javafx:run
+
+# Run all tests except Smoke (includes E2E with real mouse clicks)
+mvn clean test
+
+# Smoke or E2E tests only
+mvn -pl minesweeper-app -Psmoke test
+mvn -pl minesweeper-app -Pe2e test
+
+# Full verification with coverage
+mvn clean verify
 ```
-The two modules are independent: the application does not depend on quality-tools, and product tests run without the infrastructure tests (and vice versa).
 
-## Architecture
+On macOS, grant Accessibility access to your IDE or terminal before running tests that click in the real application.
 
-The project architecture is documented in [docs/architecture.md](docs/architecture.md), covering the repository structure, module responsibilities, build and quality pipeline, package dependencies, and runtime component ownership.
+<details>
+<summary>Static analysis, mutation testing, Allure and badges</summary>
 
-The document provides an outside-in view of the system:
-
-* **Modules and subordination** — Maven module boundaries, responsibilities, dependencies, and separation of product code from quality infrastructure.
-* **Quality pipeline** — build, testing, JaCoCo coverage, PIT mutation testing, static analysis, smoke tests, and publishing of reports and badges.
-* **Package dependencies** — application layers, package responsibilities, and dependency direction.
-* **Runtime ownership and control** — object creation, component ownership, screen navigation, game execution, event handling, and statistics persistence.
-* **Test seams** — interfaces and abstractions that make game logic, timers, persistence, and event handling independently testable.
-
-All architecture diagrams are written in Mermaid and rendered directly by GitHub.
-
-
-## Quality Assurance
-
-Quality assurance is an integral part of this project.
-
-The testing infrastructure combines automated tests, code coverage analysis, mutation testing, and Allure reporting.
-
-### Quality Dashboard
-
-| Tool             | Purpose                               | Report           |
-|------------------|---------------------------------------|------------------|
-| `JUnit6`         | Automated test execution              | Surefire         |
-| `AssertJ`        | Fluent assertions                     | Test results     |
-| `jqwik`          | Property-based testing                | Allure           |
-| `JaCoCo`         | Code coverage analysis                | Coverage Report  |
-| `PIT`            | Mutation testing                      | Mutation Reports |
-| `Allure`         | Test execution reporting              | Allure Report    |
-| `GitHub Actions` | Continuous integration and automation | Workflows        |
-
-### Allure Test Report
-
-The project uses Allure to provide a structured view of automated test execution.
-
-#### Open Allure Test Report
-
-The report organizes test results using the following hierarchy:
-
-**Behaviors**
-* `Epic`
-* `Feature`
-* `Story`
-
-**Suites**
-* Existing test class structure.
-
-**Tags**
-* `Unit` 
-* `Integration` 
-* `Property`
-* `Regression`
-
-**Severity**
-* `BLOCKER` 
-* `CRITICAL` 
-* `NORMAL` 
-* `MINOR`
-* `TRIVIAL`
-
-**Test Cases**
-* `DisplayName` 
-* `Description`
-* Execution status and test details.
-
-The classification is based on the responsibility of each test class and the actual behavior verified by individual test scenarios.
-
-### JaCoCo — Code Coverage
-
-JaCoCo measures line coverage across the packages of the `minesweeper-app` module. A separate report is produced for the application only; the infrastructure module is not part of the product coverage.
-
-| Package   | Coverage                                                                                          |
-|-----------|---------------------------------------------------------------------------------------------------|
-| `core`    | ![Core](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/core.svg)       |
-| `logging` | ![Logging](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/logging.svg) |
-| `session` | ![Session](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/session.svg) |
-| `model`   | ![Model](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/model.svg)     |
-| `stats`   | ![Stats](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/stats.svg)     |
-| `ui`      | ![Ui](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/jacoco/ui.svg)           |
-
-Coverage reports are generated during the Maven verification lifecycle.
-
-The main XML report is available at:
-
-`minesweeper-app/target/site/jacoco/jacoco.xml`
-
-### PIT — Mutation Testing
-
-PIT evaluates the effectiveness of the test suite by introducing artificial changes (mutations) into application code. It analyzes only the product packages of `minesweeper-app`; the badge generators in `quality-tools` are not mutated.
-
-The mutation score indicates how effectively the tests detect these changes.
-
-| Package   | Mutation score                                                                                 |
-|-----------|------------------------------------------------------------------------------------------------|
-| `core`    | ![Core](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/pit/core.svg)       |
-| `logging` | ![Logging](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/pit/logging.svg) |
-| `session` | ![Session](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/pit/session.svg) |
-| `model`   | ![Model](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/pit/model.svg)     |
-| `stats`   | ![Stats](https://raw.githubusercontent.com/NemcNk/minesweeper-qa-lab/badges/pit/stats.svg)     |
-
-Mutation testing is executed separately from the standard Maven verification lifecycle using the mutation profile of the minesweeper-app module. The XML report is available at:
-
-`minesweeper-app/target/pit-reports/mutations.xml`
-
-## Test Strategy
-
-The project uses several testing approaches.
-
-| Test Type   | Purpose                                                     |
-|-------------|-------------------------------------------------------------|
-| Unit        | Verify individual classes and isolated application behavior |
-| Integration | Verify interactions between application components          |
-| Property    | Verify general invariants across generated input data       |
-| Regression  | Protect previously verified behavior against regressions    |
-
-### Testing Principles
-
-* Deterministic scenarios: Core game tests use fixed bomb layouts, ensuring predictable results.
-* No JavaFX dependency in core tests: Game logic is tested independently of the graphical interface.
-* Controlled time: Timer behavior is tested through the Ticker abstraction without real-time delays.
-* Isolated persistence tests: Statistics repositories are tested using temporary files and directories.
-* Property-based testing: jqwik generates multiple input combinations to verify general behavioral invariants.
-
-### Allure Metadata Standard
-
-New test classes should follow a consistent metadata convention.
-
-**For JUnit 6 tests:**
-* `@Epic` identifies the application domain. 
-* `@Feature` identifies the functional area. 
-* `@Story` identifies the tested behavior. 
-* `@Severity` defines scenario criticality. 
-* `@Tag` identifies the test type. 
-* `@DisplayName` provides a readable test case name. 
-* `@Description` explains the expected behavior being verified.
-
-JUnit tests should use: `org.junit.jupiter.api.Tag`
-
-**For jqwik property-based tests:**
-* Use `@Property` without JUnit test annotations.
-* Use `@Label` instead of `@DisplayName`.
-* Use `net.jqwik.api.Tag` instead of the `JUnit Tag`.
-* Place common metadata at class level where supported by the Allure adapter.
-* Use method-level @Story and @Description only after compatibility with the configured adapter version has been verified.
-
-## Continuous Integration
-
-GitHub Actions is used to automate application builds, test execution, and software quality checks.
-
-The project includes the following workflows:
-
-* **Quality Checks**: .`github/workflows/ci-quality-checks.yml` — automated testing and quality verification.
-* **macOS Build**: `.github/workflows/build-macos.yml` — automated application build for macOS.
-* **Windows Build**: `.github/workflows/build-windows.yml` — automated application build for Windows.
-
-### CI Pipeline
-
-| Stage              | Description                                                                    |
-|--------------------|--------------------------------------------------------------------------------|
-| Build & Test       | Maven verification and automated test execution                                |
-| Artifact check     | Verifies the application jar contains no `ci` classes                          |
-| JaCoCo             | Code coverage generation                                                       |
-| Allure             | Test result collection and HTML report generation                              |
-| PIT                | Mutation testing                                                               |
-| Static analysis    | Checkstyle, SpotBugs, and PMD for all modules                                  |
-| Smoke tests        | Real app: startup, first move, menu and statistics navigation (`-Psmoke`)      |
-| E2E tests          | Real app and real stats file: full random games, restart, real timer (`-Pe2e`) |
-| Badge Generation   | Automated SVG badge generation                                                 |
-| Badge Publication  | Publication of quality badges to the badges branch                             |
-| Allure Publication | Deployment of the Allure report to GitHub Pages                                |
-
-### Published Reports
-#### Allure Report
-https://nemcnk.github.io/minesweeper-qa-lab/
-
-Published to the gh-pages branch and accessible through GitHub Pages.
-
-The pipeline restores previous Allure history when available, allowing historical test trends to be maintained between report generations.
-
-#### Quality Badges
-Published to the badges branch:
-
-* Overall core coverage.
-* Package-level JaCoCo coverage.
-* Overall mutation score.
-* Package-level PIT mutation scores.
-
-The CI pipeline verifies generated reports and badges before publication.
-
-Reports and build artifacts are also uploaded to GitHub Actions and retained according to the workflow configuration.
-
-## Requirements
-
-* JDK 25
-* Maven 3.9+
-* JavaFX-compatible desktop environment for running the application
-
-## Build, test, run
-
-#### Build and run tests
-```
-mvn clean test 
-```
-#### Run test of a single module
-```
-mvn -pl minesweeper-app clean test
-mvn -pl quality-tools clean test 
-```
-#### Full verification
-```
-mvn clean verify site 
-```
-Runs the Maven verification lifecycle for all modules, including automated tests and configured quality checks such as JaCoCo
-
-#### Static analysis
-```
+```bash
+# Static analysis
 mvn checkstyle:check
 mvn compile spotbugs:check
 mvn pmd:check
-```
-Checkstyle and SpotBugs configuration is stored in `config/` and applies to all modules.
 
-#### Mutation Testing
-```
-mvn -B -ntp -pl minesweeper-app -Pmutation \
-  test-compile \
-  org.pitest:pitest-maven:mutationCoverage
-```
+# Mutation testing
+mvn -pl minesweeper-app -Pmutation test-compile org.pitest:pitest-maven:mutationCoverage
 
-#### Generate badges locally
-Build the tools module first, then run the generators from the repository root:
-```
+# Allure report for the application tests
+mvn clean verify
+mvn -pl minesweeper-app allure:serve
+
+# Badges (after verify and mutation testing)
 mvn -pl quality-tools -DskipTests compile
-java -cp quality-tools/target/classes ci.JacocoBadgeGenerator   # after mvn verify
-java -cp quality-tools/target/classes ci.PitBadgeGenerator      # after mutation testing
+java -cp quality-tools/target/classes ci.JacocoBadgeGenerator
+java -cp quality-tools/target/classes ci.PitBadgeGenerator
 ```
-#### Generate Allure report locally
-```
-mvn clean verify // step 1
-mvn -pl minesweeper-app allure:report // step 2
-mvn -pl minesweeper-app allure:serve // step 3
-```
-Collect the module results into target/allure-results first (the CI workflow does this by copying minesweeper-app/target/allure-results + quality-tools/target/allure-results).
 
-The generated report is available at:
+</details>
 
-target/site/allure-maven-plugin/index.html
+## Project structure
 
-#### Run the application
-```
-mvn -pl minesweeper-app clean javafx:run
-```
-Or launch app.Main from your IDE.
+| Path                 | Contents                                                  |
+|----------------------|-----------------------------------------------------------|
+| `minesweeper-app/`   | The game and its tests                                    |
+| `quality-tools/`     | Badge and traceability matrix generators with their tests |
+| `config/`            | Checkstyle and SpotBugs configuration                     |
+| `docs/`              | Requirements, architecture, test documentation, defects   |
+| `.github/workflows/` | CI workflows                                              |
 
-## Project Documentation
-The project documentation is organized into the following categories:
+The two modules are independent: the application does not depend on `quality-tools`.
 
-### Requirements Documentation
+## Documentation
 
-Project requirements and specifications are documented in:
-
-* **BRD (Business Requirements Document)** — Business goals, project scope, and high-level requirements, are documented in: [BRD](docs/requirements/BRD.md).
-* **SRS (Software Requirements Specification)** — Functional and non-functional system requirements, are documented in: [SRS](docs/requirements/SRS.md).
-* **URD (User Requirements Document)** — User needs, expectations, and system usage requirements, are documented in: [URD](docs/requirements/URD.md).
-
-### Design Documentations
-
-System architecture and design decisions are documented in:
-
-* **Architecture** - System architecture, components, and their interactions are described in: [Architecture](docs/architecture.md)
-
-### Test Documentation
-
-Testing activities and related documentation are maintained in:
-
-* **Test Strategy** — Overall testing approach, objectives, scope, and testing principles, are documented in: [Test-Strategy](docs/test-docs/Test-Strategy.md).
-* **Test Plan** — Testing scope, resources, schedule, responsibilities, and execution approach, [Test-Plan](docs/test-docs/Test-Plan.md).
-* **Test Cases** — Documented test scenarios, preconditions, steps, and expected results, [test-cases](docs/test-docs/test-cases).
-* **Test Runs** — Test execution records, results, and execution status, [test-runs](docs/test-docs/test-runs).
-* **Exploratory Testing** — Exploratory testing sessions, charters, observations, and identified issues, [exploratory](docs/test-docs/exploratory).
-
-### Test Reports
-
-Test execution results and quality assessment are presented in:
-
-* **Allure Report** — Interactive test execution report with detailed results, test breakdowns, and execution history: [Allure Report](https://nemcnk.github.io/minesweeper-qa-lab/)
-* **Test Summary Report** — Summary of testing activities, executed tests, results, known issues, and overall test assessment: [Test Summary Report](docs/test-docs/Test-Summary-Report.md)
-
-### Test Metrics
-
-Test coverage and quality metrics are maintained in:
-
-* **Traceability Matrix** — Mapping between requirements and corresponding test cases to track test coverage and ensure requirements verification: [Traceability Matrix](docs/test-docs/Traceability-Matrix.md)
-* **Code Coverage Report (JaCoCo)** — Code coverage metrics, including instruction, branch, and line coverage, generated by JaCoCo: [JaCoCo](https://nemcnk.github.io/minesweeper-qa-lab/jacoco/)
-* **Mutation Testing Report (PIT)** — Mutation testing results used to evaluate test suite effectiveness and identify weaknesses in test coverage: [PIT](https://nemcnk.github.io/minesweeper-qa-lab/pit/)
-
-### Defect & Technical Debt Management
-
-Known defects and technical debt items are tracked in:
-
-* **Defect Reports** — Known and fixed defects, including their descriptions and resolutions, are documented in: [bugs](docs/issues/bugs).
-* **Technical Debt** - Identified technical debt items, including their descriptions, impact, and proposed improvements, are documented in: [technical-debt](docs/issues/technical-debt).
-
-**Project:** Minesweeper — QA Lab
-
-**Focus:** Java · Automated Testing · Quality Engineering · CI/CD
+| Topic            | Documents                                                                                                                            |
+|------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| Requirements     | [BRD](docs/requirements/BRD.md) · [URD](docs/requirements/URD.md) · [SRS](docs/requirements/SRS.md)                                  |
+| Design           | [Architecture](docs/architecture.md)                                                                                                 |
+| Test planning    | [Test Strategy](docs/test-docs/Test-Strategy.md) · [Test Plan](docs/test-docs/Test-Plan.md)                                          |
+| Test execution   | [Test cases](docs/test-docs/test-cases) · [Test runs](docs/test-docs/test-runs) · [Exploratory sessions](docs/test-docs/exploratory) |
+| Results          | [Test Summary Report](docs/test-docs/Test-Summary-Report.md) · [Traceability Matrix](docs/test-docs/Traceability-Matrix.md)          |
+| Defects and debt | [Defects](docs/issues/bugs) · [Technical debt](docs/issues/technical-debt)                                                           |
+| Contributing     | [Test metadata conventions](CONTRIBUTING.md)                                                                                         |

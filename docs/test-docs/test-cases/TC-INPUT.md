@@ -36,7 +36,7 @@ New Easy game is started.
 | Priority    | Medium                  |
 | Type        | Manual, Functional      |
 | Requirement | REQ-014 AC-1, AC-3      |
-| Description | Сhord with a real mouse |
+| Description | Chord with a real mouse |
 
 **Preconditions**
 

@@ -35,7 +35,7 @@ Physical computer; the built application (not an IDE run)
 |-------------|--------------------------------------------------------------|
 | ID          | TC-REL-002                                                   |
 | Priority    | High                                                         |
-| Type        | Manual, Emd-to-end                                           |
+| Type        | Manual, End-to-end                                           |
 | Requirement | REQ-035, REQ-036, REQ-048 AC-1                               |
 | Description | Win screen and statistics after a restart of the application |
 

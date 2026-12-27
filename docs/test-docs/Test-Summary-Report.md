@@ -6,7 +6,7 @@
 |----------------|----------------------------------------------------------------------------------------------------------------|
 | Version        | 2.0                                                                                                            |
 | Date           | 2026-12-27                                                                                                     |
-| Status         | Draft for approval                                                                                             |
+| Status         | Approved                                                                                                       |
 | Basis          | Test Plan 2.0, Test Strategy, SRS 2.0, BRD 2.0                                                                 |
 | Test item      | Minesweeper (desktop application)                                                                              |
 | Build          | 1.2.0; [GitHub Actions run 52112151280](https://github.com/NemcNk/minesweeper-qa-lab/actions/runs/52112151280) |

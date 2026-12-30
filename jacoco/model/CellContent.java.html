@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CellContent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">model</a> &gt; <span class="el_source">CellContent.java</span></div><h1>CellContent.java</h1><pre class="source lang-java linenums">package model;
+
+/** Represents the possible contents of a Minesweeper cell.
+ * Each content has an associated numeric value.*/
+<span class="fc" id="L5">public enum CellContent {</span>
+    /** Represents an empty cell with no adjacent bombs. */
+<span class="fc" id="L7">    ZERO(0),</span>
+    /** Represents a cell with one adjacent bomb. */
+<span class="fc" id="L9">    NUM1(1),</span>
+    /** Represents a cell with two adjacent bombs. */
+<span class="fc" id="L11">    NUM2(2),</span>
+    /** Represents a cell with three adjacent bombs. */
+<span class="fc" id="L13">    NUM3(3),</span>
+    /** Represents a cell with four adjacent bombs. */
+<span class="fc" id="L15">    NUM4(4),</span>
+    /** Represents a cell with five adjacent bombs. */
+<span class="fc" id="L17">    NUM5(5),</span>
+    /** Represents a cell with six adjacent bombs. */
+<span class="fc" id="L19">    NUM6(6),</span>
+    /** Represents a cell with seven adjacent bombs. */
+<span class="fc" id="L21">    NUM7(7),</span>
+    /** Represents a cell with eight adjacent bombs. */
+<span class="fc" id="L23">    NUM8(8),</span>
+    /** Represents a cell containing a bomb. */
+<span class="fc" id="L25">    BOMB(-1);</span>
+    /** The numeric value associated with this cell content. */
+    private final int number;
+
+    /** Creates a cell content with the specified numeric value.
+     * @param number the numeric value of the cell content.*/
+<span class="fc" id="L31">    CellContent(int number) {</span>
+<span class="fc" id="L32">        this.number = number;</span>
+<span class="fc" id="L33">    }</span>
+
+    /** Returns the numeric value of the cell content.
+     * @return the numeric value.*/
+    public int getNumber() {
+<span class="fc" id="L38">        return number;</span>
+    }
+
+    /** Checks whether the cell contains a number rather than a bomb.
+     *
+     * @return true if the cell contains a number, false otherwise
+     */
+    public boolean isNumber() {
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        return number &gt;= 0;</span>
+    }
+
+    /** Returns the next numeric cell content.
+     *
+     * @return the next numeric cell content
+     * @throws IllegalStateException if the current content is NUM8 or BOMB
+     */
+    public CellContent getNextNumber() {
+<span class="fc bfc" id="L55" title="All 9 branches covered.">        return switch (this) {</span>
+<span class="fc" id="L56">            case ZERO -&gt; NUM1;</span>
+<span class="fc" id="L57">            case NUM1 -&gt; NUM2;</span>
+<span class="fc" id="L58">            case NUM2 -&gt; NUM3;</span>
+<span class="fc" id="L59">            case NUM3 -&gt; NUM4;</span>
+<span class="fc" id="L60">            case NUM4 -&gt; NUM5;</span>
+<span class="fc" id="L61">            case NUM5 -&gt; NUM6;</span>
+<span class="fc" id="L62">            case NUM6 -&gt; NUM7;</span>
+<span class="fc" id="L63">            case NUM7 -&gt; NUM8;</span>
+<span class="fc" id="L64">            default -&gt; throw new IllegalStateException(</span>
+                    &quot;Cannot increment cell content: &quot; + this
+            );
+        };
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

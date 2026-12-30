@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StatisticsView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">StatisticsView.java</span></div><h1>StatisticsView.java</h1><pre class="source lang-java linenums">package ui;
+
+import java.util.Locale;
+import java.util.Objects;
+import java.util.OptionalInt;
+import java.util.function.BooleanSupplier;
+
+import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+import model.Difficulty;
+import stats.DifficultyStats;
+import stats.StatsRepository;
+
+/** View displaying statistics for each difficulty level.
+ * The player can delete all statistics after a confirmation.
+ */
+public final class StatisticsView extends VBox {
+
+    /** Provides access to stored game statistics. */
+    private final StatsRepository stats;
+
+    /** Determines whether the player confirms the statistics reset. */
+    private final BooleanSupplier confirmReset;
+
+    /** Contains the statistics table. */
+<span class="fc" id="L34">    private final VBox card = new VBox();</span>
+
+    /** Creates the statistics view using the default confirmation dialog.
+     * @param stats repository containing game statistics
+     * @param backAction action to execute when returning to the menu
+     */
+    public StatisticsView(StatsRepository stats, Runnable backAction) {
+<span class="fc" id="L41">        this(stats, backAction, StatisticsView::askToConfirmReset);</span>
+<span class="fc" id="L42">    }</span>
+
+    /** Creates the statistics view with a custom confirmation handler.
+     * @param stats repository containing game statistics
+     * @param backAction action to execute when returning to the menu
+     * @param confirmReset returns true if the player confirms the reset
+     */
+    public StatisticsView(
+            StatsRepository stats,
+            Runnable backAction,
+            BooleanSupplier confirmReset
+<span class="fc" id="L53">    ) {</span>
+        // Validate and store the required dependencies.
+<span class="fc" id="L55">        this.stats = Objects.requireNonNull(stats);</span>
+<span class="fc" id="L56">        this.confirmReset = Objects.requireNonNull(confirmReset);</span>
+
+        // Configure the main view layout.
+<span class="fc" id="L59">        setAlignment(Pos.CENTER);</span>
+<span class="fc" id="L60">        setSpacing(20);</span>
+
+<span class="fc" id="L62">        getStyleClass().add(&quot;menu-root&quot;);</span>
+<span class="fc" id="L63">        setId(UiIds.STATISTICS_VIEW);</span>
+
+        // Create and configure the statistics screen title.
+<span class="fc" id="L66">        Label title = new Label(&quot;Statistics&quot;);</span>
+<span class="fc" id="L67">        title.getStyleClass().add(&quot;statistics-title&quot;);</span>
+
+        // Configure the container holding the statistics table.
+<span class="fc" id="L70">        card.getStyleClass().add(&quot;statistics-card&quot;);</span>
+<span class="fc" id="L71">        card.setAlignment(Pos.CENTER);</span>
+<span class="fc" id="L72">        card.setMaxWidth(USE_PREF_SIZE);</span>
+
+        // Populate the table with the current statistics.
+<span class="fc" id="L75">        refreshTable();</span>
+
+        // Create the button used to return to the main menu.
+<span class="fc" id="L78">        Button backButton = new Button(&quot;←   Back to menu&quot;);</span>
+<span class="fc" id="L79">        backButton.getStyleClass().add(&quot;back-button&quot;);</span>
+<span class="fc" id="L80">        backButton.setId(UiIds.STATISTICS_BACK_BUTTON);</span>
+<span class="fc" id="L81">        backButton.setOnAction(event -&gt; backAction.run());</span>
+
+        // Create the button used to reset all stored statistics.
+<span class="fc" id="L84">        Button resetButton = new Button(&quot;Reset statistics&quot;);</span>
+<span class="fc" id="L85">        resetButton.getStyleClass().add(&quot;stats-link-button&quot;);</span>
+<span class="fc" id="L86">        resetButton.setId(UiIds.STATISTICS_RESET_BUTTON);</span>
+<span class="fc" id="L87">        resetButton.setOnAction(event -&gt; resetStatistics());</span>
+
+        // Arrange the navigation and reset buttons horizontally.
+<span class="fc" id="L90">        HBox buttons = new HBox(12, backButton, resetButton);</span>
+<span class="fc" id="L91">        buttons.setAlignment(Pos.CENTER);</span>
+
+        // Add all interface elements to the main view.
+<span class="fc" id="L94">        getChildren().addAll(title, card, buttons);</span>
+<span class="fc" id="L95">    }</span>
+
+    /** Deletes all statistics if the player confirms the operation,
+     * then refreshes the displayed table.*/
+    private void resetStatistics() {
+
+        // Stop the operation if the player cancels the confirmation.
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (!confirmReset.getAsBoolean()) {</span>
+<span class="fc" id="L103">            return;</span>
+        }
+
+        // Clear the repository and update the displayed statistics.
+<span class="fc" id="L107">        stats.reset();</span>
+<span class="fc" id="L108">        refreshTable();</span>
+<span class="fc" id="L109">    }</span>
+
+    /** Rebuilds the statistics table using the data from the repository.
+     */
+    private void refreshTable() {
+        // Create and configure a new grid for the statistics.
+<span class="fc" id="L115">        GridPane table = new GridPane();</span>
+
+<span class="fc" id="L117">        table.setHgap(30);</span>
+<span class="fc" id="L118">        table.setVgap(12);</span>
+<span class="fc" id="L119">        table.setAlignment(Pos.CENTER);</span>
+
+        // Define the column headers.
+<span class="fc" id="L122">        String[] headers = {</span>
+                &quot;Difficulty&quot;,
+                &quot;Wins&quot;,
+                &quot;Losses&quot;,
+                &quot;Best time&quot;
+        };
+
+        // Add the header labels to the first row.
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        for (int col = 0; col &lt; headers.length; col++) {</span>
+<span class="fc" id="L131">            table.add(cell(headers[col], true), col, 0);</span>
+        }
+
+<span class="fc" id="L134">        int row = 1;</span>
+
+        // Populate the table with statistics for each difficulty level.
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (Difficulty difficulty : Difficulty.values()) {</span>
+<span class="fc" id="L138">            DifficultyStats entry = stats.get(difficulty);</span>
+
+<span class="fc" id="L140">            Label wins = cell(String.valueOf(entry.wins()), false);</span>
+<span class="fc" id="L141">            Label losses = cell(String.valueOf(entry.losses()), false);</span>
+<span class="fc" id="L142">            Label best = cell(</span>
+<span class="fc" id="L143">                    formatTime(entry.bestTimeSeconds()),</span>
+                    false
+            );
+
+            // Assign unique identifiers to the statistics labels.
+<span class="fc" id="L148">            wins.setId(UiIds.statsWins(difficulty));</span>
+<span class="fc" id="L149">            losses.setId(UiIds.statsLosses(difficulty));</span>
+<span class="fc" id="L150">            best.setId(UiIds.statsBestTime(difficulty));</span>
+
+            // Add the difficulty name and its statistics to the current row.
+<span class="fc" id="L153">            table.add(cell(difficulty.getTitle(), false), 0, row);</span>
+<span class="fc" id="L154">            table.add(wins, 1, row);</span>
+<span class="fc" id="L155">            table.add(losses, 2, row);</span>
+<span class="fc" id="L156">            table.add(best, 3, row);</span>
+
+<span class="fc" id="L158">            row++;</span>
+        }
+
+        // Replace the previous table with the updated one.
+<span class="fc" id="L162">        card.getChildren().setAll(table);</span>
+<span class="fc" id="L163">    }</span>
+
+    /** Displays a confirmation dialog before deleting all statistics.
+     * The Cancel button is selected by default to prevent accidental deletion.
+     *
+     * @return true if the player chose Reset, otherwise false
+     */
+    static boolean askToConfirmReset() {
+
+        // Define the confirmation button.
+<span class="fc" id="L173">        ButtonType reset = new ButtonType(</span>
+                &quot;Reset&quot;,
+                ButtonBar.ButtonData.OK_DONE
+        );
+
+        // Define the cancellation button.
+<span class="fc" id="L179">        ButtonType cancel = new ButtonType(</span>
+                &quot;Cancel&quot;,
+                ButtonBar.ButtonData.CANCEL_CLOSE
+        );
+
+        // Create a confirmation dialog explaining the consequences of the reset.
+<span class="fc" id="L185">        Alert alert = new Alert(</span>
+                Alert.AlertType.CONFIRMATION,
+                &quot;All wins, losses and best times will be deleted. &quot;
+                        + &quot;This cannot be undone.&quot;,
+                reset,
+                cancel
+        );
+
+<span class="fc" id="L193">        alert.setTitle(&quot;Reset statistics&quot;);</span>
+<span class="fc" id="L194">        alert.setHeaderText(&quot;Reset all statistics?&quot;);</span>
+
+        // Prevent the Reset button from being activated by default.
+<span class="fc" id="L197">        ((Button) alert.getDialogPane().lookupButton(reset))</span>
+<span class="fc" id="L198">                .setDefaultButton(false);</span>
+
+        // Make Cancel the default button to avoid accidental deletion.
+<span class="fc" id="L201">        ((Button) alert.getDialogPane().lookupButton(cancel))</span>
+<span class="fc" id="L202">                .setDefaultButton(true);</span>
+
+        // Return true only when the player explicitly confirms the reset.
+<span class="fc" id="L205">        return alert.showAndWait()</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">                .filter(button -&gt; button == reset)</span>
+<span class="fc" id="L207">                .isPresent();</span>
+    }
+
+    /** Creates a table cell with the appropriate CSS classes.
+     * @param text text displayed in the cell
+     * @param header whether the cell is a header
+     * @return configured label.*/
+    private Label cell(String text, boolean header) {
+<span class="fc" id="L215">        Label label = new Label(text);</span>
+
+        // Apply the common CSS style to the cell.
+<span class="fc" id="L218">        label.getStyleClass().add(&quot;statistics-cell&quot;);</span>
+
+        // Apply the additional header style when necessary.
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        if (header) {</span>
+<span class="fc" id="L222">            label.getStyleClass().add(&quot;header&quot;);</span>
+        }
+
+<span class="fc" id="L225">        return label;</span>
+    }
+
+    /** Formats a time in seconds as minutes and seconds.
+     * @param seconds optional time in seconds
+     * @return formatted time or an em dash if unavailable.*/
+    private String formatTime(OptionalInt seconds) {
+
+        // Display an em dash when no best time has been recorded.
+<span class="fc bfc" id="L234" title="All 2 branches covered.">        if (seconds.isEmpty()) {</span>
+<span class="fc" id="L235">            return &quot;—&quot;;</span>
+        }
+
+<span class="fc" id="L238">        int value = seconds.getAsInt();</span>
+
+        // Convert seconds into minutes and remaining seconds.
+<span class="fc" id="L241">        return String.format(</span>
+                Locale.ROOT,
+                &quot;%d:%02d&quot;,
+<span class="fc" id="L244">                value / 60,</span>
+<span class="fc" id="L245">                value % 60</span>
+        );
+    }
+}
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

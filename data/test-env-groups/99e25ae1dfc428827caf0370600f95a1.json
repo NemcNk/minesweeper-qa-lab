@@ -1,0 +1,1 @@
+{"id":"99e25ae1dfc428827caf0370600f95a1","fullName":"stats.InMemoryStatsRepositoryResetTest.resetOfAnEmptyRepositoryChangesNothing","name":"Should not change an empty repository when reset","status":"passed","testResultsByEnv":{"default":"f0e0b64d6f32c9a604517ea150480d89"}}

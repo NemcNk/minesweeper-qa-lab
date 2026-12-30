@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameSession.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">session</a> &gt; <span class="el_source">GameSession.java</span></div><h1>GameSession.java</h1><pre class="source lang-java linenums">package session;
+
+import java.util.Objects;
+
+import core.BoardReader;
+import core.Game;
+import model.Coord;
+import model.Difficulty;
+import model.GameState;
+import stats.StatsRepository;
+
+/** Rules of one play session that do not depend on JavaFX: the countdown,
+ * pause and resume, restart, and recording the result exactly once.
+ *
+ * &lt;p&gt;The view forwards user input to the session and redraws itself from
+ * the {@link GameSessionListener} callbacks. Time comes from a
+ * {@link Ticker}, the game from a {@link GameFactory} and the statistics
+ * go to a {@link StatsRepository}; all three are supplied by the caller,
+ * so the whole session can be tested with a manual ticker.
+ *
+ * &lt;p&gt;Use from a single thread (the JavaFX application thread).
+ */
+public final class GameSession {
+
+    /** Selected difficulty level of the game session. */
+    private final Difficulty difficulty;
+
+    /** Repository used to store game results and statistics. */
+    private final StatsRepository stats;
+
+    /** Game instance managed by this session. */
+    private final Game game;
+
+    /** Countdown timer associated with the game session. */
+    private final CountdownTimer timer;
+
+    /** Listener that receives game session state changes. */
+<span class="fc" id="L38">    private GameSessionListener listener = GameSessionListener.NONE;</span>
+
+    /** Indicates whether the game is currently paused. */
+    private boolean paused;
+
+    /** Indicates whether the game has finished. */
+    private boolean finished;
+
+    /** Indicates whether the session has been disposed. */
+    private boolean disposed;
+
+    /** Creates a session with the time limit of the difficulty.
+     *
+     * @param difficulty selected difficulty
+     * @param factory    creates the game
+     * @param stats      receives the result of the game
+     * @param ticker     provides one-second ticks
+     */
+    public GameSession(
+            Difficulty difficulty,
+            GameFactory factory,
+            StatsRepository stats,
+            Ticker ticker
+    ) {
+<span class="fc" id="L62">        this(</span>
+                difficulty,
+                factory,
+                stats,
+                ticker,
+<span class="fc" id="L67">                Objects.requireNonNull(difficulty).getTimeMinutes() * 60</span>
+        );
+<span class="fc" id="L69">    }</span>
+
+    /** Creates a session with an explicit time limit. A short limit makes
+     * the timeout easy to check.
+     *
+     * @param difficulty       selected difficulty
+     * @param factory          creates the game
+     * @param stats            receives the result of the game
+     * @param ticker           provides one-second ticks
+     * @param timeLimitSeconds time limit, must be positive
+     * @throws IllegalArgumentException if the limit is not positive
+     */
+    public GameSession(
+            Difficulty difficulty,
+            GameFactory factory,
+            StatsRepository stats,
+            Ticker ticker,
+            int timeLimitSeconds
+<span class="fc" id="L87">    ) {</span>
+<span class="fc" id="L88">        this.difficulty = Objects.requireNonNull(difficulty);</span>
+<span class="fc" id="L89">        this.stats = Objects.requireNonNull(stats);</span>
+<span class="fc" id="L90">        this.game = Objects.requireNonNull(</span>
+<span class="fc" id="L91">                Objects.requireNonNull(factory).create(difficulty),</span>
+                &quot;The factory returned no game&quot;
+        );
+
+<span class="fc" id="L95">        this.timer = new CountdownTimer(</span>
+                timeLimitSeconds,
+<span class="fc" id="L97">                Objects.requireNonNull(ticker),</span>
+                this::onTick,
+                this::onTimeExpired
+        );
+<span class="fc" id="L101">    }</span>
+
+    /** Sets the receiver of changes. Only one listener is supported.
+     * @param newListener the view.*/
+    public void setListener(GameSessionListener newListener) {
+<span class="fc" id="L106">        listener = Objects.requireNonNull(newListener);</span>
+<span class="fc" id="L107">    }</span>
+
+    // State
+
+    /** Returns the board for rendering.
+     * @return read-only view of the board.*/
+    public BoardReader getBoard() {
+<span class="fc" id="L114">        return game;</span>
+    }
+
+    /** Returns the state of the game.
+     * @return current game state.*/
+    public GameState getState() {
+<span class="fc" id="L120">        return game.getState();</span>
+    }
+
+    /** Returns the number of bombs without a flag.
+     * @return remaining bomb count.*/
+    public int getRemainingBombs() {
+<span class="fc" id="L126">        return game.getRemainingBombs();</span>
+    }
+
+    /** Returns the seconds left until the timeout.
+     * @return remaining seconds.*/
+    public int getRemainingSeconds() {
+<span class="fc" id="L132">        return timer.getRemainingSeconds();</span>
+    }
+
+    /** Returns the seconds played so far.
+     * @return elapsed seconds.*/
+    public int getElapsedSeconds() {
+<span class="fc" id="L138">        return timer.getElapsedSeconds();</span>
+    }
+
+    /** Tells whether the game is paused.
+     * @return true while paused.*/
+    public boolean isPaused() {
+<span class="fc" id="L144">        return paused;</span>
+    }
+
+    /** Tells whether pausing is allowed: the first move has been made and
+     * the game is still running.
+     * @return true if {@link #togglePause()} has an effect.*/
+    public boolean isPauseAvailable() {
+<span class="fc bfc" id="L151" title="All 4 branches covered.">        return !disposed</span>
+                &amp;&amp; !finished
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">                &amp;&amp; game.getState() == GameState.PLAYING</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">                &amp;&amp; game.isStarted();</span>
+    }
+
+    // Input
+
+    /** Handles a left click. The first accepted click starts the timer.
+     * Ignored while paused, after the game has ended and after
+     * {@link #dispose()}.
+     * @param coord clicked cell.*/
+    public void leftClick(Coord coord) {
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (!acceptsInput()) {</span>
+<span class="fc" id="L165">            return;</span>
+        }
+
+<span class="fc" id="L168">        boolean wasStarted = game.isStarted();</span>
+
+<span class="fc" id="L170">        game.pressLeftButton(coord);</span>
+
+<span class="fc bfc" id="L172" title="All 4 branches covered.">        if (!wasStarted &amp;&amp; game.isStarted()) {</span>
+<span class="fc" id="L173">            timer.start();</span>
+<span class="fc" id="L174">            listener.pauseAvailabilityChanged(true);</span>
+        }
+
+<span class="fc" id="L177">        afterMove();</span>
+<span class="fc" id="L178">    }</span>
+
+    /** Handles a right click (flag). Does not start the timer. Ignored in
+     * the same situations as {@link #leftClick(Coord)}.
+     * @param coord clicked cell.*/
+    public void rightClick(Coord coord) {
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        if (!acceptsInput()) {</span>
+<span class="fc" id="L185">            return;</span>
+        }
+
+<span class="fc" id="L188">        game.pressRightButton(coord);</span>
+
+<span class="fc" id="L190">        afterMove();</span>
+<span class="fc" id="L191">    }</span>
+
+    /** Pauses a running game or resumes a paused one. Does nothing before
+     * the first move and after the game has ended.*/
+    public void togglePause() {
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (!isPauseAvailable()) {</span>
+<span class="fc" id="L197">            return;</span>
+        }
+
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        paused = !paused;</span>
+
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        if (paused) {</span>
+<span class="fc" id="L203">            timer.pause();</span>
+        } else {
+<span class="fc" id="L205">            timer.resume();</span>
+        }
+
+<span class="fc" id="L208">        listener.pauseChanged(paused);</span>
+<span class="fc" id="L209">    }</span>
+
+    /** Starts a new game on the same board: the timer, the pause and the
+     * recorded-result flag are reset. A game abandoned before it ended is
+     * not counted in the statistics.*/
+    public void restart() {
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        if (disposed) {</span>
+<span class="fc" id="L216">            return;</span>
+        }
+
+        // Reports the full time through onTick.
+<span class="fc" id="L220">        timer.reset();</span>
+
+<span class="fc" id="L222">        paused = false;</span>
+<span class="fc" id="L223">        finished = false;</span>
+
+<span class="fc" id="L225">        game.start();</span>
+
+<span class="fc" id="L227">        listener.pauseChanged(false);</span>
+<span class="fc" id="L228">        listener.pauseAvailabilityChanged(false);</span>
+<span class="fc" id="L229">        listener.boardChanged();</span>
+<span class="fc" id="L230">        listener.minesChanged(game.getRemainingBombs());</span>
+<span class="fc" id="L231">        listener.restarted();</span>
+<span class="fc" id="L232">    }</span>
+
+    /** Stops the timer and ignores all further input. Called when the
+     * player leaves the game screen. A game left unfinished is not
+     * counted in the statistics.*/
+    public void dispose() {
+<span class="fc" id="L238">        disposed = true;</span>
+
+<span class="fc" id="L240">        timer.stop();</span>
+<span class="fc" id="L241">    }</span>
+
+    // Internals
+
+    private boolean acceptsInput() {
+<span class="fc bfc" id="L246" title="All 6 branches covered.">        return !disposed</span>
+                &amp;&amp; !paused
+                &amp;&amp; !finished
+<span class="pc bpc" id="L249" title="1 of 2 branches missed.">                &amp;&amp; game.getState() == GameState.PLAYING;</span>
+    }
+
+    private void afterMove() {
+<span class="fc" id="L253">        listener.boardChanged();</span>
+<span class="fc" id="L254">        listener.minesChanged(game.getRemainingBombs());</span>
+
+<span class="fc" id="L256">        checkFinished();</span>
+<span class="fc" id="L257">    }</span>
+
+    private void onTick(int remainingSeconds) {
+<span class="fc" id="L260">        listener.timeChanged(remainingSeconds);</span>
+<span class="fc" id="L261">    }</span>
+
+    private void onTimeExpired() {
+<span class="fc" id="L264">        game.timeout();</span>
+
+<span class="fc" id="L266">        listener.boardChanged();</span>
+
+<span class="fc" id="L268">        checkFinished();</span>
+<span class="fc" id="L269">    }</span>
+
+    private void checkFinished() {
+<span class="fc" id="L272">        GameState state = game.getState();</span>
+
+<span class="fc bfc" id="L274" title="All 4 branches covered.">        if (finished || state == GameState.PLAYING) {</span>
+<span class="fc" id="L275">            return;</span>
+        }
+
+<span class="fc" id="L278">        finish(state);</span>
+<span class="fc" id="L279">    }</span>
+
+
+    // The result is stored once: the &quot;finished&quot; flag blocks a second call
+    // until the next restart.
+    private void finish(GameState state) {
+<span class="fc" id="L285">        finished = true;</span>
+
+<span class="fc" id="L287">        timer.stop();</span>
+
+<span class="fc" id="L289">        GameResult result = new GameResult(</span>
+                state,
+<span class="fc" id="L291">                timer.getElapsedSeconds()</span>
+        );
+
+        try {
+<span class="fc bfc" id="L295" title="All 2 branches covered.">            if (result.isWon()) {</span>
+<span class="fc" id="L296">                stats.recordWin(difficulty, result.elapsedSeconds());</span>
+            } else {
+<span class="fc" id="L298">                stats.recordLoss(difficulty);</span>
+            }
+<span class="fc" id="L300">        } catch (RuntimeException e) {</span>
+<span class="fc" id="L301">            System.getLogger(GameSession.class.getName()).log(</span>
+                    System.Logger.Level.WARNING,
+                    &quot;Cannot record game statistics&quot;,
+                    e
+            );
+<span class="fc" id="L306">        }</span>
+
+<span class="fc" id="L308">        listener.pauseAvailabilityChanged(false);</span>
+<span class="fc" id="L309">        listener.finished(result);</span>
+<span class="fc" id="L310">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

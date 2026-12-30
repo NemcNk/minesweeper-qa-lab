@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FxTicker.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">FxTicker.java</span></div><h1>FxTicker.java</h1><pre class="source lang-java linenums">package ui;
+
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
+
+import session.Ticker;
+
+/** An implementation of {@link Ticker} that uses a JavaFX {@link Timeline}
+ * to execute periodic tick actions.
+ */
+public final class FxTicker implements Ticker {
+
+    /** The interval between two ticks. */
+    private final Duration period;
+
+    /** The JavaFX timeline responsible for generating periodic ticks. */
+    private Timeline timeline;
+
+
+    public FxTicker() {
+<span class="fc" id="L22">        this(Duration.seconds(1));</span>
+<span class="fc" id="L23">    }</span>
+
+    /**
+     * Package-private seam: lets tests use a short period instead of real seconds.
+     *
+     * @param period the interval between ticks
+     */
+<span class="fc" id="L30">    FxTicker(Duration period) {</span>
+<span class="fc" id="L31">        this.period = period;</span>
+<span class="fc" id="L32">    }</span>
+
+    /** Starts the timer and executes the specified action every second.
+     * Stops any previously running timer before creating a new one.
+     *
+     * @param onTick the action to execute on each timer tick
+     */
+    @Override
+    public void start(Runnable onTick) {
+
+<span class="fc" id="L42">        stop();</span>
+
+<span class="fc" id="L44">        timeline = new Timeline(</span>
+<span class="fc" id="L45">                new KeyFrame(period, event -&gt; onTick.run())</span>
+        );
+<span class="fc" id="L47">        timeline.setCycleCount(Timeline.INDEFINITE);</span>
+<span class="fc" id="L48">        timeline.play();</span>
+<span class="fc" id="L49">    }</span>
+
+    /** Pauses the timer if it has been initialized.*/
+    @Override
+    public void pause() {
+
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (timeline != null) {</span>
+<span class="fc" id="L56">            timeline.pause();</span>
+        }
+<span class="fc" id="L58">    }</span>
+
+    /** Resumes the timer if it has been initialized.*/
+    @Override
+    public void resume() {
+
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (timeline != null) {</span>
+<span class="fc" id="L65">            timeline.play();</span>
+        }
+<span class="fc" id="L67">    }</span>
+
+    /** Stops the timer if it has been initialized.*/
+    @Override
+    public void stop() {
+
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (timeline != null) {</span>
+<span class="fc" id="L74">            timeline.stop();</span>
+        }
+<span class="fc" id="L76">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

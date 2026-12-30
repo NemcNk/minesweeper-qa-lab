@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JsonStatsRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">stats</a> &gt; <span class="el_source">JsonStatsRepository.java</span></div><h1>JsonStatsRepository.java</h1><pre class="source lang-java linenums">package stats;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import model.Difficulty;
+
+import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.FileAlreadyExistsException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.OptionalInt;
+
+/** A statistics repository that stores game results in a JSON file.
+ *
+ * &lt;p&gt;The file uses the following format (version 1):
+ * &lt;pre&gt;
+ * {
+ *   &quot;version&quot; : 1,
+ *   &quot;stats&quot; : {
+ *     &quot;EASY&quot; : { &quot;wins&quot; : 3, &quot;losses&quot; : 1, &quot;bestTimeSeconds&quot; : 30 }
+ *   }
+ * }
+ * &lt;/pre&gt;
+ *
+ * &lt;p&gt;The file is loaded once when the repository is created and updated
+ * after every recorded result. If the file is corrupted, it is moved to
+ * a timestamped backup. Existing backups are never overwritten.
+ * Unsupported format versions are preserved.
+ * Save failures are logged without interrupting the game.
+ */
+public final class JsonStatsRepository implements StatsRepository {
+
+    /** Name of the logger used for statistics repository operations. */
+    private static final String LOGGER_NAME = &quot;minesweeper.stats&quot;;
+
+    /** Current version of the JSON statistics file format. */
+    private static final int FORMAT_VERSION = 1;
+
+    /** Timestamp format used for corrupted file backups. */
+<span class="fc" id="L48">    private static final DateTimeFormatter BACKUP_TIMESTAMP =</span>
+<span class="fc" id="L49">            DateTimeFormatter.ofPattern(&quot;yyyyMMdd-HHmmss-SSS&quot;);</span>
+
+    /** Indicates that the existing file uses an unsupported format. */
+    private boolean unsupportedFormat;
+
+    /** Logger used to report loading and saving errors. */
+    private final System.Logger log;
+
+    /** Absolute path to the JSON statistics file. */
+    private final Path file;
+
+    /** Directory containing the JSON statistics file. */
+    private final Path directory;
+
+    /** Jackson object mapper used to read and write JSON data. */
+<span class="fc" id="L64">    private final ObjectMapper mapper = new ObjectMapper();</span>
+
+    /** Statistics indexed by difficulty level. */
+<span class="fc" id="L67">    private final Map&lt;Difficulty, DifficultyStats&gt; stats =</span>
+            new EnumMap&lt;&gt;(Difficulty.class);
+
+    /** Filesystem operations used by the repository. */
+    private final StatsFileOperations fileOperations;
+
+    /** Indicates that a statistics file uses an unsupported format version.
+     *
+     * &lt;p&gt;This exception must not trigger corrupted-file recovery.
+     */
+    private static final class UnsupportedStatsVersionException
+            extends RuntimeException {
+
+        private UnsupportedStatsVersionException(String message) {
+<span class="fc" id="L81">            super(message);</span>
+<span class="fc" id="L82">        }</span>
+    }
+
+    /** Creates a repository and loads statistics from the specified file.
+     *
+     * @param file path to the JSON file, created on the first save
+     */
+    public JsonStatsRepository(Path file) {
+<span class="fc" id="L90">        this(file, System.getLogger(LOGGER_NAME));</span>
+<span class="fc" id="L91">    }</span>
+
+    /** Creates a repository using the specified logger.
+     *
+     * &lt;p&gt;This constructor has package-private visibility to allow tests
+     * to provide a recording logger.
+     *
+     * @param file path to the JSON statistics file
+     * @param log logger used to report loading and saving errors
+     */
+    JsonStatsRepository(Path file, System.Logger log) {
+<span class="fc" id="L102">        this(file, log, new NioStatsFileOperations());</span>
+<span class="fc" id="L103">    }</span>
+
+    /** Creates a repository using the specified logger and file operations.
+     *
+     * &lt;p&gt;This constructor allows tests to simulate filesystem failures.
+     *
+     * @param file path to the JSON statistics file
+     * @param log logger used to report loading and saving errors
+     * @param fileOperations filesystem operations implementation
+     * @throws NullPointerException if any argument is null
+     * @throws IllegalArgumentException if the path has no parent directory
+     */
+    JsonStatsRepository(
+            Path file,
+            System.Logger log,
+            StatsFileOperations fileOperations
+<span class="fc" id="L119">    ) {</span>
+<span class="fc" id="L120">        this.log = Objects.requireNonNull(log);</span>
+<span class="fc" id="L121">        this.fileOperations = Objects.requireNonNull(fileOperations);</span>
+
+<span class="fc" id="L123">        Path absolute = Objects.requireNonNull(file).toAbsolutePath();</span>
+<span class="fc" id="L124">        Path parent = absolute.getParent();</span>
+
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (parent == null) {</span>
+<span class="fc" id="L127">            throw new IllegalArgumentException(</span>
+                    &quot;Not a file path: &quot; + file
+            );
+        }
+
+<span class="fc" id="L132">        this.file = absolute;</span>
+<span class="fc" id="L133">        this.directory = parent;</span>
+
+<span class="fc" id="L135">        load();</span>
+<span class="fc" id="L136">    }</span>
+
+    /** Returns the default location of the statistics file.
+     *
+     * &lt;p&gt;The file is stored at
+     * {@code ~/.minesweeper-qa-lab/statistics.json}.
+     *
+     * @return default statistics file path
+     */
+    public static Path defaultFile() {
+<span class="fc" id="L146">        return Path.of(</span>
+<span class="fc" id="L147">                System.getProperty(&quot;user.home&quot;),</span>
+                &quot;.minesweeper-qa-lab&quot;,
+                &quot;statistics.json&quot;
+        );
+    }
+
+    /** Records a win for the specified difficulty level.
+     *
+     * @param difficulty difficulty level of the completed game
+     * @param seconds time taken to complete the game, in seconds
+     */
+    @Override
+    public void recordWin(Difficulty difficulty, int seconds) {
+<span class="fc" id="L160">        stats.put(difficulty, get(difficulty).withWin(seconds));</span>
+<span class="fc" id="L161">        save();</span>
+<span class="fc" id="L162">    }</span>
+
+    /** Records a loss for the specified difficulty level.
+     *
+     * @param difficulty difficulty level of the lost game
+     */
+    @Override
+    public void recordLoss(Difficulty difficulty) {
+<span class="fc" id="L170">        stats.put(difficulty, get(difficulty).withLoss());</span>
+<span class="fc" id="L171">        save();</span>
+<span class="fc" id="L172">    }</span>
+
+    /** Returns statistics for the specified difficulty level.
+     *
+     * @param difficulty difficulty level to retrieve statistics for
+     * @return statistics associated with the specified difficulty
+     * @throws NullPointerException if the difficulty is null
+     */
+    @Override
+    public DifficultyStats get(Difficulty difficulty) {
+<span class="fc" id="L182">        Objects.requireNonNull(difficulty);</span>
+
+<span class="fc" id="L184">        return stats.getOrDefault(difficulty, DifficultyStats.EMPTY);</span>
+    }
+
+    /** Resets all statistics and saves the empty state to the file.
+     *
+     * &lt;p&gt;Existing backups of corrupted files are not modified.
+     *
+     * {@inheritDoc}
+     */
+    @Override
+    public void reset() {
+<span class="fc" id="L195">        stats.clear();</span>
+<span class="fc" id="L196">        save();</span>
+<span class="fc" id="L197">    }</span>
+
+    /** Loads statistics from the JSON file.
+     *
+     * &lt;p&gt;If reading or parsing fails, the corrupted file is moved aside.
+     * Unsupported format versions are preserved.
+     */
+    private void load() {
+
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (!Files.exists(file)) {</span>
+<span class="fc" id="L207">            return;</span>
+        }
+
+        try {
+<span class="fc" id="L211">            JsonNode root = mapper.readTree(file.toFile());</span>
+
+<span class="pc bpc" id="L213" title="1 of 4 branches missed.">            if (root == null || root.isMissingNode()) {</span>
+<span class="fc" id="L214">                return;</span>
+            }
+
+<span class="fc" id="L217">            readRoot(root);</span>
+
+<span class="fc" id="L219">        } catch (UnsupportedStatsVersionException e) {</span>
+<span class="fc" id="L220">            unsupportedFormat = true;</span>
+
+<span class="fc" id="L222">            log.log(System.Logger.Level.WARNING,</span>
+                    &quot;Unsupported statistics format in &quot; + file
+                            + &quot;. Original file will be preserved.&quot;, e);
+
+<span class="fc" id="L226">            stats.clear();</span>
+
+<span class="fc" id="L228">        } catch (IOException | IllegalArgumentException e) {</span>
+<span class="fc" id="L229">            log.log(System.Logger.Level.WARNING,</span>
+                    &quot;Cannot read statistics from &quot; + file
+                            + &quot;, starting with empty statistics&quot;, e);
+
+<span class="fc" id="L233">            stats.clear();</span>
+<span class="fc" id="L234">            moveCorruptFileAside();</span>
+<span class="fc" id="L235">        }</span>
+<span class="fc" id="L236">    }</span>
+
+
+    /** Validates the root JSON object and reads statistics for each difficulty.
+     *
+     * &lt;p&gt;Invalid difficulty entries are skipped independently. Valid entries
+     * remain available, and the original file is backed up if any entry
+     * contains invalid data. After a successful backup the valid entries
+     * are saved to the original file immediately.
+     *
+     * @param root root JSON node containing repository data
+     */
+    private void readRoot(JsonNode root) {
+
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        if (!root.isObject()) {</span>
+<span class="fc" id="L251">            throw new IllegalArgumentException(&quot;Root must be an object&quot;);</span>
+        }
+
+<span class="fc" id="L254">        JsonNode version = root.get(&quot;version&quot;);</span>
+
+<span class="fc bfc" id="L256" title="All 4 branches covered.">        if (version == null || !version.isInt()) {</span>
+<span class="fc" id="L257">            throw new IllegalArgumentException(</span>
+                    &quot;Field 'version' must be an integer&quot;
+            );
+        }
+
+<span class="fc" id="L262">        int actualVersion = version.asInt();</span>
+
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        if (actualVersion != FORMAT_VERSION) {</span>
+<span class="fc" id="L265">            throw new UnsupportedStatsVersionException(</span>
+                    &quot;Unsupported format version: &quot; + actualVersion
+            );
+        }
+
+<span class="fc" id="L270">        JsonNode entries = root.path(&quot;stats&quot;);</span>
+
+<span class="fc bfc" id="L272" title="All 2 branches covered.">        if (!entries.isObject()) {</span>
+<span class="fc" id="L273">            throw new IllegalArgumentException(</span>
+                    &quot;Field 'stats' must be an object&quot;
+            );
+        }
+
+<span class="fc" id="L278">        boolean hasCorruptedEntries = false;</span>
+
+<span class="fc bfc" id="L280" title="All 2 branches covered.">        for (Difficulty difficulty : Difficulty.values()) {</span>
+<span class="fc" id="L281">            JsonNode node = entries.path(difficulty.name());</span>
+
+<span class="fc bfc" id="L283" title="All 2 branches covered.">            if (node.isMissingNode()) {</span>
+<span class="fc" id="L284">                continue;</span>
+            }
+
+<span class="fc bfc" id="L287" title="All 2 branches covered.">            if (!node.isObject()) {</span>
+<span class="fc" id="L288">                hasCorruptedEntries = true;</span>
+
+<span class="fc" id="L290">                log.log(</span>
+                        System.Logger.Level.WARNING,
+                        &quot;Skipping invalid statistics entry for &quot;
+<span class="fc" id="L293">                                + difficulty.name() + &quot; in &quot; + file</span>
+                );
+
+<span class="fc" id="L296">                continue;</span>
+            }
+
+            try {
+<span class="fc" id="L300">                DifficultyStats entry = readEntry(node);</span>
+<span class="fc" id="L301">                stats.put(difficulty, entry);</span>
+
+<span class="fc" id="L303">            } catch (IllegalArgumentException e) {</span>
+<span class="fc" id="L304">                hasCorruptedEntries = true;</span>
+
+<span class="fc" id="L306">                log.log(</span>
+                        System.Logger.Level.WARNING,
+                        &quot;Skipping invalid statistics entry for &quot;
+<span class="fc" id="L309">                                + difficulty.name() + &quot; in &quot; + file,</span>
+                        e
+                );
+<span class="fc" id="L312">            }</span>
+        }
+
+        // Write the valid entries back at once: without this they exist only
+        // in memory and are lost if no result is recorded before the exit.
+<span class="fc bfc" id="L317" title="All 4 branches covered.">        if (hasCorruptedEntries &amp;&amp; moveCorruptFileAside()) {</span>
+<span class="fc" id="L318">            save();</span>
+        }
+<span class="fc" id="L320">    }</span>
+
+    /** Reads and validates statistics for a single difficulty level.
+     *
+     * @param node JSON object containing statistics
+     * @return validated statistics entry
+     */
+    private static DifficultyStats readEntry(JsonNode node) {
+
+<span class="fc" id="L329">        int wins = readInt(node, &quot;wins&quot;);</span>
+<span class="fc" id="L330">        int losses = readInt(node, &quot;losses&quot;);</span>
+
+<span class="fc" id="L332">        JsonNode best = node.path(&quot;bestTimeSeconds&quot;);</span>
+
+<span class="fc bfc" id="L334" title="All 4 branches covered.">        OptionalInt bestTime = best.isMissingNode() || best.isNull()</span>
+<span class="fc" id="L335">                ? OptionalInt.empty()</span>
+<span class="fc" id="L336">                : OptionalInt.of(readInt(node, &quot;bestTimeSeconds&quot;));</span>
+
+<span class="fc" id="L338">        return new DifficultyStats(wins, losses, bestTime);</span>
+    }
+
+    /** Reads an integer field from a JSON object.
+     *
+     * @param node JSON object containing the requested field
+     * @param field name of the field to read
+     * @return integer value of the field
+     */
+    private static int readInt(JsonNode node, String field) {
+
+<span class="fc" id="L349">        JsonNode value = node.path(field);</span>
+
+<span class="fc bfc" id="L351" title="All 2 branches covered.">        if (!value.isInt()) {</span>
+<span class="fc" id="L352">            throw new IllegalArgumentException(</span>
+                    &quot;Field '&quot; + field + &quot;' must be an integer&quot;
+            );
+        }
+
+<span class="fc" id="L357">        return value.asInt();</span>
+    }
+
+    /** Moves the corrupted statistics file to a backup location.
+     *
+     * &lt;p&gt;The backup file uses a timestamped {@code .corrupt} suffix.
+     * Existing backups are never overwritten.
+     * If the move fails, the error is logged.
+     *
+     * @return true if the file was moved
+     */
+    private boolean moveCorruptFileAside() {
+
+<span class="fc" id="L370">        String timestamp = LocalDateTime.now()</span>
+<span class="fc" id="L371">                .format(BACKUP_TIMESTAMP);</span>
+
+<span class="fc" id="L373">        String baseName = file.getFileName() + &quot;.corrupt.&quot; + timestamp;</span>
+
+<span class="fc" id="L375">        for (int suffix = 0; ; suffix++) {</span>
+
+<span class="fc bfc" id="L377" title="All 2 branches covered.">            String backupName = suffix == 0</span>
+<span class="fc" id="L378">                    ? baseName</span>
+<span class="fc" id="L379">                    : baseName + &quot;.&quot; + suffix;</span>
+
+<span class="fc" id="L381">            Path backup = file.resolveSibling(backupName);</span>
+
+            try {
+<span class="fc" id="L384">                fileOperations.move(file, backup);</span>
+<span class="fc" id="L385">                return true;</span>
+
+<span class="fc" id="L387">            } catch (FileAlreadyExistsException e) {</span>
+<span class="fc" id="L388">                continue;</span>
+<span class="fc" id="L389">            } catch (IOException e) {</span>
+<span class="fc" id="L390">                log.log(System.Logger.Level.WARNING,</span>
+                        &quot;Cannot move the damaged file aside: &quot; + file, e);
+<span class="fc" id="L392">                return false;</span>
+            }
+        }
+    }
+
+    /** Serializes the current statistics and saves them to the JSON file.
+     *
+     * &lt;p&gt;Save failures are logged and do not propagate to the caller.
+     */
+    private void save() {
+
+<span class="fc bfc" id="L403" title="All 2 branches covered.">        if (unsupportedFormat) {</span>
+<span class="fc" id="L404">            log.log(System.Logger.Level.WARNING,</span>
+                    &quot;Statistics were not saved because the existing file &quot;
+                            + &quot;uses an unsupported format: &quot; + file);
+<span class="fc" id="L407">            return;</span>
+        }
+
+<span class="fc" id="L410">        ObjectNode root = mapper.createObjectNode();</span>
+<span class="fc" id="L411">        root.put(&quot;version&quot;, FORMAT_VERSION);</span>
+
+<span class="fc" id="L413">        ObjectNode entries = root.putObject(&quot;stats&quot;);</span>
+
+<span class="fc bfc" id="L415" title="All 2 branches covered.">        for (Difficulty difficulty : Difficulty.values()) {</span>
+<span class="fc" id="L416">            DifficultyStats entry = get(difficulty);</span>
+
+<span class="fc" id="L418">            ObjectNode node = entries.putObject(difficulty.name());</span>
+<span class="fc" id="L419">            node.put(&quot;wins&quot;, entry.wins());</span>
+<span class="fc" id="L420">            node.put(&quot;losses&quot;, entry.losses());</span>
+
+<span class="fc bfc" id="L422" title="All 2 branches covered.">            if (entry.bestTimeSeconds().isPresent()) {</span>
+<span class="fc" id="L423">                node.put(&quot;bestTimeSeconds&quot;, entry.bestTimeSeconds().getAsInt());</span>
+            } else {
+<span class="fc" id="L425">                node.putNull(&quot;bestTimeSeconds&quot;);</span>
+            }
+        }
+
+        try {
+<span class="fc" id="L430">            write(root);</span>
+<span class="fc" id="L431">        } catch (IOException e) {</span>
+<span class="fc" id="L432">            log.log(System.Logger.Level.ERROR,</span>
+                    &quot;Cannot save statistics to &quot; + file, e);
+<span class="fc" id="L434">        }</span>
+<span class="fc" id="L435">    }</span>
+
+    /** Writes JSON data to a temporary file and replaces the target file.
+     *
+     * &lt;p&gt;An atomic move is attempted first. If the filesystem does not
+     * support atomic moves, a regular replacement is performed instead.
+     * The temporary file is deleted regardless of the operation result.
+     *
+     * @param root JSON object to write
+     * @throws IOException if directory creation, writing, moving,
+     *                     or temporary file deletion fails
+     */
+    private void write(ObjectNode root) throws IOException {
+
+<span class="fc" id="L449">        Files.createDirectories(directory);</span>
+
+<span class="fc" id="L451">        Path temp = Files.createTempFile(directory, &quot;statistics&quot;, &quot;.tmp&quot;);</span>
+
+        try {
+<span class="fc" id="L454">            mapper.writerWithDefaultPrettyPrinter()</span>
+<span class="fc" id="L455">                    .writeValue(temp.toFile(), root);</span>
+
+            try {
+<span class="fc" id="L458">                fileOperations.move(</span>
+                        temp, file, StandardCopyOption.ATOMIC_MOVE
+                );
+<span class="fc" id="L461">            } catch (AtomicMoveNotSupportedException e) {</span>
+<span class="fc" id="L462">                fileOperations.move(</span>
+                        temp, file, StandardCopyOption.REPLACE_EXISTING
+                );
+<span class="fc" id="L465">            }</span>
+
+        } finally {
+<span class="fc" id="L468">            Files.deleteIfExists(temp);</span>
+        }
+<span class="fc" id="L470">    }</span>
+}
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Game.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">core</a> &gt; <span class="el_source">Game.java</span></div><h1>Game.java</h1><pre class="source lang-java linenums">package core;
+
+import java.util.ArrayDeque;
+import java.util.Objects;
+import java.util.Random;
+
+import model.CellContent;
+import model.CellSnapshot;
+import model.CellState;
+import model.Coord;
+import model.GameConfig;
+import model.GameState;
+
+/** Implements Minesweeper game rules and manages the game state.
+ *
+ * &lt;p&gt;The game starts in the PLAYING state without generated bombs.
+ * The first accepted left click generates the bomb layout.
+ * The game ends when the player wins, hits a bomb, or runs out of time.
+ *
+ * &lt;p&gt;Key events (start, flags, end) are reported to a
+ * {@link GameEventListener}.
+ */
+public final class Game implements BoardReader {
+
+    /** Provides board dimensions and coordinate validation. */
+    private final BoardGeometry geometry;
+
+    /** Stores bomb positions and cell contents. */
+    private final BombMap bombMap;
+
+    /** Stores the current state of every board cell. */
+    private final BoardState boardState;
+
+    /** Receives notifications about game events. */
+    private final GameEventListener listener;
+
+    /** Represents the current game state. */
+    private GameState state;
+
+    /** Creates a new game with randomly generated bomb placement.
+     *
+     * @param config game configuration
+     * @throws IllegalArgumentException if bombs do not fit outside
+     *                                  the initial safe area
+     */
+    public Game(GameConfig config) {
+<span class="fc" id="L47">        this(config, GameEventListener.NONE);</span>
+<span class="fc" id="L48">    }</span>
+
+    /** Creates a new game with randomly generated bomb placement
+     * that reports its events to a listener.
+     *
+     * @param config game configuration
+     * @param listener receiver of game events
+     * @throws IllegalArgumentException if bombs do not fit outside
+     *                                  the initial safe area
+     */
+    public Game(GameConfig config, GameEventListener listener) {
+<span class="fc" id="L59">        this(</span>
+<span class="fc" id="L60">                requireRoomForSafeArea(config),</span>
+                new RandomBombPlacement(new Random()),
+                listener
+        );
+<span class="fc" id="L64">    }</span>
+
+    /** Creates a game with a custom bomb placement strategy.
+     *
+     * &lt;p&gt;This constructor is package-private and intended for tests.
+     *
+     * @param config game configuration
+     * @param placement bomb placement strategy.*/
+    Game(GameConfig config, BombPlacement placement) {
+<span class="fc" id="L73">        this(config, placement, GameEventListener.NONE);</span>
+<span class="fc" id="L74">    }</span>
+
+    /** Creates a game with a custom bomb placement strategy
+     * and an event listener.
+     *
+     * &lt;p&gt;This constructor is package-private and intended for tests.
+     *
+     * @param config game configuration
+     * @param placement bomb placement strategy
+     * @param listener receiver of game events.*/
+    Game(
+            GameConfig config,
+            BombPlacement placement,
+            GameEventListener listener
+<span class="fc" id="L88">    ) {</span>
+<span class="fc" id="L89">        this.listener = Objects.requireNonNull(listener);</span>
+
+<span class="fc" id="L91">        geometry = new BoardGeometry(</span>
+<span class="fc" id="L92">                config.getColumns(),</span>
+<span class="fc" id="L93">                config.getRows()</span>
+        );
+
+<span class="fc" id="L96">        bombMap = new BombMap(</span>
+                geometry,
+<span class="fc" id="L98">                config.getTotalBombs(),</span>
+                placement
+        );
+
+<span class="fc" id="L102">        boardState = new BoardState(</span>
+                geometry,
+<span class="fc" id="L104">                config.getTotalBombs()</span>
+        );
+
+<span class="fc" id="L107">        start();</span>
+<span class="fc" id="L108">    }</span>
+
+    /** Validates that enough cells are available for the initial safe area.
+     *
+     * &lt;p&gt;The safe area contains up to nine cells. On smaller boards,
+     * the entire board is treated as the safe area.
+     *
+     * @param config game configuration
+     * @return validated configuration
+     * @throws IllegalArgumentException if too many bombs are configured
+     */
+    private static GameConfig requireRoomForSafeArea(
+            GameConfig config
+    ) {
+<span class="fc" id="L122">        long cells = (long) config.getColumns() * config.getRows();</span>
+<span class="fc" id="L123">        long safeArea = Math.min(9L, cells);</span>
+
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (config.getTotalBombs() &gt; cells - safeArea) {</span>
+<span class="fc" id="L126">            throw new IllegalArgumentException(</span>
+                    &quot;Invalid number of bombs&quot;
+            );
+        }
+
+<span class="fc" id="L131">        return config;</span>
+    }
+
+    /** Starts a new game and resets the board.
+     *
+     * &lt;p&gt;The previous bomb layout is discarded and will be generated
+     * again after the first accepted left click.*/
+    public void start() {
+<span class="fc" id="L139">        bombMap.reset();</span>
+<span class="fc" id="L140">        boardState.start();</span>
+
+<span class="fc" id="L142">        state = GameState.PLAYING;</span>
+<span class="fc" id="L143">    }</span>
+
+    /** Returns the current game state.
+     * @return current game state.*/
+    public GameState getState() {
+<span class="fc" id="L148">        return state;</span>
+    }
+
+    /** Returns the number of board columns.
+     * @return number of columns.*/
+    @Override
+    public int getColumns() {
+<span class="fc" id="L155">        return geometry.getColumns();</span>
+    }
+
+    /** Returns the number of board rows.
+     * @return number of rows.*/
+    @Override
+    public int getRows() {
+<span class="fc" id="L162">        return geometry.getRows();</span>
+    }
+
+    /** Checks whether the bomb layout has already been generated.
+     * @return true if bombs have been placed.*/
+    public boolean isStarted() {
+<span class="fc" id="L168">        return bombMap.isGenerated();</span>
+    }
+
+    /** Returns the number of bombs that have not been flagged yet.
+     * @return remaining bomb count.*/
+    public int getRemainingBombs() {
+<span class="fc" id="L174">        return bombMap.getTotalBombs()</span>
+<span class="fc" id="L175">                - boardState.getFlaggedCount();</span>
+    }
+
+    /** Returns a snapshot of the specified cell.
+     *
+     * &lt;p&gt;Before the first click, every cell contains ZERO because
+     * the bomb layout has not been generated yet.
+     *
+     * &lt;p&gt;After generation, snapshots contain the actual cell content,
+     * including for closed cells. The renderer must avoid displaying
+     * hidden content.
+     *
+     * @param coord cell coordinates
+     * @return immutable cell snapshot
+     * @throws IndexOutOfBoundsException if coordinates are null
+     *                                   or outside the board
+     */
+    @Override
+    public CellSnapshot getCell(Coord coord) {
+<span class="fc bfc" id="L194" title="All 2 branches covered.">        if (!geometry.inRange(coord)) {</span>
+<span class="fc" id="L195">            throw new IndexOutOfBoundsException(</span>
+                    &quot;Coordinate outside board&quot;
+            );
+        }
+
+<span class="fc" id="L200">        CellContent content = CellContent.ZERO;</span>
+
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        if (isStarted()) {</span>
+<span class="fc" id="L203">            content = bombMap.get(coord);</span>
+        }
+
+<span class="fc" id="L206">        return new CellSnapshot(</span>
+                content,
+<span class="fc" id="L208">                boardState.get(coord)</span>
+        );
+    }
+
+    /** Handles a left mouse button click.
+     *
+     * &lt;p&gt;The first accepted click generates bombs while preserving
+     * the initial safe area.
+     *
+     * &lt;p&gt;Clicking a closed cell opens it. Empty cells trigger
+     * flood-fill expansion. Clicking an opened number performs
+     * a chord operation when the surrounding flag count matches
+     * the number.
+     *
+     * &lt;p&gt;Flagged cells cannot be opened.
+     *
+     * @param coord clicked cell coordinates.*/
+    public void pressLeftButton(Coord coord) {
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        if (state != GameState.PLAYING</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">                || !geometry.inRange(coord)) {</span>
+<span class="fc" id="L228">            return;</span>
+        }
+
+        // Generate the bomb layout on the first accepted click.
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        if (!isStarted()) {</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            if (boardState.get(coord) != CellState.CLOSED) {</span>
+<span class="fc" id="L234">                return;</span>
+            }
+
+<span class="fc" id="L237">            bombMap.start(coord);</span>
+<span class="fc" id="L238">            listener.gameStarted(coord);</span>
+        }
+
+<span class="fc" id="L241">        openBox(coord);</span>
+
+        // Check whether all safe cells have been opened.
+<span class="fc" id="L244">        checkWinner();</span>
+
+        // Notify the listener if this click has ended the game.
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        if (state != GameState.PLAYING) {</span>
+<span class="fc" id="L248">            listener.gameFinished(state);</span>
+        }
+<span class="fc" id="L250">    }</span>
+
+    /** Handles a right mouse button click.
+     *
+     * &lt;p&gt;Toggles a flag on a closed or flagged cell.
+     * The number of flags cannot exceed the total bomb count.
+     *
+     * @param coord clicked cell coordinates.*/
+    public void pressRightButton(Coord coord) {
+<span class="fc bfc" id="L259" title="All 2 branches covered.">        if (state != GameState.PLAYING</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">                || !geometry.inRange(coord)) {</span>
+<span class="fc" id="L261">            return;</span>
+        }
+
+<span class="fc" id="L264">        CellState before = boardState.get(coord);</span>
+
+<span class="fc" id="L266">        boardState.toggleFlag(coord);</span>
+
+<span class="fc" id="L268">        CellState after = boardState.get(coord);</span>
+
+        // Notify the listener only when the cell state has changed.
+<span class="fc bfc" id="L271" title="All 2 branches covered.">        if (before != after) {</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            listener.flagToggled(coord, after == CellState.FLAGGED);</span>
+        }
+<span class="fc" id="L274">    }</span>
+
+    /** Ends the game because the time limit has expired.
+     *
+     * &lt;p&gt;The board is revealed only if bomb placement has already
+     * occurred and the game is still in progress.*/
+    public void timeout() {
+<span class="fc bfc" id="L281" title="All 4 branches covered.">        if (state != GameState.PLAYING || !isStarted()) {</span>
+<span class="fc" id="L282">            return;</span>
+        }
+
+<span class="fc" id="L285">        state = GameState.TIMEOUT;</span>
+
+<span class="fc" id="L287">        revealBoard(null);</span>
+
+<span class="fc" id="L289">        listener.gameFinished(state);</span>
+<span class="fc" id="L290">    }</span>
+
+    /** Opens a cell according to its current state.
+     * @param coord cell coordinates.*/
+    private void openBox(Coord coord) {
+<span class="fc bfc" id="L295" title="All 3 branches covered.">        switch (boardState.get(coord)) {</span>
+<span class="fc" id="L296">            case OPENED -&gt; openClosedBoxesAroundNumber(coord);</span>
+<span class="fc" id="L297">            case CLOSED -&gt; openClosedBox(coord);</span>
+            default -&gt; {
+                // Flagged and revealed cells cannot be opened.
+            }
+        }
+<span class="fc" id="L302">    }</span>
+
+    /** Opens a closed cell or handles a bomb or empty cell.
+     * @param coord cell coordinates.*/
+    private void openClosedBox(Coord coord) {
+<span class="fc" id="L307">        CellContent content = bombMap.get(coord);</span>
+
+<span class="fc bfc" id="L309" title="All 2 branches covered.">        if (content == CellContent.BOMB) {</span>
+<span class="fc" id="L310">            openBombs(coord);</span>
+<span class="fc bfc" id="L311" title="All 2 branches covered.">        } else if (content == CellContent.ZERO) {</span>
+<span class="fc" id="L312">            openEmptyArea(coord);</span>
+        } else {
+<span class="fc" id="L314">            boardState.setOpened(coord);</span>
+        }
+<span class="fc" id="L316">    }</span>
+
+    /** Opens a connected empty area and its numbered border.
+     *
+     * &lt;p&gt;Uses breadth-first search to avoid recursive calls
+     * and potential stack overflow on large boards.
+     *
+     * @param start starting cell coordinates.*/
+    private void openEmptyArea(Coord start) {
+<span class="fc" id="L325">        ArrayDeque&lt;Coord&gt; queue = new ArrayDeque&lt;&gt;();</span>
+
+<span class="fc" id="L327">        queue.addLast(start);</span>
+
+<span class="pc bpc" id="L329" title="1 of 4 branches missed.">        while (!queue.isEmpty()</span>
+                &amp;&amp; state == GameState.PLAYING) {
+<span class="fc" id="L331">            Coord coord = queue.removeFirst();</span>
+
+            // Skip cells that have already been processed or flagged.
+<span class="fc bfc" id="L334" title="All 2 branches covered.">            if (boardState.get(coord) != CellState.CLOSED) {</span>
+<span class="fc" id="L335">                continue;</span>
+            }
+
+<span class="fc" id="L338">            CellContent content = bombMap.get(coord);</span>
+
+<span class="fc" id="L340">            boardState.setOpened(coord);</span>
+
+            // Expand the search only when the current cell is empty.
+<span class="fc bfc" id="L343" title="All 2 branches covered.">            if (content == CellContent.ZERO) {</span>
+<span class="fc bfc" id="L344" title="All 2 branches covered.">                for (Coord around : geometry.getCoordsAround(coord)) {</span>
+<span class="fc bfc" id="L345" title="All 2 branches covered.">                    if (boardState.get(around) == CellState.CLOSED) {</span>
+<span class="fc" id="L346">                        queue.addLast(around);</span>
+                    }
+<span class="fc" id="L348">                }</span>
+            }
+<span class="fc" id="L350">        }</span>
+<span class="fc" id="L351">    }</span>
+
+    /** Opens all closed neighbours of an opened numbered cell
+     * when the surrounding flag count matches its number.
+     *
+     * &lt;p&gt;A wrongly placed flag can cause the player to hit a bomb.
+     *
+     * @param coord opened numbered cell coordinates.*/
+    private void openClosedBoxesAroundNumber(Coord coord) {
+<span class="fc" id="L360">        CellContent content = bombMap.get(coord);</span>
+
+<span class="pc bpc" id="L362" title="1 of 4 branches missed.">        if (!content.isNumber()</span>
+                || content == CellContent.ZERO) {
+<span class="fc" id="L364">            return;</span>
+        }
+
+<span class="fc" id="L367">        int flaggedCount = boardState.getFlaggedBoxesAround(coord);</span>
+
+<span class="fc bfc" id="L369" title="All 2 branches covered.">        if (flaggedCount != content.getNumber()) {</span>
+<span class="fc" id="L370">            return;</span>
+        }
+
+        // Open each closed neighbour until the game ends.
+<span class="fc bfc" id="L374" title="All 2 branches covered.">        for (Coord around : geometry.getCoordsAround(coord)) {</span>
+<span class="fc bfc" id="L375" title="All 2 branches covered.">            if (boardState.get(around) == CellState.CLOSED) {</span>
+<span class="fc" id="L376">                openBox(around);</span>
+
+                // Stop processing neighbours after a losing move.
+<span class="fc bfc" id="L379" title="All 2 branches covered.">                if (state != GameState.PLAYING) {</span>
+<span class="fc" id="L380">                    return;</span>
+                }
+            }
+<span class="fc" id="L383">        }</span>
+<span class="fc" id="L384">    }</span>
+
+    /** Ends the game after the player opens a bomb.
+     *
+     * @param bombedCoord coordinates of the exploded bomb.*/
+    private void openBombs(Coord bombedCoord) {
+<span class="fc" id="L390">        state = GameState.LOST_BOMB;</span>
+
+<span class="fc" id="L392">        revealBoard(bombedCoord);</span>
+<span class="fc" id="L393">    }</span>
+
+    /** Reveals the entire board after the game ends.
+     *
+     * &lt;p&gt;The exploded bomb is marked separately. Other bombs
+     * are revealed, and incorrectly flagged safe cells are marked.
+     *
+     * @param bombedCoord coordinates of the exploded bomb,
+     *                    or null when the game ends by timeout
+     */
+    private void revealBoard(Coord bombedCoord) {
+<span class="fc bfc" id="L404" title="All 2 branches covered.">        for (Coord coord : geometry.getAllCoords()) {</span>
+            // Mark the bomb that caused the game to end.
+<span class="fc bfc" id="L406" title="All 2 branches covered.">            if (coord.equals(bombedCoord)) {</span>
+<span class="fc" id="L407">                boardState.setExploded(coord);</span>
+<span class="fc" id="L408">                continue;</span>
+            }
+
+            // Reveal remaining bombs and identify incorrect flags.
+<span class="fc bfc" id="L412" title="All 2 branches covered.">            if (bombMap.get(coord) == CellContent.BOMB) {</span>
+<span class="fc" id="L413">                boardState.openBomb(coord);</span>
+            } else {
+<span class="fc" id="L415">                boardState.markWrongFlag(coord);</span>
+            }
+<span class="fc" id="L417">        }</span>
+<span class="fc" id="L418">    }</span>
+
+    /** Checks whether every safe cell has been opened.
+     *
+     * &lt;p&gt;The game is won only while it is still in progress.
+     */
+    private void checkWinner() {
+<span class="fc" id="L425">        int safeCells =</span>
+<span class="fc" id="L426">                getColumns() * getRows()</span>
+<span class="fc" id="L427">                        - bombMap.getTotalBombs();</span>
+
+<span class="fc bfc" id="L429" title="All 2 branches covered.">        if (state == GameState.PLAYING</span>
+<span class="fc bfc" id="L430" title="All 2 branches covered.">                &amp;&amp; boardState.getOpenedSafeCount() == safeCells) {</span>
+<span class="fc" id="L431">            state = GameState.WON;</span>
+        }
+<span class="fc" id="L433">    }</span>
+}
+
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

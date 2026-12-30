@@ -1,0 +1,1 @@
+{"id":"2644b6a77b890409389eba17c4e71326","fullName":"session.CountdownTimerTest.stopPreventsFurtherTicks","name":"Should prevent further countdown notifications after stopping","status":"passed","testResultsByEnv":{"default":"13fe5a3344826189c1c00b544749f7a1"}}

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TrophyIcon.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">TrophyIcon.java</span></div><h1>TrophyIcon.java</h1><pre class="source lang-java linenums">package ui;
+
+import javafx.animation.Animation;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.scene.Group;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
+import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
+import javafx.util.Duration;
+
+/** A flat trophy icon that appears with a pop effect and spins like a coin.
+ */
+final class TrophyIcon extends Group {
+
+    /** Defines the outline color of the trophy. */
+<span class="fc" id="L27">    private static final Color OUTLINE = Color.web(&quot;#8a5f12&quot;);</span>
+
+    /** Contains the graphical elements that form the trophy. */
+    private final Group art;
+
+    /** Controls the scale animation used to display the trophy. */
+    private final Timeline popAnimation;
+
+    /** Controls the continuous coin-like rotation animation. */
+    private final Timeline spinAnimation;
+
+    /** Creates the trophy icon and initializes its graphical elements
+     * and animations.*/
+<span class="fc" id="L40">    TrophyIcon() {</span>
+        // Create the trophy artwork and add it to the scene graph.
+<span class="fc" id="L42">        art = createArt();</span>
+<span class="fc" id="L43">        getChildren().add(art);</span>
+
+        // Initialize the appearance and rotation animations.
+<span class="fc" id="L46">        popAnimation = createPopAnimation();</span>
+<span class="fc" id="L47">        spinAnimation = createSpinAnimation();</span>
+<span class="fc" id="L48">    }</span>
+
+    /** Starts the trophy appearance and rotation animations.
+     */
+    void start() {
+        // Reset the trophy scale before starting the animations.
+<span class="fc" id="L54">        setScaleX(0);</span>
+<span class="fc" id="L55">        setScaleY(0);</span>
+
+        // Start both animations from their initial positions.
+<span class="fc" id="L58">        popAnimation.playFromStart();</span>
+<span class="fc" id="L59">        spinAnimation.playFromStart();</span>
+<span class="fc" id="L60">    }</span>
+
+    /** Stops all trophy animations.*/
+    void stop() {
+<span class="fc" id="L64">        popAnimation.stop();</span>
+<span class="fc" id="L65">        spinAnimation.stop();</span>
+<span class="fc" id="L66">    }</span>
+
+    /** Creates the graphical representation of the trophy.
+     * @return a group containing all trophy elements.*/
+    private Group createArt() {
+
+        // Create a gold gradient used to fill the trophy components.
+<span class="fc" id="L73">        LinearGradient gold = new LinearGradient(</span>
+                0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
+<span class="fc" id="L75">                new Stop(0, Color.web(&quot;#f6d365&quot;)),</span>
+<span class="fc" id="L76">                new Stop(1, Color.web(&quot;#d4a63a&quot;))</span>
+        );
+
+        // Draw the handles first so that the bowl overlaps their edges.
+<span class="fc" id="L80">        final SVGPath leftHandle = handle(&quot;M-29 -30 C-54 -30 -50 0 -22 6&quot;);</span>
+<span class="fc" id="L81">        final SVGPath rightHandle = handle(&quot;M29 -30 C54 -30 50 0 22 6&quot;);</span>
+
+        // Create the main bowl of the trophy.
+<span class="fc" id="L84">        SVGPath cup = new SVGPath();</span>
+<span class="fc" id="L85">        cup.setContent(&quot;M-30 -38 H30 V-8 A30 30 0 0 1 -30 -8 Z&quot;);</span>
+<span class="fc" id="L86">        cup.setFill(gold);</span>
+<span class="fc" id="L87">        cup.setStroke(OUTLINE);</span>
+<span class="fc" id="L88">        cup.setStrokeWidth(3);</span>
+<span class="fc" id="L89">        cup.setStrokeLineJoin(StrokeLineJoin.ROUND);</span>
+
+        // Create the vertical stem connecting the bowl to the base.
+<span class="fc" id="L92">        Rectangle stem = new Rectangle(-7, 20, 14, 16);</span>
+<span class="fc" id="L93">        stem.setFill(gold);</span>
+<span class="fc" id="L94">        stem.setStroke(OUTLINE);</span>
+<span class="fc" id="L95">        stem.setStrokeWidth(3);</span>
+
+        // Create the rounded base of the trophy.
+<span class="fc" id="L98">        Rectangle base = new Rectangle(-25, 34, 50, 12);</span>
+<span class="fc" id="L99">        base.setArcWidth(8);</span>
+<span class="fc" id="L100">        base.setArcHeight(8);</span>
+<span class="fc" id="L101">        base.setFill(gold);</span>
+<span class="fc" id="L102">        base.setStroke(OUTLINE);</span>
+<span class="fc" id="L103">        base.setStrokeWidth(3);</span>
+
+        // Add a light reflection to the left side of the trophy bowl.
+<span class="fc" id="L106">        SVGPath shine = new SVGPath();</span>
+<span class="fc" id="L107">        shine.setContent(&quot;M-21 -29 V-14 Q-21 -4 -13 3&quot;);</span>
+<span class="fc" id="L108">        shine.setFill(Color.TRANSPARENT);</span>
+<span class="fc" id="L109">        shine.setStroke(Color.web(&quot;#fff3c4&quot;));</span>
+<span class="fc" id="L110">        shine.setStrokeWidth(4);</span>
+<span class="fc" id="L111">        shine.setStrokeLineCap(StrokeLineCap.ROUND);</span>
+<span class="fc" id="L112">        shine.setOpacity(0.8);</span>
+
+        // Generate a decorative five-pointed star.
+<span class="fc" id="L115">        Polygon star = new Polygon();</span>
+
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        for (int i = 0; i &lt; 10; i++) {</span>
+            // Alternate between outer and inner radii to create star points.
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            double r = (i % 2 == 0) ? 10 : 4.5;</span>
+<span class="fc" id="L120">            double a = -Math.PI / 2 + i * Math.PI / 5;</span>
+
+<span class="fc" id="L122">            star.getPoints().addAll(</span>
+<span class="fc" id="L123">                    r * Math.cos(a),</span>
+<span class="fc" id="L124">                    -14 + r * Math.sin(a)</span>
+            );
+        }
+
+<span class="fc" id="L128">        star.setFill(Color.web(&quot;#fff3c4&quot;));</span>
+<span class="fc" id="L129">        star.setStroke(OUTLINE);</span>
+<span class="fc" id="L130">        star.setStrokeWidth(1.5);</span>
+<span class="fc" id="L131">        star.setStrokeLineJoin(StrokeLineJoin.ROUND);</span>
+
+        // Combine all graphical elements into a single group.
+<span class="fc" id="L134">        Group result = new Group(</span>
+                leftHandle, rightHandle, cup, stem, base, shine, star
+        );
+
+        // Apply a soft golden glow around the trophy.
+<span class="fc" id="L139">        DropShadow glow = new DropShadow(18, Color.web(&quot;#d4a63a&quot;));</span>
+<span class="fc" id="L140">        glow.setSpread(0.1);</span>
+<span class="fc" id="L141">        result.setEffect(glow);</span>
+
+<span class="fc" id="L143">        return result;</span>
+    }
+
+    /** Creates one of the trophy handles using an SVG path.
+     * @param path SVG path defining the handle shape
+     * @return configured SVG path representing the handle.*/
+    private static SVGPath handle(String path) {
+<span class="fc" id="L150">        SVGPath handle = new SVGPath();</span>
+<span class="fc" id="L151">        handle.setContent(path);</span>
+<span class="fc" id="L152">        handle.setFill(Color.TRANSPARENT);</span>
+<span class="fc" id="L153">        handle.setStroke(Color.web(&quot;#b8862b&quot;));</span>
+<span class="fc" id="L154">        handle.setStrokeWidth(8);</span>
+<span class="fc" id="L155">        handle.setStrokeLineCap(StrokeLineCap.ROUND);</span>
+
+<span class="fc" id="L157">        return handle;</span>
+    }
+
+    /** Creates the animation that makes the trophy pop into view.
+     * @return configured timeline for the trophy appearance animation
+     */
+    private Timeline createPopAnimation() {
+<span class="fc" id="L164">        return new Timeline(</span>
+                new KeyFrame(Duration.ZERO,
+<span class="fc" id="L166">                        new KeyValue(scaleXProperty(), 0),</span>
+<span class="fc" id="L167">                        new KeyValue(scaleYProperty(), 0)</span>
+                ),
+<span class="fc" id="L169">                new KeyFrame(Duration.millis(350),</span>
+                        new KeyValue(
+<span class="fc" id="L171">                                scaleXProperty(), 1.15, Interpolator.EASE_OUT</span>
+                        ),
+                        new KeyValue(
+<span class="fc" id="L174">                                scaleYProperty(), 1.15, Interpolator.EASE_OUT</span>
+                        )
+                ),
+<span class="fc" id="L177">                new KeyFrame(Duration.millis(550),</span>
+                        new KeyValue(
+<span class="fc" id="L179">                                scaleXProperty(), 1, Interpolator.EASE_BOTH</span>
+                        ),
+                        new KeyValue(
+<span class="fc" id="L182">                                scaleYProperty(), 1, Interpolator.EASE_BOTH</span>
+                        )
+                )
+        );
+    }
+
+    /** Creates a continuous coin-like rotation animation.
+     * The horizontal scale follows the cosine of the rotation angle,
+     * creating the appearance of a three-dimensional spin.
+     * A thin strip remains visible when the trophy is viewed edge-on.
+     *
+     * @return configured timeline for the continuous rotation animation
+     */
+    private Timeline createSpinAnimation() {
+        // Store the current rotation angle as an observable property.
+<span class="fc" id="L197">        SimpleDoubleProperty angle = new SimpleDoubleProperty(0);</span>
+
+        // Update the trophy appearance whenever the angle changes.
+<span class="fc" id="L200">        angle.addListener((obs, oldValue, newValue) -&gt; {</span>
+<span class="fc" id="L201">            double currentAngle = newValue.doubleValue();</span>
+<span class="fc" id="L202">            double c = Math.cos(currentAngle);</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">            double sign = c &lt; 0 ? -1 : 1;</span>
+
+            // Simulate rotation by compressing the trophy horizontally.
+<span class="fc" id="L206">            art.setScaleX(sign * Math.max(Math.abs(c), 0.06));</span>
+
+            // Add a subtle vertical movement during the rotation.
+<span class="fc" id="L209">            art.setTranslateY(Math.sin(currentAngle * 2) * 3);</span>
+<span class="fc" id="L210">        });</span>
+
+        // Define the rotation from zero to one complete revolution.
+<span class="fc" id="L213">        Timeline spin = new Timeline(</span>
+                new KeyFrame(Duration.ZERO,
+<span class="fc" id="L215">                        new KeyValue(angle, 0)</span>
+                ),
+<span class="fc" id="L217">                new KeyFrame(Duration.seconds(2.4),</span>
+                        new KeyValue(
+<span class="fc" id="L219">                                angle, 2 * Math.PI, Interpolator.LINEAR</span>
+                        )
+                )
+        );
+
+        // Repeat the rotation indefinitely after the initial delay.
+<span class="fc" id="L225">        spin.setCycleCount(Animation.INDEFINITE);</span>
+<span class="fc" id="L226">        spin.setDelay(Duration.millis(550));</span>
+
+<span class="fc" id="L228">        return spin;</span>
+    }
+}
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

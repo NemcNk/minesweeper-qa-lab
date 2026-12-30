@@ -1,0 +1,1 @@
+{"id":"15abc13819da1165fa024f0b229aeea9","fullName":"session.GameSessionAcceptanceTest.elapsedTimeExcludesPause","name":"AC-1, AC-2: a win at 8:20 on Easy takes 100 s, pauses not counted","status":"passed","testResultsByEnv":{"default":"e91d146ceb034c46bf23d1aab011da15"}}

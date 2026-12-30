@@ -1,0 +1,1 @@
+{"id":"8bbbb1b158c4b427af5647212da8423b","fullName":"core.GameTest.chordWithWrongFlagOpensBombAndLoses","name":"REQ-014 AC-2: Should lose the game when a chord opens a bomb due to a wrong flag","status":"passed","testResultsByEnv":{"default":"cf181ad3a8c5a0c4295d643de9fbab01"}}

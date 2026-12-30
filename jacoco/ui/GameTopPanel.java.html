@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameTopPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">GameTopPanel.java</span></div><h1>GameTopPanel.java</h1><pre class="source lang-java linenums">package ui;
+
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+/** Represents the top panel of the Minesweeper game.
+ * Displays the mine counter, timer and restart button.
+ */
+public final class GameTopPanel extends StackPane {
+
+    /** Displays the number of remaining mines. */
+<span class="fc" id="L17">    private final SevenSegmentDisplay mineDisplay =</span>
+            new SevenSegmentDisplay();
+
+    /** Displays the elapsed game time. */
+<span class="fc" id="L21">    private final SevenSegmentDisplay timeDisplay =</span>
+            new SevenSegmentDisplay(5, true);
+
+    /** Button used to restart the game and indicate its state. */
+    private final FaceButton faceButton;
+
+    /** Creates the game top panel.
+     * @param restartAction action performed when the face button is clicked
+     */
+<span class="fc" id="L30">    public GameTopPanel(final Runnable restartAction) {</span>
+<span class="fc" id="L31">        faceButton = new FaceButton(restartAction);</span>
+<span class="fc" id="L32">        faceButton.setId(UiIds.FACE_BUTTON);</span>
+<span class="fc" id="L33">        mineDisplay.setId(UiIds.MINES_DISPLAY);</span>
+<span class="fc" id="L34">        timeDisplay.setId(UiIds.TIME_DISPLAY);</span>
+
+<span class="fc" id="L36">        getStyleClass().add(&quot;game-top-panel&quot;);</span>
+
+        // Mine counter
+<span class="fc" id="L39">        final Label mineLabel = new Label(&quot;MINES&quot;);</span>
+
+<span class="fc" id="L41">        final VBox mineBox = new VBox(</span>
+                4,
+                mineLabel,
+                mineDisplay
+        );
+
+<span class="fc" id="L47">        mineBox.setAlignment(Pos.CENTER_LEFT);</span>
+
+        // Timer
+<span class="fc" id="L50">        final Label timeLabel = new Label(&quot;TIME&quot;);</span>
+
+<span class="fc" id="L52">        final VBox timeBox = new VBox(</span>
+                4,
+                timeLabel,
+                timeDisplay
+        );
+
+<span class="fc" id="L58">        timeBox.setAlignment(Pos.CENTER_RIGHT);</span>
+
+        // Two equally wide halves of the panel
+<span class="fc" id="L61">        final GridPane grid = new GridPane();</span>
+
+<span class="fc" id="L63">        final ColumnConstraints leftColumn =</span>
+                new ColumnConstraints();
+
+<span class="fc" id="L66">        leftColumn.setPercentWidth(50);</span>
+<span class="fc" id="L67">        leftColumn.setHgrow(Priority.ALWAYS);</span>
+
+<span class="fc" id="L69">        final ColumnConstraints rightColumn =</span>
+                new ColumnConstraints();
+
+<span class="fc" id="L72">        rightColumn.setPercentWidth(50);</span>
+<span class="fc" id="L73">        rightColumn.setHgrow(Priority.ALWAYS);</span>
+
+<span class="fc" id="L75">        grid.getColumnConstraints().addAll(</span>
+                leftColumn,
+                rightColumn
+        );
+
+<span class="fc" id="L80">        grid.setMaxSize(</span>
+                Double.MAX_VALUE,
+                Double.MAX_VALUE
+        );
+
+<span class="fc" id="L85">        grid.add(mineBox, 0, 0);</span>
+<span class="fc" id="L86">        grid.add(timeBox, 1, 0);</span>
+
+        // Center the face button over the grid
+<span class="fc" id="L89">        final StackPane faceContainer = new StackPane(faceButton);</span>
+
+<span class="fc" id="L91">        faceContainer.setAlignment(Pos.CENTER);</span>
+
+<span class="fc" id="L93">        getChildren().addAll(</span>
+                grid,
+                faceContainer
+        );
+
+<span class="fc" id="L98">        setAlignment(Pos.CENTER);</span>
+<span class="fc" id="L99">    }</span>
+
+    /** Updates the displayed number of remaining mines.
+     * @param mines number of remaining mines.*/
+    public void updateMines(final int mines) {
+<span class="fc" id="L104">        mineDisplay.setValue(mines);</span>
+<span class="fc" id="L105">    }</span>
+
+    /** Updates the game timer.
+     * @param seconds elapsed game time in seconds.*/
+    public void updateTime(final int seconds) {
+<span class="fc" id="L110">        timeDisplay.setTime(seconds);</span>
+<span class="fc" id="L111">    }</span>
+
+    /** Changes the face button appearance.
+     * @param face new face state.*/
+    public void setFace(final FaceButton.Face face) {
+<span class="fc" id="L116">        faceButton.setFace(face);</span>
+<span class="fc" id="L117">    }</span>
+}
+
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

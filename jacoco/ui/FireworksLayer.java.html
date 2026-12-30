@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FireworksLayer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">FireworksLayer.java</span></div><h1>FireworksLayer.java</h1><pre class="source lang-java linenums">package ui;
+
+import java.util.Random;
+
+import javafx.animation.Animation;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
+import javafx.util.Duration;
+
+/**
+ * A transparent layer that displays animated fireworks.
+ * The layer ignores mouse events and clips all effects
+ * to its own boundaries.
+ */
+final class FireworksLayer extends Pane {
+
+    /** Defines the colors used for the fireworks particles.
+     */
+<span class="fc" id="L26">    private static final Color[] COLORS = {</span>
+<span class="fc" id="L27">            Color.web(&quot;#ffd166&quot;), Color.web(&quot;#ef476f&quot;), Color.web(&quot;#06d6a0&quot;),</span>
+<span class="fc" id="L28">            Color.web(&quot;#4cc9f0&quot;), Color.web(&quot;#f72585&quot;), Color.web(&quot;#ffffff&quot;)</span>
+    };
+
+    /** Generates random positions, colors, and particle movement values. */
+<span class="fc" id="L32">    private final Random random = new Random();</span>
+
+    /** Controls the repeated launching of fireworks. */
+    private Timeline launcher;
+
+    /** Invokes the rocket launch operation for testing purposes.
+     * Allows verifying the launch behavior when the layer has zero dimensions.
+     */
+    void launchForTesting() {
+<span class="fc" id="L41">        launch();</span>
+<span class="fc" id="L42">    }</span>
+
+    /** Creates a fireworks layer and configures its mouse transparency
+     * and clipping boundaries.*/
+<span class="fc" id="L46">    FireworksLayer() {</span>
+<span class="fc" id="L47">        setMouseTransparent(true);</span>
+
+<span class="fc" id="L49">        Rectangle clip = new Rectangle();</span>
+<span class="fc" id="L50">        clip.widthProperty().bind(widthProperty());</span>
+<span class="fc" id="L51">        clip.heightProperty().bind(heightProperty());</span>
+<span class="fc" id="L52">        setClip(clip);</span>
+<span class="fc" id="L53">    }</span>
+
+    /** Starts the fireworks animation by periodically launching rockets.
+     * Stops any previously running animation before starting a new one.
+     */
+    void start() {
+<span class="fc" id="L59">        stop();</span>
+
+<span class="fc" id="L61">        launcher = new Timeline(</span>
+<span class="fc" id="L62">                new KeyFrame(Duration.millis(550), e -&gt; launch())</span>
+        );
+<span class="fc" id="L64">        launcher.setDelay(Duration.millis(300));</span>
+<span class="fc" id="L65">        launcher.setCycleCount(Animation.INDEFINITE);</span>
+<span class="fc" id="L66">        launcher.play();</span>
+<span class="fc" id="L67">    }</span>
+
+    /** Stops the fireworks animation and removes all active visual effects.
+     */
+    void stop() {
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (launcher != null) {</span>
+<span class="fc" id="L73">            launcher.stop();</span>
+<span class="fc" id="L74">            launcher = null;</span>
+        }
+
+<span class="fc" id="L77">        getChildren().clear();</span>
+<span class="fc" id="L78">    }</span>
+
+    /** Launches a rocket from the bottom of the layer to a random position.
+     * When the rocket reaches its destination, it creates an explosion.
+     */
+    private void launch() {
+<span class="fc" id="L84">        double w = getWidth();</span>
+<span class="fc" id="L85">        double h = getHeight();</span>
+
+<span class="pc bpc" id="L87" title="1 of 4 branches missed.">        if (w &lt;= 0 || h &lt;= 0) {</span>
+<span class="fc" id="L88">            return;</span>
+        }
+
+<span class="fc" id="L91">        double x = w * (0.1 + 0.8 * random.nextDouble());</span>
+<span class="fc" id="L92">        double y = h * (0.1 + 0.4 * random.nextDouble());</span>
+
+<span class="fc" id="L94">        Circle rocket = new Circle(x, h, 2.5, Color.WHITE);</span>
+<span class="fc" id="L95">        getChildren().add(rocket);</span>
+
+<span class="fc" id="L97">        TranslateTransition up = new TranslateTransition(</span>
+<span class="fc" id="L98">                Duration.millis(450),</span>
+                rocket
+        );
+<span class="fc" id="L101">        up.setToY(y - h);</span>
+<span class="fc" id="L102">        up.setInterpolator(Interpolator.EASE_OUT);</span>
+<span class="fc" id="L103">        up.setOnFinished(e -&gt; {</span>
+<span class="fc" id="L104">            getChildren().remove(rocket);</span>
+<span class="fc" id="L105">            burst(x, y, COLORS[random.nextInt(COLORS.length)]);</span>
+<span class="fc" id="L106">        });</span>
+<span class="fc" id="L107">        up.play();</span>
+<span class="fc" id="L108">    }</span>
+
+    /** Creates an explosion by generating multiple colored particles
+     * that move outward, gradually fade, and shrink.
+     *
+     * @param x the horizontal coordinate of the explosion center
+     * @param y the vertical coordinate of the explosion center
+     * @param color the color applied to all particles in the explosion
+     */
+    private void burst(double x, double y, Color color) {
+<span class="fc" id="L118">        int count = 30;</span>
+
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L121">            Circle spark = new Circle(</span>
+<span class="fc" id="L122">                    x, y, 2 + random.nextDouble() * 2, color</span>
+            );
+<span class="fc" id="L124">            getChildren().add(spark);</span>
+
+<span class="fc" id="L126">            double angle = 2 * Math.PI / count * i</span>
+<span class="fc" id="L127">                    + (random.nextDouble() - 0.5) * 0.3;</span>
+<span class="fc" id="L128">            double speed = 50 + random.nextDouble() * 80;</span>
+<span class="fc" id="L129">            double dx = Math.cos(angle) * speed;</span>
+<span class="fc" id="L130">            double dy = Math.sin(angle) * speed + 45;</span>
+
+<span class="fc" id="L132">            Timeline t = new Timeline(</span>
+<span class="fc" id="L133">                    new KeyFrame(Duration.millis(1200),</span>
+                            new KeyValue(
+<span class="fc" id="L135">                                    spark.translateXProperty(), dx,</span>
+                                    Interpolator.EASE_OUT
+                            ),
+                            new KeyValue(
+<span class="fc" id="L139">                                    spark.translateYProperty(), dy,</span>
+                                    Interpolator.EASE_OUT
+                            ),
+                            new KeyValue(
+<span class="fc" id="L143">                                    spark.opacityProperty(), 0,</span>
+                                    Interpolator.EASE_IN
+                            ),
+                            new KeyValue(
+<span class="fc" id="L147">                                    spark.radiusProperty(), 0.5,</span>
+                                    Interpolator.LINEAR
+                            )
+                    )
+            );
+<span class="fc" id="L152">            t.setOnFinished(e -&gt; getChildren().remove(spark));</span>
+<span class="fc" id="L153">            t.play();</span>
+        }
+<span class="fc" id="L155">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,1 @@
+{"id":"f2ccf2147177229e505c9e68dd4359ed","fullName":"stats.InMemoryStatsRepositoryResetTest.resetClearsEveryDifficulty","name":"REQ-047 AC-1, REQ-063 AC-1: Should clear statistics for every difficulty","status":"passed","testResultsByEnv":{"default":"1f56043d8d69c9b1d8a853638cb1a276"}}

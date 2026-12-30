@@ -1,0 +1,1 @@
+{"id":"45c9242e69986847d24c690b001e5c2a","fullName":"stats.InMemoryStatsRepositoryTest.equalTimeKeepsBestTime","name":"AC-3: Should preserve best time when completion times are equal","status":"passed","testResultsByEnv":{"default":"9e0ebf70beb4eb30a2667c3e4bd7d326"}}

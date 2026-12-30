@@ -1,0 +1,1 @@
+{"id":"692e3d5942d132d8bb7d66d1b890d83a","fullName":"session.GameSessionTest.clickingFlaggedCellDoesNotStartTimer","name":"REQ-016 AC-2, REQ-023 AC-3: Should not start timer when clicking flagged cell","status":"passed","testResultsByEnv":{"default":"1c2702664a6011344d0215cff6e6a33e"}}

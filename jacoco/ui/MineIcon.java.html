@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MineIcon.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">MineIcon.java</span></div><h1>MineIcon.java</h1><pre class="source lang-java linenums">package ui;
+
+import javafx.scene.Group;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Line;
+import javafx.scene.shape.StrokeLineCap;
+
+/** A vector mine icon that scales to fit the cell size.*/
+final class MineIcon extends Group {
+
+    /** Defines the scale factor used to adjust the icon size to the cell size.
+     * The original drawing uses a 100x100 coordinate system.
+     */
+    private static final double SCALE_PER_CELL_PIXEL = 0.0095;
+
+    /** Defines the color of the dark spikes. */
+<span class="fc" id="L18">    private static final Color DARK_SPIKE = Color.web(&quot;#2a5a8a&quot;);</span>
+
+    /** Defines the color of the light spikes. */
+<span class="fc" id="L21">    private static final Color LIGHT_SPIKE = Color.web(&quot;#6bb9d0&quot;);</span>
+
+    /** Defines the main body color of the mine. */
+<span class="fc" id="L24">    private static final Color BODY = Color.web(&quot;#2980b9&quot;);</span>
+
+    /** Defines the color of the decorative dots. */
+<span class="fc" id="L27">    private static final Color DOTS = Color.web(&quot;#243246&quot;);</span>
+
+    /** Defines the color of the horizontal bar. */
+<span class="fc" id="L30">    private static final Color BAR = Color.web(&quot;#4a5a6a&quot;);</span>
+
+    /** Stores the coordinates of the decorative dots
+     * positioned around the center of the mine.*/
+<span class="fc" id="L34">    private static final double[][] DOT_POSITIONS = {</span>
+            {50, 33}, {50, 67},
+            {64.7, 41.5}, {35.3, 41.5},
+            {64.7, 58.5}, {35.3, 58.5}
+    };
+
+    /** Creates a mine icon and scales it according to the specified cell size.
+     * @param cellSize the size of the cell in pixels.*/
+<span class="fc" id="L42">    MineIcon(int cellSize) {</span>
+
+        // Add dark diagonal spikes at the top and bottom of the mine.
+<span class="fc" id="L45">        getChildren().addAll(</span>
+<span class="fc" id="L46">                spike(65, 24, 70, 15.4, DARK_SPIKE),</span>
+<span class="fc" id="L47">                spike(35, 24, 30, 15.4, DARK_SPIKE),</span>
+<span class="fc" id="L48">                spike(65, 76, 70, 84.6, DARK_SPIKE),</span>
+<span class="fc" id="L49">                spike(35, 76, 30, 84.6, DARK_SPIKE)</span>
+        );
+
+        // Add light spikes around the mine to complete its outer shape.
+<span class="fc" id="L53">        getChildren().addAll(</span>
+<span class="fc" id="L54">                spike(50, 24, 50, 8, LIGHT_SPIKE),</span>
+<span class="fc" id="L55">                spike(50, 76, 50, 92, LIGHT_SPIKE),</span>
+<span class="fc" id="L56">                spike(72.5, 37, 86.4, 29, LIGHT_SPIKE),</span>
+<span class="fc" id="L57">                spike(27.5, 37, 13.6, 29, LIGHT_SPIKE),</span>
+<span class="fc" id="L58">                spike(72.5, 63, 86.4, 71, LIGHT_SPIKE),</span>
+<span class="fc" id="L59">                spike(27.5, 63, 13.6, 71, LIGHT_SPIKE)</span>
+        );
+
+        // Draw the main circular body of the mine.
+<span class="fc" id="L63">        getChildren().add(new Circle(50, 50, 29, BODY));</span>
+
+        // Add decorative dots at the predefined positions.
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (double[] p : DOT_POSITIONS) {</span>
+<span class="fc" id="L67">            getChildren().add(new Circle(p[0], p[1], 4.5, DOTS));</span>
+        }
+
+        // Draw the horizontal bar across the center of the mine.
+<span class="fc" id="L71">        Line bar = new Line(10, 50, 90, 50);</span>
+<span class="fc" id="L72">        bar.setStroke(BAR);</span>
+<span class="fc" id="L73">        bar.setStrokeWidth(2.5);</span>
+<span class="fc" id="L74">        bar.setStrokeLineCap(StrokeLineCap.ROUND);</span>
+<span class="fc" id="L75">        getChildren().add(bar);</span>
+
+        // Calculate the scale factor based on the cell size.
+<span class="fc" id="L78">        double scale = cellSize * SCALE_PER_CELL_PIXEL;</span>
+
+        // Apply uniform scaling to preserve the icon's proportions.
+<span class="fc" id="L81">        setScaleX(scale);</span>
+<span class="fc" id="L82">        setScaleY(scale);</span>
+<span class="fc" id="L83">    }</span>
+
+    /** Creates a line representing one of the mine's spikes.
+     *
+     * @param x1 the starting point's horizontal coordinate
+     * @param y1 the starting point's vertical coordinate
+     * @param x2 the ending point's horizontal coordinate
+     * @param y2 the ending point's vertical coordinate
+     * @param color the color of the spike
+     * @return the configured line representing the spike
+     */
+    private static Line spike(
+            double x1, double y1,
+            double x2, double y2,
+            Color color
+    ) {
+
+<span class="fc" id="L100">        Line line = new Line(x1, y1, x2, y2);</span>
+
+<span class="fc" id="L102">        line.setStroke(color);</span>
+<span class="fc" id="L103">        line.setStrokeWidth(5);</span>
+<span class="fc" id="L104">        line.setStrokeLineCap(StrokeLineCap.ROUND);</span>
+
+<span class="fc" id="L106">        return line;</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

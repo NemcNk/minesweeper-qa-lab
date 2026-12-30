@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameEventLogger.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">logging</a> &gt; <span class="el_source">GameEventLogger.java</span></div><h1>GameEventLogger.java</h1><pre class="source lang-java linenums">package logging;
+
+import core.GameEventListener;
+import model.Coord;
+import model.Difficulty;
+import model.GameState;
+
+import java.util.Objects;
+
+/** Logs game events using a {@link System.Logger}.
+ *
+ * &lt;p&gt;Game start and finish events are logged at INFO level,
+ * while flag changes are logged at DEBUG level.&lt;/p&gt;
+ */
+public final class GameEventLogger implements GameEventListener {
+
+    /** Defines the name of the logger used for game event logging.
+     */
+    public static final String LOGGER_NAME = &quot;minesweeper.game&quot;;
+
+    /** Logger instance used to record game events. */
+    private final System.Logger logger;
+
+    /** Difficulty level associated with the current game. */
+    private final Difficulty difficulty;
+
+    /** Creates a game event logger using the default game logger.
+     *
+     * @param difficulty the difficulty level of the game.*/
+    public GameEventLogger(Difficulty difficulty) {
+<span class="fc" id="L31">        this(System.getLogger(LOGGER_NAME), difficulty);</span>
+<span class="fc" id="L32">    }</span>
+
+    /** Creates a game event logger with the specified logger.
+     *
+     * &lt;p&gt;This constructor has package-private visibility
+     * to allow tests to provide a custom recording logger.&lt;/p&gt;
+     *
+     * @param logger the logger used to record game events
+     * @param difficulty the difficulty level of the game.*/
+<span class="fc" id="L41">    GameEventLogger(System.Logger logger, Difficulty difficulty) {</span>
+<span class="fc" id="L42">        this.logger = Objects.requireNonNull(logger);</span>
+<span class="fc" id="L43">        this.difficulty = Objects.requireNonNull(difficulty);</span>
+<span class="fc" id="L44">    }</span>
+
+    /** Logs the start of a game.
+     *
+     * @param firstClick the coordinates of the first clicked cell
+     */
+    @Override
+    public void gameStarted(Coord firstClick) {
+<span class="fc" id="L52">        logger.log(System.Logger.Level.INFO, () -&gt;</span>
+<span class="fc" id="L53">                &quot;Game started: difficulty=&quot; + difficulty</span>
+<span class="fc" id="L54">                        + &quot;, firstClick=&quot; + format(firstClick));</span>
+<span class="fc" id="L55">    }</span>
+
+    /** Logs a flag placement or removal.
+     *
+     * @param coord the coordinates of the affected cell
+     * @param flagged {@code true} if a flag was placed,
+     *                {@code false} if a flag was removed
+     */
+    @Override
+    public void flagToggled(Coord coord, boolean flagged) {
+<span class="fc" id="L65">        logger.log(System.Logger.Level.DEBUG, () -&gt;</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">                (flagged ? &quot;Flag placed&quot; : &quot;Flag removed&quot;)</span>
+                        + &quot;: difficulty=&quot; + difficulty
+<span class="fc" id="L68">                        + &quot;, cell=&quot; + format(coord));</span>
+<span class="fc" id="L69">    }</span>
+
+    /** Logs the completion of a game.
+     * @param result the final state of the game.*/
+    @Override
+    public void gameFinished(GameState result) {
+<span class="fc" id="L75">        logger.log(System.Logger.Level.INFO, () -&gt;</span>
+<span class="fc" id="L76">                &quot;Game finished: difficulty=&quot; + difficulty</span>
+                        + &quot;, result=&quot; + result);
+<span class="fc" id="L78">    }</span>
+
+    /** Converts cell coordinates into a human-readable string.
+     *
+     * @param coord the coordinates to format
+     * @return the formatted coordinates in {@code (x, y)} notation
+     */
+    private static String format(Coord coord) {
+<span class="fc" id="L86">        return &quot;(&quot; + coord.getX() + &quot;, &quot; + coord.getY() + &quot;)&quot;;</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CellView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">CellView.java</span></div><h1>CellView.java</h1><pre class="source lang-java linenums">package ui;
+
+import java.util.Objects;
+
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.StackPane;
+
+import model.CellContent;
+import model.CellSnapshot;
+import model.CellState;
+
+/** Represents a single cell in the Minesweeper game interface.
+ * Displays the visual representation of the current cell state.
+ */
+public final class CellView extends StackPane {
+
+    /** Defines the width and height of the cell in pixels. */
+    private final int cellSize;
+
+    /** Displays the numerical value of an opened cell. */
+<span class="fc" id="L22">    private final Label numberLabel = new Label();</span>
+
+    /** Stores the current snapshot representing the cell state and content. */
+    private CellSnapshot currentCell;
+
+    /** Creates a cell view with the specified size.
+     * @param cellSize the width and height of the cell in pixels
+     */
+<span class="fc" id="L30">    public CellView(int cellSize) {</span>
+<span class="fc" id="L31">        this.cellSize = cellSize;</span>
+
+<span class="fc" id="L33">        setMinSize(cellSize, cellSize);</span>
+<span class="fc" id="L34">        setPrefSize(cellSize, cellSize);</span>
+<span class="fc" id="L35">        setMaxSize(cellSize, cellSize);</span>
+
+<span class="fc" id="L37">        setAlignment(Pos.CENTER);</span>
+
+<span class="fc" id="L39">        getStyleClass().add(&quot;cell&quot;);</span>
+
+<span class="fc" id="L41">        numberLabel.getStyleClass().add(&quot;cell-number&quot;);</span>
+
+        // Initialize the cell as closed and empty.
+<span class="fc" id="L44">        setCell(new CellSnapshot(</span>
+                CellContent.ZERO,
+                CellState.CLOSED
+        ));
+<span class="fc" id="L48">    }</span>
+
+    /** Updates the cell appearance according to its current state.
+     * @param cell the new cell snapshot
+     * @throws NullPointerException if the provided cell is null
+     */
+    public void setCell(CellSnapshot cell) {
+<span class="fc" id="L55">        currentCell = Objects.requireNonNull(</span>
+                cell,
+                &quot;Cell cannot be null&quot;
+        );
+
+<span class="fc" id="L60">        getChildren().clear();</span>
+<span class="fc" id="L61">        getStyleClass().removeAll(&quot;closed&quot;, &quot;opened&quot;, &quot;bombed&quot;);</span>
+
+        // Display the appropriate appearance for each cell state.
+<span class="pc bpc" id="L64" title="1 of 6 branches missed.">        switch (cell.getState()) {</span>
+<span class="fc" id="L65">            case CLOSED -&gt; getStyleClass().add(&quot;closed&quot;);</span>
+
+<span class="fc" id="L67">            case FLAGGED -&gt; showFlag();</span>
+
+<span class="fc" id="L69">            case EXPLODED -&gt; showExploded();</span>
+
+<span class="fc" id="L71">            case WRONG_FLAG -&gt; showWrongFlag();</span>
+
+<span class="fc" id="L73">            case OPENED -&gt; showOpened(cell.getContent());</span>
+
+<span class="nc" id="L75">            default -&gt; throw new IllegalStateException(</span>
+<span class="nc" id="L76">                    &quot;Unknown cell state: &quot; + cell.getState()</span>
+            );
+        }
+<span class="fc" id="L79">    }</span>
+
+    /** Returns the current cell snapshot.
+     * @return the current cell snapshot*/
+    public CellSnapshot getCurrentCell() {
+<span class="fc" id="L84">        return currentCell;</span>
+    }
+
+    /** Displays a flag on a closed cell.*/
+    private void showFlag() {
+<span class="fc" id="L89">        getStyleClass().add(&quot;closed&quot;);</span>
+<span class="fc" id="L90">        getChildren().add(createGlyph(&quot;⚑&quot;, &quot;cell-flag&quot;));</span>
+<span class="fc" id="L91">    }</span>
+
+    /** Displays an exploded mine.*/
+    private void showExploded() {
+<span class="fc" id="L95">        getStyleClass().addAll(&quot;opened&quot;, &quot;bombed&quot;);</span>
+<span class="fc" id="L96">        getChildren().add(new MineIcon(cellSize));</span>
+<span class="fc" id="L97">    }</span>
+
+    /** Displays a cross indicating an incorrect flag.*/
+    private void showWrongFlag() {
+<span class="fc" id="L101">        getStyleClass().add(&quot;opened&quot;);</span>
+<span class="fc" id="L102">        getChildren().add(createGlyph(&quot;✕&quot;, &quot;cell-wrong-flag&quot;));</span>
+<span class="fc" id="L103">    }</span>
+
+    /** Displays the content of an opened cell.
+     * @param content the content of the opened cell*/
+    private void showOpened(CellContent content) {
+<span class="fc" id="L108">        getStyleClass().add(&quot;opened&quot;);</span>
+
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        if (content == CellContent.BOMB) {</span>
+<span class="fc" id="L111">            getChildren().add(new MineIcon(cellSize));</span>
+<span class="fc" id="L112">            return;</span>
+        }
+
+<span class="fc" id="L115">        int number = content.getNumber();</span>
+
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (number &gt; 0) {</span>
+<span class="fc" id="L118">            numberLabel.setText(String.valueOf(number));</span>
+
+<span class="fc" id="L120">            numberLabel.getStyleClass()</span>
+<span class="fc" id="L121">                    .removeIf(style -&gt;</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                            style.startsWith(&quot;number-&quot;)</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">                                    || style.startsWith(&quot;cell-number-&quot;)</span>
+                    );
+
+<span class="fc" id="L126">            numberLabel.getStyleClass().addAll(</span>
+                    &quot;number-&quot; + number,
+<span class="fc" id="L128">                    getGlyphSizeClass()</span>
+            );
+
+<span class="fc" id="L131">            getChildren().add(numberLabel);</span>
+        }
+<span class="fc" id="L133">    }</span>
+
+    /**
+     * Creates a graphical label with the specified CSS class.
+     *
+     * @param text the glyph to display
+     * @param styleClass the CSS class applied to the glyph
+     * @return the configured label
+     */
+    private Label createGlyph(String text, String styleClass) {
+<span class="fc" id="L143">        Label glyph = new Label(text);</span>
+
+<span class="fc" id="L145">        glyph.getStyleClass().addAll(</span>
+                &quot;cell-glyph&quot;,
+<span class="fc" id="L147">                getGlyphSizeClass(),</span>
+                styleClass
+        );
+
+<span class="fc" id="L151">        return glyph;</span>
+    }
+
+    /**
+     * Determines the CSS size class according to the cell dimensions.
+     *
+     * @return the CSS class representing the glyph size
+     */
+    private String getGlyphSizeClass() {
+<span class="fc bfc" id="L160" title="All 2 branches covered.">        if (cellSize &lt;= 21) {</span>
+<span class="fc" id="L161">            return &quot;cell-glyph-small&quot;;</span>
+        }
+
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        if (cellSize &lt;= 30) {</span>
+<span class="fc" id="L165">            return &quot;cell-glyph-medium&quot;;</span>
+        }
+
+<span class="fc" id="L168">        return &quot;cell-glyph-large&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

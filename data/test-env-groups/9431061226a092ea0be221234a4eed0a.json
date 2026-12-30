@@ -1,0 +1,1 @@
+{"id":"9431061226a092ea0be221234a4eed0a","fullName":"session.GameSessionStatsIntegrationTest.clicksAfterTheGameEndedDoNotChangeStoredResult","name":"Actions after game completion do not change statistics","status":"passed","testResultsByEnv":{"default":"0dacc78f02567ca2646a646cbd67ab6b"}}

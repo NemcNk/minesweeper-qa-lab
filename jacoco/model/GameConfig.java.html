@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">model</a> &gt; <span class="el_source">GameConfig.java</span></div><h1>GameConfig.java</h1><pre class="source lang-java linenums">package model;
+
+/** Stores the board dimensions and the total number of bombs.
+ *
+ * &lt;p&gt;Only basic configuration invariants are checked here: dimensions must
+ * be positive, and at least one bomb-free cell must remain.
+ * The rule that the first click and its neighbours are safe
+ * is handled by bomb placement, not by this configuration class.
+ */
+public final class GameConfig {
+
+    /** The number of columns on the board. */
+    private final int columns;
+
+    /** The number of rows on the board. */
+    private final int rows;
+
+    /** The total number of bombs on the board. */
+    private final int totalBombs;
+
+    /** Creates a game configuration with the specified dimensions and bomb count.
+     *
+     * @param columns the number of columns
+     * @param rows the number of rows
+     * @param totalBombs the total number of bombs
+     * @throws IllegalArgumentException if a dimension is not positive,
+     *                                  or the bomb count is negative
+     *                                  or not smaller than the cell count
+     */
+<span class="fc" id="L30">    public GameConfig(int columns, int rows, int totalBombs) {</span>
+        // Validate board dimensions.
+<span class="fc bfc" id="L32" title="All 4 branches covered.">        if (columns &lt;= 0 || rows &lt;= 0) {</span>
+<span class="fc" id="L33">            throw new IllegalArgumentException(</span>
+                    &quot;Board dimensions must be positive&quot;
+            );
+        }
+
+        // Use long to prevent integer overflow when calculating cell count.
+<span class="fc" id="L39">        long totalCells = (long) columns * rows;</span>
+
+        // Ensure that the bomb count is valid and at least one cell is safe.
+<span class="fc bfc" id="L42" title="All 4 branches covered.">        if (totalBombs &lt; 0 || totalBombs &gt;= totalCells) {</span>
+<span class="fc" id="L43">            throw new IllegalArgumentException(</span>
+                    &quot;Invalid number of bombs&quot;
+            );
+        }
+
+<span class="fc" id="L48">        this.columns = columns;</span>
+<span class="fc" id="L49">        this.rows = rows;</span>
+<span class="fc" id="L50">        this.totalBombs = totalBombs;</span>
+<span class="fc" id="L51">    }</span>
+
+    /** Returns the number of columns.
+     * @return the board width.*/
+    public int getColumns() {
+<span class="fc" id="L56">        return columns;</span>
+    }
+
+    /** Returns the number of rows.
+     * @return the board height.*/
+    public int getRows() {
+<span class="fc" id="L62">        return rows;</span>
+    }
+
+    /** Returns the total number of bombs.
+     * @return the total bomb count.*/
+    public int getTotalBombs() {
+<span class="fc" id="L68">        return totalBombs;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

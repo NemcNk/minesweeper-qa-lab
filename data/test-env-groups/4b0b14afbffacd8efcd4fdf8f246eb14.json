@@ -1,0 +1,1 @@
+{"id":"4b0b14afbffacd8efcd4fdf8f246eb14","fullName":"core.GameTest.clicksAreIgnoredAfterGameOver","name":"REQ-034 AC-2: Should ignore clicks after the game is over","status":"passed","testResultsByEnv":{"default":"b70a77b5726de9eaa6a24d9dcb951617"}}

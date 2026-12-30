@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CountdownTimer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">session</a> &gt; <span class="el_source">CountdownTimer.java</span></div><h1>CountdownTimer.java</h1><pre class="source lang-java linenums">package session;
+
+import java.util.function.IntConsumer;
+
+/** Countdown timer with pause and resume support.
+ * Time is provided by a Ticker, and results are delivered through callbacks.
+ */
+final class CountdownTimer {
+
+    /** Initial time limit in seconds. */
+    private final int limitSeconds;
+
+    /** Provides timer ticks and controls the timer lifecycle. */
+    private final Ticker ticker;
+
+    /** Callback invoked when the remaining time changes. */
+    private final IntConsumer onTick;
+
+    /** Callback invoked when the countdown reaches zero. */
+    private final Runnable onExpired;
+
+    /** Current remaining time in seconds. */
+    private int remainingSeconds;
+
+    /** Creates a countdown timer with the specified time limit.
+     *
+     * @param limitSeconds start value, must be positive
+     * @param ticker provides timer ticks
+     * @param onTick receives the remaining seconds after every tick
+     *               and after {@link #reset()}
+     * @param onExpired called once, after {@code onTick(0)}
+     * @throws IllegalArgumentException if {@code limitSeconds} is not positive
+     */
+    CountdownTimer(
+            int limitSeconds,
+            Ticker ticker,
+            IntConsumer onTick,
+            Runnable onExpired
+<span class="fc" id="L39">    ) {</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (limitSeconds &lt;= 0) {</span>
+<span class="fc" id="L41">            throw new IllegalArgumentException(</span>
+                    &quot;Time limit must be positive&quot;
+            );
+        }
+
+<span class="fc" id="L46">        this.limitSeconds = limitSeconds;</span>
+<span class="fc" id="L47">        this.ticker = ticker;</span>
+<span class="fc" id="L48">        this.onTick = onTick;</span>
+<span class="fc" id="L49">        this.onExpired = onExpired;</span>
+<span class="fc" id="L50">        this.remainingSeconds = limitSeconds;</span>
+<span class="fc" id="L51">    }</span>
+
+    /** Starts the countdown timer. */
+    void start() {
+<span class="fc" id="L55">        ticker.start(this::tick);</span>
+<span class="fc" id="L56">    }</span>
+
+    /** Pauses the countdown timer. */
+    void pause() {
+<span class="fc" id="L60">        ticker.pause();</span>
+<span class="fc" id="L61">    }</span>
+
+    /** Resumes the paused countdown timer. */
+    void resume() {
+<span class="fc" id="L65">        ticker.resume();</span>
+<span class="fc" id="L66">    }</span>
+
+    /** Stops the countdown timer. */
+    void stop() {
+<span class="fc" id="L70">        ticker.stop();</span>
+<span class="fc" id="L71">    }</span>
+
+    /** Stops the timer and restores the initial time. */
+    void reset() {
+<span class="fc" id="L75">        ticker.stop();</span>
+<span class="fc" id="L76">        remainingSeconds = limitSeconds;</span>
+<span class="fc" id="L77">        onTick.accept(remainingSeconds);</span>
+<span class="fc" id="L78">    }</span>
+
+    /** Returns the remaining time.
+     * @return remaining time in seconds.*/
+    int getRemainingSeconds() {
+<span class="fc" id="L83">        return remainingSeconds;</span>
+    }
+
+    /** Returns the elapsed time.
+     * @return elapsed time in seconds.*/
+    int getElapsedSeconds() {
+<span class="fc" id="L89">        return limitSeconds - remainingSeconds;</span>
+    }
+
+    /** Updates the countdown after a timer tick. */
+    private void tick() {
+<span class="fc" id="L94">        remainingSeconds--;</span>
+
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (remainingSeconds &lt;= 0) {</span>
+<span class="fc" id="L97">            remainingSeconds = 0;</span>
+<span class="fc" id="L98">            ticker.stop();</span>
+
+<span class="fc" id="L100">            onTick.accept(remainingSeconds);</span>
+<span class="fc" id="L101">            onExpired.run();</span>
+
+<span class="fc" id="L103">            return;</span>
+        }
+
+<span class="fc" id="L106">        onTick.accept(remainingSeconds);</span>
+<span class="fc" id="L107">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameScreen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">GameScreen.java</span></div><h1>GameScreen.java</h1><pre class="source lang-java linenums">package ui;
+
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
+
+import model.Coord;
+import model.Difficulty;
+import model.GameState;
+
+import java.util.Objects;
+
+import session.GameResult;
+import session.GameSession;
+import session.GameSessionListener;
+
+/** Represents the main Minesweeper game screen.
+ *
+ * &lt;p&gt;The screen only draws and forwards input. The rules (timer, pause,
+ * restart, recording the result) live in {@link GameSession}; the screen
+ * redraws itself from the session callbacks.*/
+public final class GameScreen extends StackPane {
+
+    /** Width of each control button. */
+    private static final double BUTTON_WIDTH = 170;
+
+    /** Horizontal spacing between control buttons. */
+    private static final double BUTTON_GAP = 10;
+
+    /** Total width occupied by the control buttons. */
+    private static final double BUTTONS_WIDTH =
+            BUTTON_WIDTH * 2 + BUTTON_GAP;
+
+    /** Delay before displaying the game result. */
+<span class="fc" id="L43">    private static final Duration RESULT_DELAY =</span>
+<span class="fc" id="L44">            Duration.millis(1000);</span>
+
+    /** Text displayed on the pause button. */
+    private static final String PAUSE_TEXT = &quot;⏸   Pause&quot;;
+
+    /** Text displayed on the resume button. */
+    private static final String RESUME_TEXT = &quot;▶   Resume&quot;;
+
+    /** Game session responsible for game rules and state. */
+    private final GameSession session;
+
+    /** Action executed when returning to the main menu. */
+    private final Runnable backAction;
+
+    /** View responsible for rendering the game board. */
+    private final BoardView boardView;
+
+    /** Panel displaying game statistics and controls. */
+    private final GameTopPanel topPanel;
+
+    /** Overlay displayed while the game is paused. */
+<span class="fc" id="L65">    private final PauseOverlay pauseOverlay = new PauseOverlay();</span>
+
+    /** Overlay displayed when the game finishes. */
+    private final ResultOverlay resultOverlay;
+
+    /** Button used to pause and resume the game. */
+<span class="fc" id="L71">    private final Button pauseButton = new Button(PAUSE_TEXT);</span>
+
+    /** Transition responsible for delaying the result overlay. */
+    private PauseTransition resultDelay;
+
+    /** Creates the game screen and initializes its components.
+     *
+     * @param difficulty selected difficulty, defines the cell size
+     * @param session game rules and state shown by this screen
+     * @param backAction action executed when returning to the menu
+     */
+    public GameScreen(
+            Difficulty difficulty,
+            GameSession session,
+            Runnable backAction
+<span class="fc" id="L86">    ) {</span>
+<span class="fc" id="L87">        Objects.requireNonNull(difficulty);</span>
+
+<span class="fc" id="L89">        this.session = Objects.requireNonNull(session);</span>
+<span class="fc" id="L90">        this.backAction = Objects.requireNonNull(backAction);</span>
+
+<span class="fc" id="L92">        getStyleClass().add(&quot;game-root&quot;);</span>
+<span class="fc" id="L93">        setId(UiIds.GAME_SCREEN);</span>
+<span class="fc" id="L94">        pauseOverlay.setId(UiIds.PAUSE_OVERLAY);</span>
+
+<span class="fc" id="L96">        topPanel = new GameTopPanel(session::restart);</span>
+
+<span class="fc" id="L98">        boardView = new BoardView(</span>
+<span class="fc" id="L99">                session.getBoard(),</span>
+<span class="fc" id="L100">                BoardLayout.cellSize(difficulty),</span>
+                this::handleClick
+        );
+
+<span class="fc" id="L104">        resultOverlay = new ResultOverlay(</span>
+<span class="fc" id="L105">                session::restart,</span>
+                this::exitToMenu
+        );
+
+        // The top panel and the game board have the same fixed width.
+<span class="fc" id="L110">        double boardWidth = boardView.getBoardWidth();</span>
+
+<span class="fc" id="L112">        fixWidth(topPanel, boardWidth);</span>
+<span class="fc" id="L113">        fixWidth(boardView.getNode(), boardWidth);</span>
+
+        // Place the pause overlay above the game board.
+<span class="fc" id="L116">        StackPane boardStack = new StackPane(</span>
+<span class="fc" id="L117">                boardView.getNode(),</span>
+                pauseOverlay
+        );
+<span class="fc" id="L120">        fixWidth(boardStack, boardWidth);</span>
+
+        // Configure the pause button and its initial availability.
+<span class="fc" id="L123">        pauseButton.getStyleClass().add(&quot;stats-link-button&quot;);</span>
+<span class="fc" id="L124">        pauseButton.setId(UiIds.PAUSE_BUTTON);</span>
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">        pauseButton.setDisable(!session.isPauseAvailable());</span>
+<span class="fc" id="L126">        pauseButton.setOnAction(event -&gt; session.togglePause());</span>
+<span class="fc" id="L127">        fixWidth(pauseButton, BUTTON_WIDTH);</span>
+
+        // Configure the button used to return to the main menu.
+<span class="fc" id="L130">        Button backButton = new Button(&quot;←   Back to menu&quot;);</span>
+<span class="fc" id="L131">        backButton.getStyleClass().add(&quot;stats-link-button&quot;);</span>
+<span class="fc" id="L132">        backButton.setId(UiIds.BACK_BUTTON);</span>
+<span class="fc" id="L133">        backButton.setOnAction(event -&gt; exitToMenu());</span>
+<span class="fc" id="L134">        fixWidth(backButton, BUTTON_WIDTH);</span>
+
+<span class="fc" id="L136">        HBox buttons = new HBox(BUTTON_GAP, backButton, pauseButton);</span>
+<span class="fc" id="L137">        buttons.setAlignment(Pos.CENTER);</span>
+
+        // Arrange the game interface vertically.
+<span class="fc" id="L140">        VBox content = new VBox(10, topPanel, boardStack, buttons);</span>
+<span class="fc" id="L141">        content.setAlignment(Pos.CENTER);</span>
+
+<span class="fc" id="L143">        getChildren().addAll(content, resultOverlay);</span>
+
+<span class="fc" id="L145">        setMinHeight(400);</span>
+
+        // Initialize the statistics using the current session state.
+<span class="fc" id="L148">        topPanel.updateMines(session.getRemainingBombs());</span>
+<span class="fc" id="L149">        topPanel.updateTime(session.getRemainingSeconds());</span>
+
+        // Register the listener responsible for updating the interface.
+<span class="fc" id="L152">        session.setListener(new SessionObserver());</span>
+
+<span class="fc" id="L154">        fadeIn();</span>
+<span class="fc" id="L155">    }</span>
+
+    // Handles player input on the game board.
+
+    /** Forwards a mouse click on the board to the session.
+     * During the pause the session ignores clicks as well as the
+     * PauseOverlay, which covers the board.
+     *
+     * @param coord coordinate of the clicked cell
+     * @param event mouse event containing the pressed button
+     */
+    private void handleClick(Coord coord, MouseEvent event) {
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (event.getButton() == MouseButton.SECONDARY</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">                || isMacControlClick(event)) {</span>
+<span class="fc" id="L169">            session.rightClick(coord);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        } else if (event.getButton() == MouseButton.PRIMARY) {</span>
+<span class="fc" id="L171">            session.leftClick(coord);</span>
+        }
+<span class="fc" id="L173">    }</span>
+
+    /** Tells whether the click is the macOS equivalent of a right click.
+     * JavaFX reports Ctrl-click on macOS as a primary button click with
+     * the Control key held.
+     *
+     * @param event mouse event of the click
+     * @return true for Ctrl-click on macOS
+     */
+    private static boolean isMacControlClick(MouseEvent event) {
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        return event.getButton() == MouseButton.PRIMARY</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">                &amp;&amp; event.isControlDown()</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">                &amp;&amp; System.getProperty(&quot;os.name&quot;, &quot;&quot;).startsWith(&quot;Mac&quot;);</span>
+    }
+
+    // Handles updates received from the game session.
+
+    /** Listens for game session events and updates the corresponding
+     * interface components.*/
+<span class="fc" id="L192">    private final class SessionObserver implements GameSessionListener {</span>
+
+        /** {@inheritDoc} */
+        @Override
+        public void boardChanged() {
+<span class="fc" id="L197">            boardView.update();</span>
+<span class="fc" id="L198">        }</span>
+
+        /** {@inheritDoc} */
+        @Override
+        public void minesChanged(int remaining) {
+<span class="fc" id="L203">            topPanel.updateMines(remaining);</span>
+<span class="fc" id="L204">        }</span>
+
+        /** {@inheritDoc} */
+        @Override
+        public void timeChanged(int remainingSeconds) {
+<span class="fc" id="L209">            topPanel.updateTime(remainingSeconds);</span>
+<span class="fc" id="L210">        }</span>
+
+        /** {@inheritDoc} */
+        @Override
+        public void pauseChanged(boolean paused) {
+<span class="fc" id="L215">            pauseOverlay.setVisible(paused);</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">            pauseButton.setText(paused ? RESUME_TEXT : PAUSE_TEXT);</span>
+<span class="fc" id="L217">        }</span>
+
+        /** {@inheritDoc} */
+        @Override
+        public void pauseAvailabilityChanged(boolean available) {
+<span class="fc bfc" id="L222" title="All 2 branches covered.">            pauseButton.setDisable(!available);</span>
+<span class="fc" id="L223">        }</span>
+
+        /** {@inheritDoc} */
+        @Override
+        public void finished(GameResult result) {
+<span class="fc" id="L228">            topPanel.setFace(</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">                    result.isWon()</span>
+<span class="fc" id="L230">                            ? FaceButton.Face.WON</span>
+<span class="fc" id="L231">                            : FaceButton.Face.LOST</span>
+            );
+
+<span class="fc" id="L234">            showResult(result);</span>
+<span class="fc" id="L235">        }</span>
+
+        /** {@inheritDoc} */
+        @Override
+        public void restarted() {
+<span class="fc" id="L240">            stopResultDelay();</span>
+<span class="fc" id="L241">            resultOverlay.hide();</span>
+
+<span class="fc" id="L243">            topPanel.setFace(FaceButton.Face.PLAYING);</span>
+<span class="fc" id="L244">        }</span>
+    }
+
+    /** Schedules the display of the game result after a short delay.
+     * @param result how the game ended.*/
+    private void showResult(GameResult result) {
+<span class="fc" id="L250">        String subtitle = subtitleFor(result.state());</span>
+
+<span class="fc" id="L252">        stopResultDelay();</span>
+
+<span class="fc" id="L254">        resultDelay = new PauseTransition(RESULT_DELAY);</span>
+<span class="fc" id="L255">        resultDelay.setOnFinished(event -&gt; resultOverlay.show(</span>
+<span class="fc" id="L256">                result.isWon(),</span>
+                subtitle,
+<span class="fc" id="L258">                result.elapsedSeconds()</span>
+        ));
+<span class="fc" id="L260">        resultDelay.play();</span>
+<span class="fc" id="L261">    }</span>
+
+    /** Returns the message shown under the result title.
+     * @param state final state of the game
+     * @return message for the player.*/
+    private static String subtitleFor(GameState state) {
+<span class="pc bpc" id="L267" title="1 of 4 branches missed.">        return switch (state) {</span>
+<span class="fc" id="L268">            case LOST_BOMB -&gt; &quot;You hit a mine!&quot;;</span>
+<span class="fc" id="L269">            case TIMEOUT -&gt; &quot;Time's up!&quot;;</span>
+<span class="fc" id="L270">            case WON -&gt; &quot;Congratulations!&quot;;</span>
+<span class="nc" id="L271">            case PLAYING -&gt; throw new IllegalStateException(</span>
+                    &quot;Unexpected game state: &quot; + state
+            );
+        };
+    }
+
+    /** Stops the pending result display animation.*/
+    private void stopResultDelay() {
+<span class="fc bfc" id="L279" title="All 2 branches covered.">        if (resultDelay != null) {</span>
+<span class="fc" id="L280">            resultDelay.stop();</span>
+<span class="fc" id="L281">            resultDelay = null;</span>
+        }
+<span class="fc" id="L283">    }</span>
+
+    //Handles navigation and screen transitions.
+
+    /** Stops active transitions and returns to the main menu.
+     */
+    private void exitToMenu() {
+<span class="fc" id="L290">        stopResultDelay();</span>
+<span class="fc" id="L291">        session.dispose();</span>
+
+<span class="fc" id="L293">        backAction.run();</span>
+<span class="fc" id="L294">    }</span>
+
+    /** Plays the fade-in animation when the game screen appears.
+     */
+    private void fadeIn() {
+<span class="fc" id="L299">        setOpacity(0);</span>
+
+<span class="fc" id="L301">        FadeTransition fade = new FadeTransition(</span>
+<span class="fc" id="L302">                Duration.millis(300),</span>
+                this
+        );
+
+<span class="fc" id="L306">        fade.setFromValue(0);</span>
+<span class="fc" id="L307">        fade.setToValue(1);</span>
+<span class="fc" id="L308">        fade.play();</span>
+<span class="fc" id="L309">    }</span>
+
+    /** Sets the minimum, preferred and maximum width of a region.
+     * @param region JavaFX region whose width is being configured
+     * @param width target width.*/
+    private static void fixWidth(Region region, double width) {
+<span class="fc" id="L315">        region.setMinWidth(width);</span>
+<span class="fc" id="L316">        region.setPrefWidth(width);</span>
+<span class="fc" id="L317">        region.setMaxWidth(width);</span>
+<span class="fc" id="L318">    }</span>
+
+    //Provides preferred dimensions for the game screen layout.
+
+    /** Returns the preferred width of the game screen content.
+     * @return calculated content width.*/
+    public double getContentWidth() {
+<span class="fc" id="L325">        return Math.max(</span>
+<span class="fc" id="L326">                Math.max(boardView.getBoardWidth(), topPanel.prefWidth(-1)),</span>
+                BUTTONS_WIDTH
+        );
+    }
+
+    /** Returns the preferred height of the game screen content.
+     * @return calculated content height.*/
+    public double getContentHeight() {
+<span class="fc" id="L334">        return boardView.getBoardHeight()</span>
+<span class="fc" id="L335">                + topPanel.prefHeight(-1)</span>
+                + 10
+                + 40
+                + 20;
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

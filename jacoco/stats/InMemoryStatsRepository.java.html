@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InMemoryStatsRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">stats</a> &gt; <span class="el_source">InMemoryStatsRepository.java</span></div><h1>InMemoryStatsRepository.java</h1><pre class="source lang-java linenums">package stats;
+
+import model.Difficulty;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Statistics stored in memory while the application is running.
+ */
+<span class="fc" id="L12">public final class InMemoryStatsRepository implements StatsRepository {</span>
+
+    /** Stores statistics separately for each difficulty level. */
+<span class="fc" id="L15">    private final Map&lt;Difficulty, DifficultyStats&gt; stats =</span>
+            new EnumMap&lt;&gt;(Difficulty.class);
+
+    @Override
+    public void recordWin(Difficulty difficulty, int seconds) {
+        // withWin validates the time before anything is stored.
+<span class="fc" id="L21">        stats.put(difficulty, get(difficulty).withWin(seconds));</span>
+<span class="fc" id="L22">    }</span>
+
+    @Override
+    public void recordLoss(Difficulty difficulty) {
+<span class="fc" id="L26">        stats.put(difficulty, get(difficulty).withLoss());</span>
+<span class="fc" id="L27">    }</span>
+
+    @Override
+    public DifficultyStats get(Difficulty difficulty) {
+<span class="fc" id="L31">        Objects.requireNonNull(difficulty);</span>
+
+<span class="fc" id="L33">        return stats.getOrDefault(difficulty, DifficultyStats.EMPTY);</span>
+    }
+
+    @Override
+    public void reset() {
+<span class="fc" id="L38">        stats.clear();</span>
+<span class="fc" id="L39">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

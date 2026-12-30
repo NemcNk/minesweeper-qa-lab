@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MineIconAnimation.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">MineIconAnimation.java</span></div><h1>MineIconAnimation.java</h1><pre class="source lang-java linenums">package ui;
+
+import java.util.Random;
+
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.ParallelTransition;
+import javafx.animation.PauseTransition;
+import javafx.animation.RotateTransition;
+import javafx.animation.SequentialTransition;
+import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
+import javafx.util.Duration;
+
+/** Displays an animated bomb icon with idle radar effects
+ * and an explosion animation.
+ * The component supports continuous idle animation, including
+ * rotation and radar pulses, as well as a multi-stage explosion effect.
+ */
+public final class MineIconAnimation extends StackPane {
+
+    /** Defines the colors used for explosion fragments.*/
+<span class="fc" id="L34">    private static final Color[] SHARD_COLORS = {</span>
+<span class="fc" id="L35">            Color.web(&quot;#2980b9&quot;),</span>
+<span class="fc" id="L36">            Color.web(&quot;#66b8cc&quot;),</span>
+<span class="fc" id="L37">            Color.web(&quot;#285882&quot;),</span>
+<span class="fc" id="L38">            Color.web(&quot;#3d5a6e&quot;),</span>
+<span class="fc" id="L39">            Color.web(&quot;#2c3e50&quot;)</span>
+    };
+
+    /** Defines the color used for radar rings. */
+<span class="fc" id="L43">    private static final Color RING_COLOR = Color.web(&quot;#66b8cc&quot;);</span>
+
+    /** Defines the duration of one complete radar animation cycle. */
+<span class="fc" id="L46">    private static final Duration RADAR_PERIOD = Duration.seconds(3);</span>
+
+    /** Represents the bomb image displayed by this component. */
+    private final ImageView bomb;
+
+    /** Contains all visual effects displayed above the bomb icon. */
+<span class="fc" id="L52">    private final Pane fx = new Pane();</span>
+
+    /** Provides a glow effect around the bomb icon. */
+<span class="fc" id="L55">    private final DropShadow glow = new DropShadow(0, Color.web(&quot;#66b8cc&quot;));</span>
+
+    /** Generates random values for explosion effects and shaking. */
+<span class="fc" id="L58">    private final Random random = new Random();</span>
+
+    /** Controls the continuous rotation of the bomb icon. */
+    private final RotateTransition rotation;
+
+    /** Controls the idle radar and pulse animations. */
+    private final Timeline radar;
+
+    /** Indicates whether an explosion animation is currently running. */
+<span class="fc" id="L67">    private boolean busy = false;</span>
+
+    /** Creates a bomb icon with idle animation enabled.
+     * @param image image displayed as the bomb icon
+     */
+    public MineIconAnimation(Image image) {
+<span class="fc" id="L73">        this(image, true);</span>
+<span class="fc" id="L74">    }</span>
+
+    /** Creates a bomb icon with optional idle animation.
+     * @param image image displayed as the bomb icon
+     * @param idleAnimation whether idle animation should start automatically
+     */
+<span class="fc" id="L80">    public MineIconAnimation(Image image, boolean idleAnimation) {</span>
+<span class="fc" id="L81">        bomb = new ImageView(image);</span>
+<span class="fc" id="L82">        bomb.setFitWidth(85);</span>
+<span class="fc" id="L83">        bomb.setFitHeight(85);</span>
+<span class="fc" id="L84">        bomb.setPreserveRatio(true);</span>
+<span class="fc" id="L85">        bomb.setEffect(glow);</span>
+
+        // Keep the effects layer centered on the icon.
+<span class="fc" id="L88">        fx.setPrefSize(0, 0);</span>
+<span class="fc" id="L89">        fx.setMinSize(0, 0);</span>
+<span class="fc" id="L90">        fx.setMaxSize(0, 0);</span>
+<span class="fc" id="L91">        fx.setMouseTransparent(true);</span>
+
+<span class="fc" id="L93">        getChildren().addAll(bomb, fx);</span>
+<span class="fc" id="L94">        setViewOrder(-1);</span>
+
+        // Configure continuous rotation with a linear interpolation.
+<span class="fc" id="L97">        rotation = new RotateTransition(RADAR_PERIOD, bomb);</span>
+<span class="fc" id="L98">        rotation.setByAngle(360);</span>
+<span class="fc" id="L99">        rotation.setInterpolator(Interpolator.LINEAR);</span>
+<span class="fc" id="L100">        rotation.setCycleCount(Animation.INDEFINITE);</span>
+
+        // Create the idle pulse and radar wave animation.
+<span class="fc" id="L103">        radar = new Timeline(</span>
+<span class="fc" id="L104">                new KeyFrame(Duration.millis(1), e -&gt; {</span>
+<span class="fc" id="L105">                    spawnRing(0);</span>
+<span class="fc" id="L106">                    spawnRing(250);</span>
+<span class="fc" id="L107">                }),</span>
+                new KeyFrame(Duration.ZERO,
+<span class="fc" id="L109">                        new KeyValue(bomb.scaleXProperty(), 1),</span>
+<span class="fc" id="L110">                        new KeyValue(bomb.scaleYProperty(), 1)),</span>
+<span class="fc" id="L111">                new KeyFrame(Duration.millis(180),</span>
+<span class="fc" id="L112">                        new KeyValue(bomb.scaleXProperty(), 1.12, Interpolator.EASE_OUT),</span>
+<span class="fc" id="L113">                        new KeyValue(bomb.scaleYProperty(), 1.12, Interpolator.EASE_OUT)),</span>
+<span class="fc" id="L114">                new KeyFrame(Duration.millis(650),</span>
+<span class="fc" id="L115">                        new KeyValue(bomb.scaleXProperty(), 1, Interpolator.EASE_BOTH),</span>
+<span class="fc" id="L116">                        new KeyValue(bomb.scaleYProperty(), 1, Interpolator.EASE_BOTH)),</span>
+                new KeyFrame(RADAR_PERIOD,
+<span class="fc" id="L118">                        new KeyValue(bomb.scaleXProperty(), 1),</span>
+<span class="fc" id="L119">                        new KeyValue(bomb.scaleYProperty(), 1))</span>
+        );
+
+<span class="fc" id="L122">        radar.setCycleCount(Animation.INDEFINITE);</span>
+
+        // Automatically manage animation when the component enters or leaves a scene.
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (idleAnimation) {</span>
+<span class="fc" id="L126">            sceneProperty().addListener((obs, oldScene, newScene) -&gt; {</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">                if (newScene == null) {</span>
+<span class="fc" id="L128">                    stop();</span>
+                } else {
+<span class="fc" id="L130">                    start();</span>
+                }
+<span class="fc" id="L132">            });</span>
+        }
+<span class="fc" id="L134">    }</span>
+
+    /** Starts the idle rotation and radar animations.
+     * Any previously running idle animations are stopped before restarting.
+     */
+    public void start() {
+<span class="fc" id="L140">        stop();</span>
+<span class="fc" id="L141">        rotation.play();</span>
+<span class="fc" id="L142">        radar.play();</span>
+<span class="fc" id="L143">    }</span>
+
+    /** Stops all idle animations and restores the original icon state.
+     * Also removes any remaining visual effects from the effects layer.
+     */
+    public void stop() {
+<span class="fc" id="L149">        rotation.stop();</span>
+<span class="fc" id="L150">        radar.stop();</span>
+<span class="fc" id="L151">        resetBomb();</span>
+<span class="fc" id="L152">        fx.getChildren().clear();</span>
+<span class="fc" id="L153">        busy = false;</span>
+<span class="fc" id="L154">    }</span>
+
+    /** Plays the explosion animation and executes the callback afterward.
+     * The explosion is ignored if another explosion is already running.
+     * @param after action executed after the animation finishes;
+     *              may be null if no callback is required
+     */
+    public void explodeThen(Runnable after) {
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        if (busy) {</span>
+<span class="fc" id="L163">            return;</span>
+        }
+
+<span class="fc" id="L166">        busy = true;</span>
+
+        // Stop radar waves while keeping the icon rotation active.
+<span class="fc" id="L169">        radar.stop();</span>
+
+<span class="fc" id="L171">        PauseTransition boom = new PauseTransition(Duration.millis(1));</span>
+<span class="fc" id="L172">        boom.setOnFinished(e -&gt; {</span>
+<span class="fc" id="L173">            rotation.stop();</span>
+<span class="fc" id="L174">            explode();</span>
+<span class="fc" id="L175">        });</span>
+
+<span class="fc" id="L177">        PauseTransition wait = new PauseTransition(Duration.millis(700));</span>
+
+<span class="fc" id="L179">        SequentialTransition seq = new SequentialTransition(</span>
+                new ParallelTransition(
+<span class="fc" id="L181">                        chargeTimeline(350),</span>
+<span class="fc" id="L182">                        shakeTimeline(350)</span>
+                ),
+                boom,
+                wait
+        );
+
+<span class="fc" id="L188">        seq.setOnFinished(e -&gt; {</span>
+<span class="fc" id="L189">            busy = false;</span>
+
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            if (after != null) {</span>
+<span class="fc" id="L192">                after.run();</span>
+            }
+<span class="fc" id="L194">        });</span>
+
+<span class="fc" id="L196">        seq.play();</span>
+<span class="fc" id="L197">    }</span>
+
+    // Idle radar effects
+
+    /** Creates an expanding radar ring.
+     * @param delayMs delay before the ring animation starts, in milliseconds
+     */
+    private void spawnRing(double delayMs) {
+<span class="fc" id="L205">        Circle ring = new Circle(0, 0, 44);</span>
+<span class="fc" id="L206">        ring.setFill(Color.TRANSPARENT);</span>
+<span class="fc" id="L207">        ring.setStroke(RING_COLOR);</span>
+<span class="fc" id="L208">        ring.setStrokeWidth(4);</span>
+<span class="fc" id="L209">        ring.setOpacity(0);</span>
+
+<span class="fc" id="L211">        fx.getChildren().add(ring);</span>
+
+<span class="fc" id="L213">        Timeline timeline = new Timeline(</span>
+                new KeyFrame(Duration.ZERO,
+<span class="fc" id="L215">                        new KeyValue(ring.opacityProperty(), 0.8)),</span>
+<span class="fc" id="L216">                new KeyFrame(Duration.millis(1400),</span>
+<span class="fc" id="L217">                        new KeyValue(ring.radiusProperty(), 105, Interpolator.EASE_OUT),</span>
+<span class="fc" id="L218">                        new KeyValue(ring.strokeWidthProperty(), 1, Interpolator.EASE_OUT),</span>
+<span class="fc" id="L219">                        new KeyValue(ring.opacityProperty(), 0, Interpolator.EASE_IN))</span>
+        );
+
+<span class="fc" id="L222">        timeline.setDelay(Duration.millis(delayMs));</span>
+<span class="fc" id="L223">        timeline.setOnFinished(e -&gt; fx.getChildren().remove(ring));</span>
+<span class="fc" id="L224">        timeline.play();</span>
+<span class="fc" id="L225">    }</span>
+
+    // Explosion preparation
+
+    /** Creates the icon charging animation.
+     * @param millis animation duration in milliseconds
+     * @return timeline responsible for scaling the icon and increasing its glow
+     */
+    private Timeline chargeTimeline(double millis) {
+<span class="fc" id="L234">        return new Timeline(</span>
+<span class="fc" id="L235">                new KeyFrame(Duration.millis(millis),</span>
+<span class="fc" id="L236">                        new KeyValue(bomb.scaleXProperty(), 1.2, Interpolator.EASE_IN),</span>
+<span class="fc" id="L237">                        new KeyValue(bomb.scaleYProperty(), 1.2, Interpolator.EASE_IN),</span>
+<span class="fc" id="L238">                        new KeyValue(glow.radiusProperty(), 30, Interpolator.EASE_IN))</span>
+        );
+    }
+
+    /** Creates a random shaking animation.
+     * @param millis animation duration in milliseconds
+     * @return timeline responsible for randomly moving the icon
+     */
+    private Timeline shakeTimeline(double millis) {
+<span class="fc" id="L247">        int ticks = (int) (millis / 40);</span>
+
+<span class="fc" id="L249">        Timeline shake = new Timeline(</span>
+<span class="fc" id="L250">                new KeyFrame(Duration.millis(40), e -&gt; {</span>
+<span class="fc" id="L251">                    double amp = 1 + (bomb.getScaleX() - 1) * 30;</span>
+
+<span class="fc" id="L253">                    bomb.setTranslateX((random.nextDouble() - 0.5) * 2 * amp);</span>
+<span class="fc" id="L254">                    bomb.setTranslateY((random.nextDouble() - 0.5) * 2 * amp);</span>
+<span class="fc" id="L255">                })</span>
+        );
+
+<span class="fc" id="L258">        shake.setCycleCount(ticks);</span>
+
+<span class="fc" id="L260">        shake.setOnFinished(e -&gt; {</span>
+<span class="fc" id="L261">            bomb.setTranslateX(0);</span>
+<span class="fc" id="L262">            bomb.setTranslateY(0);</span>
+<span class="fc" id="L263">        });</span>
+
+<span class="fc" id="L265">        return shake;</span>
+    }
+
+    /** Restores the bomb icon to its original visual state.
+     * Resets its scale, rotation, position, opacity, and glow intensity.
+     */
+    private void resetBomb() {
+<span class="fc" id="L272">        bomb.setScaleX(1);</span>
+<span class="fc" id="L273">        bomb.setScaleY(1);</span>
+<span class="fc" id="L274">        bomb.setRotate(0);</span>
+<span class="fc" id="L275">        bomb.setTranslateX(0);</span>
+<span class="fc" id="L276">        bomb.setTranslateY(0);</span>
+<span class="fc" id="L277">        bomb.setOpacity(1);</span>
+<span class="fc" id="L278">        glow.setRadius(0);</span>
+<span class="fc" id="L279">    }</span>
+
+    // Explosion effects
+
+    /** Hides the bomb icon and launches all explosion effects.
+     * Starts the flash, shockwave, and fragment animations simultaneously.
+     */
+    private void explode() {
+<span class="fc" id="L287">        bomb.setOpacity(0);</span>
+<span class="fc" id="L288">        glow.setRadius(0);</span>
+<span class="fc" id="L289">        bomb.setTranslateX(0);</span>
+<span class="fc" id="L290">        bomb.setTranslateY(0);</span>
+
+<span class="fc" id="L292">        spawnFlash();</span>
+<span class="fc" id="L293">        spawnShockwave();</span>
+<span class="fc" id="L294">        spawnShards();</span>
+<span class="fc" id="L295">    }</span>
+
+    /** Creates a short expanding flash at the explosion center.
+     * The flash gradually increases in size and fades out.
+     */
+    private void spawnFlash() {
+<span class="fc" id="L301">        Circle flash = new Circle(0, 0, 45, Color.web(&quot;#66b8cc&quot;));</span>
+<span class="fc" id="L302">        flash.setOpacity(0.85);</span>
+
+<span class="fc" id="L304">        fx.getChildren().add(flash);</span>
+
+<span class="fc" id="L306">        Timeline timeline = new Timeline(</span>
+                new KeyFrame(Duration.ZERO,
+<span class="fc" id="L308">                        new KeyValue(flash.scaleXProperty(), 0.3),</span>
+<span class="fc" id="L309">                        new KeyValue(flash.scaleYProperty(), 0.3)),</span>
+<span class="fc" id="L310">                new KeyFrame(Duration.millis(300),</span>
+<span class="fc" id="L311">                        new KeyValue(flash.scaleXProperty(), 1.8, Interpolator.EASE_OUT),</span>
+<span class="fc" id="L312">                        new KeyValue(flash.scaleYProperty(), 1.8, Interpolator.EASE_OUT),</span>
+<span class="fc" id="L313">                        new KeyValue(flash.opacityProperty(), 0, Interpolator.EASE_IN))</span>
+        );
+
+<span class="fc" id="L316">        timeline.setOnFinished(e -&gt; fx.getChildren().remove(flash));</span>
+<span class="fc" id="L317">        timeline.play();</span>
+<span class="fc" id="L318">    }</span>
+
+    /** Creates an expanding shockwave ring.
+     * The ring expands outward while its stroke gradually becomes thinner
+     * and its opacity decreases.
+     */
+    private void spawnShockwave() {
+<span class="fc" id="L325">        Circle ring = new Circle(0, 0, 20);</span>
+<span class="fc" id="L326">        ring.setFill(Color.TRANSPARENT);</span>
+<span class="fc" id="L327">        ring.setStroke(Color.web(&quot;#2980b9&quot;));</span>
+<span class="fc" id="L328">        ring.setStrokeWidth(8);</span>
+
+<span class="fc" id="L330">        fx.getChildren().add(ring);</span>
+
+<span class="fc" id="L332">        Timeline timeline = new Timeline(</span>
+<span class="fc" id="L333">                new KeyFrame(Duration.millis(550),</span>
+<span class="fc" id="L334">                        new KeyValue(ring.radiusProperty(), 110, Interpolator.EASE_OUT),</span>
+<span class="fc" id="L335">                        new KeyValue(ring.strokeWidthProperty(), 1, Interpolator.EASE_OUT),</span>
+<span class="fc" id="L336">                        new KeyValue(ring.opacityProperty(), 0, Interpolator.EASE_IN))</span>
+        );
+
+<span class="fc" id="L339">        timeline.setOnFinished(e -&gt; fx.getChildren().remove(ring));</span>
+<span class="fc" id="L340">        timeline.play();</span>
+<span class="fc" id="L341">    }</span>
+
+    /** Creates and animates randomly distributed explosion fragments.
+     * Each fragment moves away from the explosion center, rotates,
+     * and gradually fades out.
+     */
+    private void spawnShards() {
+<span class="fc" id="L348">        int count = 22;</span>
+
+<span class="fc bfc" id="L350" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L351">            double w = 5 + random.nextDouble() * 8;</span>
+<span class="fc" id="L352">            double h = 5 + random.nextDouble() * 8;</span>
+
+<span class="fc" id="L354">            Rectangle shard = new Rectangle(-w / 2, -h / 2, w, h);</span>
+<span class="fc" id="L355">            shard.setArcWidth(3);</span>
+<span class="fc" id="L356">            shard.setArcHeight(3);</span>
+<span class="fc" id="L357">            shard.setFill(SHARD_COLORS[random.nextInt(SHARD_COLORS.length)]);</span>
+
+<span class="fc" id="L359">            fx.getChildren().add(shard);</span>
+
+<span class="fc" id="L361">            double angle = 2 * Math.PI / count * i</span>
+<span class="fc" id="L362">                    + (random.nextDouble() - 0.5) * 0.5;</span>
+<span class="fc" id="L363">            double dist = 70 + random.nextDouble() * 70;</span>
+
+            // Move each fragment away from the explosion center.
+<span class="fc" id="L366">            TranslateTransition move = new TranslateTransition(</span>
+<span class="fc" id="L367">                    Duration.millis(650 + random.nextDouble() * 250), shard</span>
+            );
+
+<span class="fc" id="L370">            move.setToX(Math.cos(angle) * dist);</span>
+<span class="fc" id="L371">            move.setToY(Math.sin(angle) * dist);</span>
+<span class="fc" id="L372">            move.setInterpolator(Interpolator.EASE_OUT);</span>
+
+            // Rotate each fragment while it moves.
+<span class="fc" id="L375">            RotateTransition spin = new RotateTransition(</span>
+<span class="fc" id="L376">                    Duration.millis(900), shard</span>
+            );
+
+<span class="fc" id="L379">            spin.setByAngle((random.nextDouble() - 0.5) * 720);</span>
+
+            // Gradually fade out the fragment.
+<span class="fc" id="L382">            FadeTransition fade = new FadeTransition(</span>
+<span class="fc" id="L383">                    Duration.millis(600), shard</span>
+            );
+
+<span class="fc" id="L386">            fade.setDelay(Duration.millis(300));</span>
+<span class="fc" id="L387">            fade.setToValue(0);</span>
+
+<span class="fc" id="L389">            ParallelTransition animation = new ParallelTransition(</span>
+                    move, spin, fade
+            );
+
+<span class="fc" id="L393">            animation.setOnFinished(e -&gt; fx.getChildren().remove(shard));</span>
+<span class="fc" id="L394">            animation.play();</span>
+        }
+<span class="fc" id="L396">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

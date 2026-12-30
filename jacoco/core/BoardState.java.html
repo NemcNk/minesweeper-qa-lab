@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BoardState.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">core</a> &gt; <span class="el_source">BoardState.java</span></div><h1>BoardState.java</h1><pre class="source lang-java linenums">package core;
+
+import model.CellState;
+import model.Coord;
+
+/** Stores and manages the current state of all cells on the board.
+ * Tracks the number of opened safe cells and placed flags.
+ */
+final class BoardState {
+
+    /** Provides access to the board geometry and cell coordinates. */
+    private final BoardGeometry geometry;
+
+    /** Defines the maximum number of flags that can be placed. */
+    private final int totalBombs;
+
+    /** Stores the current state of each cell on the board. */
+    private Matrix&lt;CellState&gt; stateMap;
+
+    /** Tracks the number of opened safe cells. */
+    private int openedSafeCount;
+
+    /** Tracks the current number of placed flags. */
+    private int flaggedCount;
+
+    /** Creates a new board state and initializes all cells.
+     *
+     * @param geometry the geometry of the board
+     * @param totalBombs the total number of bombs on the board
+     */
+<span class="fc" id="L31">    BoardState(BoardGeometry geometry, int totalBombs) {</span>
+<span class="fc" id="L32">        this.geometry = geometry;</span>
+<span class="fc" id="L33">        this.totalBombs = totalBombs;</span>
+
+<span class="fc" id="L35">        start();</span>
+<span class="fc" id="L36">    }</span>
+
+    /** Resets the board to its initial state.
+     * All cells are closed, and both counters are reset to zero.
+     */
+    void start() {
+<span class="fc" id="L42">        stateMap = new Matrix&lt;&gt;(</span>
+                geometry,
+<span class="fc" id="L44">                () -&gt; CellState.CLOSED</span>
+        );
+
+<span class="fc" id="L47">        openedSafeCount = 0;</span>
+<span class="fc" id="L48">        flaggedCount = 0;</span>
+<span class="fc" id="L49">    }</span>
+
+    /** Returns the current state of the specified cell.
+     *
+     * @param coord the coordinates of the cell
+     * @return the current state of the cell.*/
+    CellState get(Coord coord) {
+<span class="fc" id="L56">        return stateMap.get(coord);</span>
+    }
+
+    /** Opens the specified cell if it is currently closed.
+     * Increments the opened safe cell counter.
+     *
+     * @param coord the coordinates of the cell to open.*/
+    void setOpened(Coord coord) {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (stateMap.get(coord) == CellState.CLOSED) {</span>
+<span class="fc" id="L65">            stateMap.set(coord, CellState.OPENED);</span>
+<span class="fc" id="L66">            openedSafeCount++;</span>
+        }
+<span class="fc" id="L68">    }</span>
+
+    /** Toggles the flag state of the specified cell.
+     * Removes an existing flag or places a new one if the flag limit
+     * has not been reached.
+     *
+     * @param coord the coordinates of the cell.*/
+    void toggleFlag(Coord coord) {
+<span class="fc bfc" id="L76" title="All 3 branches covered.">        switch (stateMap.get(coord)) {</span>
+            case FLAGGED -&gt; {
+<span class="fc" id="L78">                stateMap.set(coord, CellState.CLOSED);</span>
+<span class="fc" id="L79">                flaggedCount--;</span>
+<span class="fc" id="L80">            }</span>
+
+            case CLOSED -&gt; {
+<span class="fc bfc" id="L83" title="All 2 branches covered.">                if (flaggedCount &lt; totalBombs) {</span>
+<span class="fc" id="L84">                    stateMap.set(coord, CellState.FLAGGED);</span>
+<span class="fc" id="L85">                    flaggedCount++;</span>
+                }
+            }
+
+            default -&gt; {
+                // No action is required for cells that cannot be flagged.
+            }
+        }
+<span class="fc" id="L93">    }</span>
+
+    /** Marks the specified cell as exploded.
+     *
+     * @param coord the coordinates of the exploded cell.*/
+    void setExploded(Coord coord) {
+<span class="fc" id="L99">        stateMap.set(coord, CellState.EXPLODED);</span>
+<span class="fc" id="L100">    }</span>
+
+    /** Opens the specified bomb cell if it is currently closed.
+     *
+     * @param coord the coordinates of the bomb cell.*/
+    void openBomb(Coord coord) {
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (stateMap.get(coord) == CellState.CLOSED) {</span>
+<span class="fc" id="L107">            stateMap.set(coord, CellState.OPENED);</span>
+        }
+<span class="fc" id="L109">    }</span>
+
+    /** Marks the specified flag as incorrect.
+     * @param coord the coordinates of the incorrectly flagged cell.*/
+    void markWrongFlag(Coord coord) {
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (stateMap.get(coord) == CellState.FLAGGED) {</span>
+<span class="fc" id="L115">            stateMap.set(coord, CellState.WRONG_FLAG);</span>
+        }
+<span class="fc" id="L117">    }</span>
+
+    /** Returns the current number of placed flags.
+     * @return the number of flagged cells.*/
+    int getFlaggedCount() {
+<span class="fc" id="L122">        return flaggedCount;</span>
+    }
+
+    /** Returns the number of opened safe cells.
+     * @return the number of opened safe cells.*/
+    int getOpenedSafeCount() {
+<span class="fc" id="L128">        return openedSafeCount;</span>
+    }
+
+    /** Counts the flagged cells surrounding the specified cell.
+     * @param coord the coordinates of the center cell
+     * @return the number of flagged neighboring cells.*/
+    int getFlaggedBoxesAround(Coord coord) {
+<span class="fc" id="L135">        int count = 0;</span>
+
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (Coord around : geometry.getCoordsAround(coord)) {</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">            if (stateMap.get(around) == CellState.FLAGGED) {</span>
+<span class="fc" id="L139">                count++;</span>
+            }
+<span class="fc" id="L141">        }</span>
+
+<span class="fc" id="L143">        return count;</span>
+    }
+}
+
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

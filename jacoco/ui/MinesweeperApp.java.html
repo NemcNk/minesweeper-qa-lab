@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MinesweeperApp.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">MinesweeperApp.java</span></div><h1>MinesweeperApp.java</h1><pre class="source lang-java linenums">package ui;
+
+import java.awt.Taskbar;
+import java.awt.Toolkit;
+import java.nio.file.Path;
+import java.util.Objects;
+
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.image.Image;
+import javafx.stage.Stage;
+
+import stats.JsonStatsRepository;
+
+/**
+ * Main application class responsible for initializing and launching Minesweeper.
+ */
+<span class="fc" id="L18">public final class MinesweeperApp extends Application {</span>
+
+    /** Defines the path to the application icon resource. */
+    private static final String ICON_PATH = &quot;/images/iconModern.png&quot;;
+
+    /** Defines the path to the application stylesheet resource. */
+    private static final String CSS_PATH = &quot;/styles/application.css&quot;;
+
+    /** Defines the system property used to override the statistics file path. */
+    private static final String STATS_PATH_PROPERTY =
+            &quot;minesweeper.stats.path&quot;;
+
+    /** Initializes the application window, scene, styles, and icons.
+     *
+     * @param stage the primary application stage
+     */
+    @Override
+    public void start(Stage stage) {
+        // Load and set the application window icon.
+<span class="fc" id="L37">        stage.getIcons().add(new Image(</span>
+<span class="fc" id="L38">                Objects.requireNonNull(</span>
+<span class="fc" id="L39">                        getClass().getResourceAsStream(ICON_PATH),</span>
+                        &quot;Icon not found: &quot; + ICON_PATH
+                )
+        ));
+
+        // Initialize the application controller and statistics repository.
+<span class="fc" id="L45">        MinesweeperController controller = new MinesweeperController(</span>
+                stage,
+<span class="fc" id="L47">                new JsonStatsRepository(resolveStatsPath())</span>
+        );
+
+        // Create the main scene using the content provided by the controller.
+<span class="fc" id="L51">        Scene scene = new Scene(controller.createContent());</span>
+
+        // Load the application stylesheet.
+<span class="fc" id="L54">        scene.getStylesheets().add(</span>
+<span class="fc" id="L55">                Objects.requireNonNull(</span>
+<span class="fc" id="L56">                        getClass().getResource(CSS_PATH),</span>
+                        &quot;CSS file not found: &quot; + CSS_PATH
+<span class="fc" id="L58">                ).toExternalForm()</span>
+        );
+
+        // Configure and display the main application window.
+<span class="fc" id="L62">        stage.setTitle(&quot;Minesweeper&quot;);</span>
+<span class="fc" id="L63">        stage.setScene(scene);</span>
+<span class="fc" id="L64">        stage.setResizable(false);</span>
+<span class="fc" id="L65">        stage.show();</span>
+
+        // Set the application icon in the macOS Dock when supported.
+<span class="fc" id="L68">        setDockIcon();</span>
+<span class="fc" id="L69">    }</span>
+
+    /** Resolves the statistics file path from the system configuration.
+     *
+     * &lt;p&gt;If the system property is missing or blank, the default
+     * application statistics path is used.&lt;/p&gt;
+     *
+     * @return configured statistics path or the default application path
+     */
+    Path resolveStatsPath() {
+<span class="fc" id="L79">        String configuredPath = System.getProperty(STATS_PATH_PROPERTY);</span>
+
+<span class="fc bfc" id="L81" title="All 4 branches covered.">        if (configuredPath == null || configuredPath.isBlank()) {</span>
+<span class="fc" id="L82">            return JsonStatsRepository.defaultFile();</span>
+        }
+
+<span class="fc" id="L85">        return Path.of(configuredPath);</span>
+    }
+
+    /** Sets the application icon in the macOS Dock when supported.
+     *
+     * &lt;p&gt;The icon is updated only if the current platform supports
+     * the required taskbar functionality.&lt;/p&gt;
+     */
+    void setDockIcon() {
+        try {
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            if (Taskbar.isTaskbarSupported()) {</span>
+<span class="fc" id="L96">                Taskbar taskbar = Taskbar.getTaskbar();</span>
+
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">                if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {</span>
+                    // Retrieve the application icon resource.
+<span class="nc" id="L100">                    var url = Objects.requireNonNull(</span>
+<span class="nc" id="L101">                            getClass().getResource(ICON_PATH),</span>
+                            &quot;Icon not found: &quot; + ICON_PATH
+                    );
+
+                    // Apply the icon to the system taskbar.
+<span class="nc" id="L106">                    taskbar.setIconImage(</span>
+<span class="nc" id="L107">                            Toolkit.getDefaultToolkit().getImage(url)</span>
+                    );
+                }
+            }
+<span class="fc" id="L111">        } catch (Exception e) {</span>
+            // Ignore icon configuration errors because they do not affect gameplay.
+<span class="fc" id="L113">            e.printStackTrace();</span>
+<span class="fc" id="L114">        }</span>
+<span class="fc" id="L115">    }</span>
+}
+
+
+
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

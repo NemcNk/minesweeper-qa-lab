@@ -1,0 +1,1 @@
+{"id":"deb5496e5cbaeb4dbe4a8ca1627dfceb","fullName":"core.RandomBombPlacementTest.layoutIsShuffledNotJustFirstFreeCells","name":"Should distribute bombs randomly instead of selecting the first available cells","status":"passed","testResultsByEnv":{"default":"605980bf054c5a62f29f171a6414b345"}}

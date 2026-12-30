@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameSessionListener.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">session</a> &gt; <span class="el_source">GameSessionListener.java</span></div><h1>GameSessionListener.java</h1><pre class="source lang-java linenums">package session;
+
+/** Receives changes of a {@link GameSession}. The view implements it to
+ * redraw itself. All methods are optional and do nothing by default.
+ */
+public interface GameSessionListener {
+
+    /** A listener that ignores every change. */
+<span class="fc" id="L9">    GameSessionListener NONE = new GameSessionListener() { };</span>
+
+    /** The cells of the board changed. */
+    default void boardChanged() {
+        // no-op by default
+<span class="fc" id="L14">    }</span>
+
+    /** The number of bombs without a flag changed.
+     * @param remaining bombs minus flags.*/
+    default void minesChanged(int remaining) {
+        // no-op by default
+<span class="fc" id="L20">    }</span>
+
+    /** The displayed time changed.
+     * @param remainingSeconds seconds left until the timeout
+     */
+    default void timeChanged(int remainingSeconds) {
+        // no-op by default
+<span class="fc" id="L27">    }</span>
+
+    /** The game was paused or resumed.
+     * @param paused true if the game is now paused.*/
+    default void pauseChanged(boolean paused) {
+        // no-op by default
+<span class="fc" id="L33">    }</span>
+
+    /** The pause button became available or unavailable.
+     * @param available true if pausing is allowed now.*/
+    default void pauseAvailabilityChanged(boolean available) {
+        // no-op by default
+<span class="fc" id="L39">    }</span>
+
+    /** The game ended. Reported once per game, after the result has been
+     * stored in the statistics.
+     * @param result how the game ended.*/
+    default void finished(GameResult result) {
+        // no-op by default
+<span class="fc" id="L46">    }</span>
+
+    /** The game was restarted and everything is back to the initial state. */
+    default void restarted() {
+        // no-op by default
+<span class="fc" id="L51">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

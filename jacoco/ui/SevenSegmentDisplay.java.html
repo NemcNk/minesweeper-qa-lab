@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SevenSegmentDisplay.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">SevenSegmentDisplay.java</span></div><h1>SevenSegmentDisplay.java</h1><pre class="source lang-java linenums">package ui;
+
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.paint.Color;
+
+import java.util.Locale;
+
+/** A seven-segment LED display for showing numbers and time.
+ */
+public final class SevenSegmentDisplay extends Canvas {
+
+    /** Defines the width of a single digit in the original coordinate system. */
+    private static final int DIGIT_WIDTH = 30;
+
+    /** Defines the default display width for a three-digit counter. */
+    private static final double MINE_WIDTH = 60;
+
+    /** Defines the height of the display on the screen. */
+    private static final double DISPLAY_HEIGHT = 27;
+
+    /** Defines the original height used for drawing the segments. */
+    private static final double ORIGINAL_HEIGHT = 42;
+
+    /** Defines the horizontal scaling factor for the display. */
+    private static final double SCALE_X = 2.0 / 3.0;
+
+    /** Stores the number of digits displayed by the counter. */
+    private final int digits;
+
+    /** Indicates whether a colon separator should be displayed. */
+    private final boolean showColon;
+
+    /** Stores the vertical scaling factor used for drawing. */
+    private final double scaleY;
+
+    /** Defines the color of illuminated segments. */
+<span class="fc" id="L39">    private static final Color ON = Color.rgb(255, 0, 0);</span>
+
+    /** Defines the color of inactive segments. */
+<span class="fc" id="L42">    private static final Color OFF = Color.rgb(65, 0, 0);</span>
+
+    /** Defines which segments must be illuminated for each decimal digit.
+     * Each row represents a digit from zero to nine.
+     */
+<span class="fc" id="L47">    private static final boolean[][] SEGMENTS = {</span>
+            {true, true, true, true, true, true, false},
+            {false, true, true, false, false, false, false},
+            {true, true, false, true, true, false, true},
+            {true, true, true, true, false, false, true},
+            {false, true, true, false, false, true, true},
+            {true, false, true, true, false, true, true},
+            {true, false, true, true, true, true, true},
+            {true, true, true, false, false, false, false},
+            {true, true, true, true, true, true, true},
+            {true, true, true, true, false, true, true}
+    };
+
+    /** Stores the position and dimensions of each segment.
+     * Each row contains the horizontal position, vertical position,
+     * width, and height of the corresponding segment.
+     */
+<span class="fc" id="L64">    private static final double[][] POSITIONS = {</span>
+            {5, 2, 18, 4},
+            {23, 5, 4, 14},
+            {23, 22, 4, 14},
+            {5, 37, 18, 4},
+            {1, 22, 4, 14},
+            {1, 5, 4, 14},
+            {5, 19, 18, 4}
+    };
+
+    /** Creates a display with three digits and no colon separator.
+     */
+    public SevenSegmentDisplay() {
+<span class="fc" id="L77">        this(3, false);</span>
+<span class="fc" id="L78">    }</span>
+
+    /** Creates a seven-segment display with the specified configuration.
+     * @param digits number of digits
+     * @param showColon whether to display a colon.*/
+    public SevenSegmentDisplay(int digits, boolean showColon) {
+<span class="fc" id="L84">        super(</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                showColon</span>
+<span class="fc" id="L86">                        ? (digits * DIGIT_WIDTH + 8) * SCALE_X</span>
+<span class="fc" id="L87">                        : MINE_WIDTH,</span>
+                DISPLAY_HEIGHT
+        );
+
+        // Ensure that the display contains at least one digit.
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (digits &lt;= 0) {</span>
+<span class="fc" id="L93">            throw new IllegalArgumentException(</span>
+                    &quot;Digits must be positive&quot;
+            );
+        }
+
+<span class="fc" id="L98">        this.digits = digits;</span>
+<span class="fc" id="L99">        this.showColon = showColon;</span>
+
+        // Calculate the vertical scaling factor from the display height.
+<span class="fc" id="L102">        this.scaleY = getHeight() / ORIGINAL_HEIGHT;</span>
+
+        // Initialize the display with a zero value.
+<span class="fc" id="L105">        setValue(0);</span>
+<span class="fc" id="L106">    }</span>
+
+    /** Sets the numeric value displayed, limiting it to the supported range.
+     * @param value value to display.*/
+    public void setValue(int value) {
+
+        // Calculate the maximum value supported by the configured digit count.
+<span class="fc" id="L113">        int max = (int) Math.pow(10, digits) - 1;</span>
+
+        // Keep the value within the valid display range.
+<span class="fc" id="L116">        value = Math.max(0, Math.min(value, max));</span>
+
+        // Format the number with leading zeros when necessary.
+<span class="fc" id="L119">        String text = String.format(</span>
+                Locale.ROOT,
+                &quot;%0&quot; + digits + &quot;d&quot;,
+<span class="fc" id="L122">                value</span>
+        );
+
+<span class="fc" id="L125">        drawDisplay(text);</span>
+<span class="fc" id="L126">    }</span>
+
+    /** Sets the time displayed in minutes and seconds.
+     * @param totalSeconds total time in seconds.*/
+    public void setTime(int totalSeconds) {
+
+        // Prevent negative time values.
+<span class="fc" id="L133">        totalSeconds = Math.max(0, totalSeconds);</span>
+
+        // Convert the total time into minutes and remaining seconds.
+<span class="fc" id="L136">        int minutes = totalSeconds / 60;</span>
+<span class="fc" id="L137">        int seconds = totalSeconds % 60;</span>
+
+        // Format the time with two digits for the seconds component.
+<span class="fc" id="L140">        String timeText = String.format(</span>
+                Locale.ROOT,
+                &quot;%d%02d&quot;,
+<span class="fc" id="L143">                minutes,</span>
+<span class="fc" id="L144">                seconds</span>
+        );
+
+        // Adjust the display width to fit the formatted time.
+<span class="fc" id="L148">        setWidth(</span>
+<span class="fc" id="L149">                (timeText.length() * DIGIT_WIDTH + 8) * SCALE_X</span>
+        );
+
+<span class="fc" id="L152">        drawDisplay(timeText);</span>
+<span class="fc" id="L153">    }</span>
+
+    /** Draws a single digit using seven individual segments.
+     * @param gc graphics context
+     * @param digit digit to draw
+     * @param x horizontal position.*/
+    private void drawDigit(
+            GraphicsContext gc,
+            int digit,
+            double x
+    ) {
+        // Retrieve the activation state of each segment for the given digit.
+<span class="fc" id="L165">        boolean[] active = SEGMENTS[digit];</span>
+
+        // Draw all seven segments using their predefined positions.
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        for (int i = 0; i &lt; 7; i++) {</span>
+<span class="fc" id="L169">            double[] p = POSITIONS[i];</span>
+
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            if (active[i]) {</span>
+                // Apply the illuminated color and glow effect.
+<span class="fc" id="L173">                gc.setFill(ON);</span>
+
+<span class="fc" id="L175">                gc.setEffect(</span>
+                        new DropShadow(
+                                4,
+<span class="fc" id="L178">                                Color.rgb(255, 0, 0, 0.65)</span>
+                        )
+                );
+            } else {
+                // Use the inactive color without a glow effect.
+<span class="fc" id="L183">                gc.setEffect(null);</span>
+<span class="fc" id="L184">                gc.setFill(OFF);</span>
+            }
+
+            // Draw the current segment with rounded corners.
+<span class="fc" id="L188">            gc.fillRoundRect(</span>
+                    x + p[0],
+                    p[1],
+                    p[2],
+                    p[3],
+                    3,
+                    3
+            );
+        }
+
+        // Reset the drawing effect after rendering the digit.
+<span class="fc" id="L199">        gc.setEffect(null);</span>
+<span class="fc" id="L200">    }</span>
+
+    /** Draws the complete display using the specified text.
+     * @param text text to display.*/
+    private void drawDisplay(String text) {
+<span class="fc" id="L205">        GraphicsContext gc = getGraphicsContext2D();</span>
+
+        // Save the current graphics state before applying transformations.
+<span class="fc" id="L208">        gc.save();</span>
+
+        // Clear the canvas by filling it with a black background.
+<span class="fc" id="L211">        gc.setEffect(null);</span>
+<span class="fc" id="L212">        gc.setFill(Color.BLACK);</span>
+
+<span class="fc" id="L214">        gc.fillRect(</span>
+                0,
+                0,
+<span class="fc" id="L217">                getWidth(),</span>
+<span class="fc" id="L218">                getHeight()</span>
+        );
+
+        // Apply horizontal and vertical scaling to the drawing.
+<span class="fc" id="L222">        double scaleX = SCALE_X;</span>
+
+<span class="fc" id="L224">        gc.scale(scaleX, scaleY);</span>
+
+        // Determine the position of the colon separator when enabled.
+<span class="fc bfc" id="L227" title="All 2 branches covered.">        int colonPosition = showColon</span>
+<span class="fc" id="L228">                ? text.length() - 2</span>
+<span class="fc" id="L229">                : -1;</span>
+
+        // Draw each character at its corresponding horizontal position.
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        for (int i = 0; i &lt; text.length(); i++) {</span>
+<span class="fc" id="L233">            char character = text.charAt(i);</span>
+
+            // Skip empty positions without drawing a digit.
+<span class="pc bpc" id="L236" title="2 of 4 branches missed.">            if (character &lt; '0' || character &gt; '9') {</span>
+<span class="nc" id="L237">                continue;</span>
+            }
+
+<span class="fc" id="L240">            int digit = character - '0';</span>
+
+<span class="fc" id="L242">            double x = i * DIGIT_WIDTH;</span>
+
+            // Shift the digits after the colon to make room for the separator.
+<span class="fc bfc" id="L245" title="All 4 branches covered.">            if (showColon &amp;&amp; i &gt;= colonPosition) {</span>
+<span class="fc" id="L246">                x += 8;</span>
+            }
+
+<span class="fc" id="L249">            drawDigit(gc, digit, x);</span>
+        }
+
+        // Draw the two illuminated dots of the colon separator.
+<span class="fc bfc" id="L253" title="All 2 branches covered.">        if (showColon) {</span>
+<span class="fc" id="L254">            double x = colonPosition * DIGIT_WIDTH + 1;</span>
+
+<span class="fc" id="L256">            gc.setEffect(null);</span>
+<span class="fc" id="L257">            gc.setFill(ON);</span>
+
+<span class="fc" id="L259">            gc.fillOval(x, 12, 4, 4);</span>
+<span class="fc" id="L260">            gc.fillOval(x, 27, 4, 4);</span>
+        }
+
+        // Restore the original graphics state.
+<span class="fc" id="L264">        gc.restore();</span>
+<span class="fc" id="L265">    }</span>
+}
+
+
+
+
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,1 @@
+{"id":"14b754b93ddb301a1c78ab6541205bbf","fullName":"stats.JsonStatsRepositoryResetTest.resetIsStoredInTheFile","name":"REQ-047 AC-2, REQ-048 AC-2: Should persist reset results in the statistics file","status":"passed","testResultsByEnv":{"default":"cda5dd4717780a5728842d07b84c6059"}}

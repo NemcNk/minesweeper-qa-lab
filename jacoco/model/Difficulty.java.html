@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Difficulty.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">model</a> &gt; <span class="el_source">Difficulty.java</span></div><h1>Difficulty.java</h1><pre class="source lang-java linenums">package model;
+
+/** Represents the available difficulty levels of the Minesweeper game.
+ * Each level defines the board size, number of mines, and time limit.
+ */
+<span class="fc" id="L6">public enum Difficulty {</span>
+
+    /** Easy difficulty level with a small board and few mines. */
+<span class="fc" id="L9">    EASY(&quot;Easy&quot;, 8, 10, 10),</span>
+
+    /** Medium difficulty level with a moderately sized board. */
+<span class="fc" id="L12">    MEDIUM(&quot;Medium&quot;, 12, 20, 20),</span>
+
+    /** Hard difficulty level with a larger board and more mines. */
+<span class="fc" id="L15">    HARD(&quot;Hard&quot;, 16, 40, 40),</span>
+
+    /** Expert difficulty level with a large board and many mines. */
+<span class="fc" id="L18">    EXPERT(&quot;Expert&quot;, 20, 80, 80),</span>
+
+    /** God difficulty level with the largest board and most mines. */
+<span class="fc" id="L21">    GOD(&quot;God&quot;, 24, 150, 150);</span>
+
+    /** Display name of the difficulty level. */
+    private final String title;
+
+    /** Number of rows and columns on the game board. */
+    private final int size;
+
+    /** Number of mines on the game board. */
+    private final int mines;
+
+    /** Time limit for the game in minutes. */
+    private final int timeMinutes;
+
+    /** Creates a difficulty level with the specified parameters.
+     *
+     * @param title display name of the difficulty level
+     * @param size board width and height
+     * @param mines number of mines
+     * @param timeMinutes game time limit in minutes.*/
+<span class="fc" id="L41">    Difficulty(String title, int size, int mines, int timeMinutes) {</span>
+<span class="fc" id="L42">        this.title = title;</span>
+<span class="fc" id="L43">        this.size = size;</span>
+<span class="fc" id="L44">        this.mines = mines;</span>
+<span class="fc" id="L45">        this.timeMinutes = timeMinutes;</span>
+<span class="fc" id="L46">    }</span>
+
+    /** Returns the display name of the difficulty level.
+     * @return difficulty title.*/
+    public String getTitle() {
+<span class="fc" id="L51">        return title;</span>
+    }
+
+    /** Returns the board size.
+     * @return board width and height.*/
+    public int getSize() {
+<span class="fc" id="L57">        return size;</span>
+    }
+
+    /** Returns the number of mines.
+     * @return number of mines.*/
+    public int getMines() {
+<span class="fc" id="L63">        return mines;</span>
+    }
+
+    /** Returns the game time limit.
+     * @return time limit in minutes.*/
+    public int getTimeMinutes() {
+<span class="fc" id="L69">        return timeMinutes;</span>
+    }
+
+    /** Creates a game configuration based on this difficulty level.
+     * @return a new game configuration.*/
+    public GameConfig createConfig() {
+<span class="fc" id="L75">        return new GameConfig(size, size, mines);</span>
+    }
+}
+
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

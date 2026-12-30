@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BombMap.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">core</a> &gt; <span class="el_source">BombMap.java</span></div><h1>BombMap.java</h1><pre class="source lang-java linenums">package core;
+
+import java.util.Objects;
+import java.util.Set;
+
+import model.CellContent;
+import model.Coord;
+
+/** Stores the hidden state of the game board, including bomb positions
+ * and the number of bombs surrounding each cell.
+ * The map is generated when the player makes the first click.
+ */
+final class BombMap {
+
+    /** The geometry defining the dimensions and coordinates of the board. */
+    private final BoardGeometry geometry;
+
+    /** The total number of bombs to be placed on the board. */
+    private final int totalBombs;
+
+    /** The strategy responsible for placing bombs on the board. */
+    private final BombPlacement placement;
+
+    /** The matrix containing the generated content of each cell. */
+    private Matrix&lt;CellContent&gt; contents;
+
+    /** Creates a bomb map with the specified board geometry
+     * and bomb placement strategy.
+     *
+     * @param geometry the geometry of the game board
+     * @param totalBombs the total number of bombs
+     * @param placement the strategy used to place bombs
+     */
+    BombMap(
+            BoardGeometry geometry,
+            int totalBombs,
+            BombPlacement placement
+<span class="fc" id="L38">    ) {</span>
+<span class="fc" id="L39">        this.geometry = geometry;</span>
+<span class="fc" id="L40">        this.totalBombs = totalBombs;</span>
+<span class="fc" id="L41">        this.placement = placement;</span>
+<span class="fc" id="L42">    }</span>
+
+    /** Generates the bomb map while ensuring that the specified coordinate
+     * does not contain a bomb.
+     *
+     * @param safeCoord the coordinate that must remain free of bombs
+     * @throws IllegalStateException if the placement strategy returns an
+     *                               incorrect number of bombs
+     * @throws IndexOutOfBoundsException if a bomb is placed outside the board
+     */
+    void start(Coord safeCoord) {
+<span class="fc" id="L53">        Set&lt;Coord&gt; bombs = Objects.requireNonNull(</span>
+<span class="fc" id="L54">                placement.place(geometry, totalBombs, safeCoord)</span>
+        );
+
+        // Ensure that the placement strategy returns the expected number of bombs.
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (bombs.size() != totalBombs) {</span>
+<span class="fc" id="L59">            throw new IllegalStateException(</span>
+<span class="fc" id="L60">                    &quot;Placement returned &quot; + bombs.size()</span>
+                            + &quot; bombs, expected &quot; + totalBombs
+            );
+        }
+
+        // Initialize the board with empty cells containing zero neighboring bombs.
+<span class="fc" id="L66">        Matrix&lt;CellContent&gt; result = new Matrix&lt;&gt;(</span>
+                geometry,
+<span class="fc" id="L68">                () -&gt; CellContent.ZERO</span>
+        );
+
+        // Place bombs at the coordinates returned by the placement strategy.
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (Coord coord : bombs) {</span>
+<span class="fc" id="L73">            result.set(coord, CellContent.BOMB);</span>
+<span class="fc" id="L74">        }</span>
+
+        // Update the neighboring cells to reflect the number of surrounding bombs.
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        for (Coord coord : bombs) {</span>
+<span class="fc" id="L78">            incrementNumbersAround(result, coord);</span>
+<span class="fc" id="L79">        }</span>
+
+        // Assign the completed map only after all initialization steps succeed.
+<span class="fc" id="L82">        contents = result;</span>
+<span class="fc" id="L83">    }</span>
+
+    /** Clears the generated bomb map.
+     * A new map will be generated when the player makes the next first click.
+     */
+    void reset() {
+<span class="fc" id="L89">        contents = null;</span>
+<span class="fc" id="L90">    }</span>
+
+    /** Checks whether the bomb map has already been generated.
+     *
+     * @return true if the map has been generated, otherwise false
+     */
+    boolean isGenerated() {
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        return contents != null;</span>
+    }
+
+    /** Returns the content of the specified cell.
+     *
+     * @param coord the coordinate of the cell
+     * @return the content of the specified cell
+     * @throws IllegalStateException if the map has not been generated
+     */
+    CellContent get(Coord coord) {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (contents == null) {</span>
+<span class="fc" id="L108">            throw new IllegalStateException(</span>
+                    &quot;Bomb map has not been generated&quot;
+            );
+        }
+
+<span class="fc" id="L113">        return contents.get(coord);</span>
+    }
+
+    /** Returns the configured total number of bombs.
+     * @return the total number of bombs.*/
+    int getTotalBombs() {
+<span class="fc" id="L119">        return totalBombs;</span>
+    }
+
+    /** Increments the bomb counters of all neighboring cells.
+     * @param matrix the matrix containing the current cell contents
+     * @param bomb the coordinate of the bomb.*/
+    private void incrementNumbersAround(
+            Matrix&lt;CellContent&gt; matrix,
+            Coord bomb
+    ) {
+        // Iterate over all neighboring coordinates of the specified bomb.
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        for (Coord around : geometry.getCoordsAround(bomb)) {</span>
+<span class="fc" id="L131">            CellContent content = matrix.get(around);</span>
+
+            // Increment numbered cells without modifying cells containing bombs.
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            if (content.isNumber()) {</span>
+<span class="fc" id="L135">                matrix.set(around, content.getNextNumber());</span>
+            }
+<span class="fc" id="L137">        }</span>
+<span class="fc" id="L138">    }</span>
+}
+
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

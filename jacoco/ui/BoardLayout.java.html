@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BoardLayout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">BoardLayout.java</span></div><h1>BoardLayout.java</h1><pre class="source lang-java linenums">package ui;
+
+import model.Difficulty;
+
+/** Visual settings for each difficulty level are a UI concern
+ * and therefore do not belong in the {@link Difficulty} domain model.
+ */
+final class BoardLayout {
+
+    private BoardLayout() {
+    }
+
+    static int cellSize(Difficulty difficulty) {
+<span class="fc bfc" id="L14" title="All 5 branches covered.">        return switch (difficulty) {</span>
+<span class="fc" id="L15">            case EASY -&gt; 36;</span>
+<span class="fc" id="L16">            case MEDIUM -&gt; 30;</span>
+<span class="fc" id="L17">            case HARD -&gt; 25;</span>
+<span class="fc" id="L18">            case EXPERT -&gt; 21;</span>
+<span class="fc" id="L19">            case GOD -&gt; 18;</span>
+        };
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

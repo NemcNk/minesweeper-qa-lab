@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Matrix.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">core</a> &gt; <span class="el_source">Matrix.java</span></div><h1>Matrix.java</h1><pre class="source lang-java linenums">package core;
+
+import java.util.Objects;
+import java.util.function.Supplier;
+
+import model.Coord;
+
+/** Represents a generic two-dimensional matrix based on board geometry.
+ *
+ * @param &lt;T&gt; the type of elements stored in the matrix.*/
+public final class Matrix&lt;T&gt; {
+
+    /** Defines the dimensions and valid coordinates of the matrix. */
+    private final BoardGeometry geometry;
+
+    /** Stores matrix elements using their X and Y coordinates. */
+    private final Object[][] matrix;
+
+    /** Creates a matrix and initializes all valid cells with default values.
+     *
+     * @param geometry the geometry defining the matrix dimensions
+     * @param defaultValue the supplier providing initial values for cells
+     * @throws NullPointerException if geometry, defaultValue,
+     *                              or a supplied value is null
+     */
+    public Matrix(
+            BoardGeometry geometry,
+            Supplier&lt;T&gt; defaultValue
+<span class="fc" id="L29">    ) {</span>
+<span class="fc" id="L30">        this.geometry = Objects.requireNonNull(geometry);</span>
+<span class="fc" id="L31">        Objects.requireNonNull(defaultValue);</span>
+
+        // Allocate the matrix using the dimensions defined by the geometry.
+<span class="fc" id="L34">        matrix = new Object[</span>
+<span class="fc" id="L35">                geometry.getColumns()</span>
+                ][
+<span class="fc" id="L37">                geometry.getRows()</span>
+                ];
+
+        // Initialize every valid coordinate with a default value.
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (Coord coord : geometry.getAllCoords()) {</span>
+<span class="fc" id="L42">            matrix[coord.getX()][coord.getY()] =</span>
+<span class="fc" id="L43">                    Objects.requireNonNull(defaultValue.get());</span>
+<span class="fc" id="L44">        }</span>
+<span class="fc" id="L45">    }</span>
+
+    /** Returns the value stored at the specified coordinate.
+     *
+     * @param coord the coordinate of the requested cell
+     * @return the value stored at the specified coordinate
+     * @throws NullPointerException if the coordinate is null
+     * @throws IndexOutOfBoundsException if the coordinate is outside the board
+     */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public T get(Coord coord) {
+<span class="fc" id="L56">        checkCoordinate(coord);</span>
+
+<span class="fc" id="L58">        return (T) matrix[coord.getX()][coord.getY()];</span>
+    }
+
+    /** Updates the value stored at the specified coordinate.
+     *
+     * @param coord the coordinate of the cell to update
+     * @param value the new value to store
+     * @throws NullPointerException if the coordinate or value is null
+     * @throws IndexOutOfBoundsException if the coordinate is outside the board
+     */
+    public void set(Coord coord, T value) {
+<span class="fc" id="L69">        checkCoordinate(coord);</span>
+
+<span class="fc" id="L71">        matrix[coord.getX()][coord.getY()] =</span>
+<span class="fc" id="L72">                Objects.requireNonNull(value);</span>
+<span class="fc" id="L73">    }</span>
+
+    /** Validates whether the specified coordinate belongs to the board.
+     *
+     * @param coord the coordinate to validate
+     * @throws NullPointerException if the coordinate is null
+     * @throws IndexOutOfBoundsException if the coordinate is outside the board
+     */
+    private void checkCoordinate(Coord coord) {
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (!geometry.inRange(coord)) {</span>
+<span class="fc" id="L83">            throw new IndexOutOfBoundsException(</span>
+                    &quot;Coordinate outside board&quot;
+            );
+        }
+<span class="fc" id="L87">    }</span>
+}
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

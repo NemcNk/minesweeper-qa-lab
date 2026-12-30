@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UiIds.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">UiIds.java</span></div><h1>UiIds.java</h1><pre class="source lang-java linenums">package ui;
+
+import model.Difficulty;
+
+import java.util.Locale;
+
+/** Centralized collection of user interface node identifiers.
+ *
+ * &lt;p&gt;UI tests use these identifiers to locate interface elements
+ * (for example, {@code lookup(&quot;#&quot; + UiIds.PAUSE_BUTTON)}).
+ * Therefore, all identifiers are part of the testing contract.
+ * Renaming an identifier may cause existing tests to fail.&lt;/p&gt;
+ *
+ * &lt;p&gt;Each identifier must be unique within a scene. The main menu,
+ * game screen, and statistics screen are displayed separately,
+ * so different screens may reuse identifiers when necessary.&lt;/p&gt;
+ */
+public final class UiIds {
+
+    /** Identifiers used by the main menu. */
+    public static final String MENU_TITLE = &quot;menu-title&quot;;
+
+    /** Identifies the button used to start a new game. */
+    public static final String PLAY_BUTTON = &quot;play-button&quot;;
+
+    /** Identifies the button used to open the statistics screen. */
+    public static final String STATISTICS_BUTTON = &quot;statistics-button&quot;;
+
+    /** Identifies the main game screen container. */
+    public static final String GAME_SCREEN = &quot;game-screen&quot;;
+
+    /** Identifies the Minesweeper game board. */
+    public static final String BOARD = &quot;board&quot;;
+
+    /** Identifies the display showing the remaining mine count. */
+    public static final String MINES_DISPLAY = &quot;mines-display&quot;;
+
+    /** Identifies the display showing the elapsed game time. */
+    public static final String TIME_DISPLAY = &quot;time-display&quot;;
+
+    /** Identifies the button displaying the current game face icon. */
+    public static final String FACE_BUTTON = &quot;face-button&quot;;
+
+    /** Identifies the button used to pause the game. */
+    public static final String PAUSE_BUTTON = &quot;pause-button&quot;;
+
+    /** Identifies the button used to return to the main menu. */
+    public static final String BACK_BUTTON = &quot;back-button&quot;;
+
+    /** Identifies the overlay displayed when the game is paused. */
+    public static final String PAUSE_OVERLAY = &quot;pause-overlay&quot;;
+
+    /** Identifies the overlay displaying the game result. */
+    public static final String RESULT_OVERLAY = &quot;result-overlay&quot;;
+
+    /** Identifies the main victory or defeat message. */
+    public static final String RESULT_TITLE = &quot;result-title&quot;;
+
+    /** Identifies the additional game result message. */
+    public static final String RESULT_SUBTITLE = &quot;result-subtitle&quot;;
+
+    /** Identifies the label displaying the completed game time. */
+    public static final String RESULT_TIME = &quot;result-time&quot;;
+
+    /** Identifies the primary action button on the result screen. */
+    public static final String RESULT_PRIMARY_BUTTON = &quot;result-primary-button&quot;;
+
+    /** Identifies the button used to return to the main menu from the result screen. */
+    public static final String RESULT_MENU_BUTTON = &quot;result-menu-button&quot;;
+
+    /** Identifies the statistics screen container. */
+    public static final String STATISTICS_VIEW = &quot;statistics-view&quot;;
+
+    /** Identifies the button used to return from statistics to the main menu. */
+    public static final String STATISTICS_BACK_BUTTON = &quot;statistics-back-button&quot;;
+
+    /** Identifies the button used to reset all game statistics. */
+    public static final String STATISTICS_RESET_BUTTON = &quot;statistics-reset-button&quot;;
+
+    /** Prevents instantiation of this utility class.*/
+    private UiIds() {
+    }
+
+    /** Returns the identifier of a board cell.
+     *
+     * &lt;p&gt;For example, the cell at column 3 and row 4 has the identifier
+     * {@code cell-3-4}.&lt;/p&gt;
+     *
+     * @param x column index, starting from 0
+     * @param y row index, starting from 0
+     * @return unique identifier of the specified board cell
+     */
+    public static String cell(int x, int y)
+    {
+<span class="fc" id="L95">        return &quot;cell-&quot; + x + &quot;-&quot; + y;</span>
+    }
+
+    /** Returns the identifier of a difficulty selection button.
+     *
+     * &lt;p&gt;For example, the Easy difficulty button has the identifier
+     * {@code difficulty-easy}.&lt;/p&gt;
+     *
+     * @param difficulty selected game difficulty
+     * @return identifier of the corresponding difficulty button
+     */
+    public static String difficultyButton(Difficulty difficulty)
+    {
+<span class="fc" id="L108">        return &quot;difficulty-&quot; + name(difficulty);</span>
+    }
+
+    /** Returns the identifier of the wins value for a difficulty level.
+
+     * &lt;p&gt;For example, the Easy difficulty wins value has the identifier
+     * {@code stats-easy-wins}.&lt;/p&gt;
+     *
+     * @param difficulty game difficulty
+     * @return identifier of the wins value.*/
+    public static String statsWins(Difficulty difficulty)
+    {
+<span class="fc" id="L120">        return &quot;stats-&quot; + name(difficulty) + &quot;-wins&quot;;</span>
+    }
+
+    /** Returns the identifier of the losses value for a difficulty level.
+     *
+     * &lt;p&gt;For example, the Easy difficulty losses value has the identifier
+     * {@code stats-easy-losses}.&lt;/p&gt;
+     *
+     * @param difficulty game difficulty
+     * @return identifier of the losses value.*/
+    public static String statsLosses(Difficulty difficulty)
+    {
+<span class="fc" id="L132">        return &quot;stats-&quot; + name(difficulty) + &quot;-losses&quot;;</span>
+    }
+
+    /** Returns the identifier of the best time value for a difficulty level.
+     *
+     * &lt;p&gt;For example, the Easy difficulty best time value has the identifier
+     * {@code stats-easy-best}.&lt;/p&gt;
+     *
+     * @param difficulty game difficulty
+     * @return identifier of the best time value.*/
+    public static String statsBestTime(Difficulty difficulty)
+    {
+<span class="fc" id="L144">        return &quot;stats-&quot; + name(difficulty) + &quot;-best&quot;;</span>
+    }
+
+    /** Converts a difficulty name to lowercase using a locale-independent
+     * transformation.
+     *
+     * @param difficulty game difficulty
+     * @return lowercase difficulty name.*/
+    private static String name(Difficulty difficulty)
+    {
+<span class="fc" id="L154">        return difficulty.name().toLowerCase(Locale.ROOT);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

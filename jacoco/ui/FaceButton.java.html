@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FaceButton.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">FaceButton.java</span></div><h1>FaceButton.java</h1><pre class="source lang-java linenums">package ui;
+
+import javafx.animation.Interpolator;
+import javafx.animation.ScaleTransition;
+import javafx.scene.Cursor;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.MouseButton;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.RadialGradient;
+import javafx.scene.paint.Stop;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
+import javafx.util.Duration;
+
+/** A restart button that displays an animated smiley face
+ * representing the current game state.*/
+public final class FaceButton extends Canvas {
+
+    /**
+     * Defines the possible facial expressions based on the game result.
+     */
+<span class="fc" id="L24">    public enum Face {</span>
+
+        /** The game is currently in progress. */
+<span class="fc" id="L27">        PLAYING,</span>
+
+        /** The game has been lost. */
+<span class="fc" id="L30">        LOST,</span>
+
+        /** The game has been won. */
+<span class="fc" id="L33">        WON</span>
+    }
+
+    /** The width and height of the button in pixels. */
+    private static final int SIZE = 42;
+
+    /** The primary color used for drawing facial features. */
+<span class="fc" id="L40">    private static final Color INK = Color.web(&quot;#4A2F12&quot;);</span>
+
+    /** The radial gradient used to fill the smiley face. */
+<span class="fc" id="L43">    private static final RadialGradient HEAD = new RadialGradient(</span>
+            0, 0,
+            0.5, 0.32, 0.65,
+            true, CycleMethod.NO_CYCLE,
+<span class="fc" id="L47">            new Stop(0.0, Color.web(&quot;#FFEE9A&quot;)),</span>
+<span class="fc" id="L48">            new Stop(0.55, Color.web(&quot;#FFCB3D&quot;)),</span>
+<span class="fc" id="L49">            new Stop(1.0, Color.web(&quot;#F2A01E&quot;))</span>
+    );
+
+    /** The current facial expression displayed by the button. */
+<span class="fc" id="L53">    private Face face = Face.PLAYING;</span>
+
+    /** Creates a new restart button and initializes its mouse event handlers.
+     * @param restartAction the action to execute when the button is clicked
+     */
+    public FaceButton(Runnable restartAction) {
+<span class="fc" id="L59">        super(SIZE, SIZE);</span>
+
+<span class="fc" id="L61">        setCursor(Cursor.HAND);</span>
+
+<span class="fc" id="L63">        setOnMousePressed(event -&gt; {</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">            if (event.getButton() == MouseButton.PRIMARY) {</span>
+<span class="fc" id="L65">                setScaleX(0.92);</span>
+<span class="fc" id="L66">                setScaleY(0.92);</span>
+            }
+<span class="fc" id="L68">        });</span>
+
+<span class="fc" id="L70">        setOnMouseReleased(event -&gt; {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (event.getButton() == MouseButton.PRIMARY) {</span>
+<span class="fc" id="L72">                setScaleX(1);</span>
+<span class="fc" id="L73">                setScaleY(1);</span>
+            }
+<span class="fc" id="L75">        });</span>
+
+<span class="fc" id="L77">        setOnMouseClicked(event -&gt; {</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            if (event.getButton() == MouseButton.PRIMARY) {</span>
+<span class="fc" id="L79">                restartAction.run();</span>
+            }
+<span class="fc" id="L81">        });</span>
+<span class="fc" id="L82">        draw();</span>
+<span class="fc" id="L83">    }</span>
+
+    /** Updates the facial expression and plays an animation
+     * when the game reaches a final state.
+     * @param newFace the new facial expression to display.*/
+    public void setFace(Face newFace) {
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (newFace == face) {</span>
+<span class="fc" id="L90">            return;</span>
+        }
+
+<span class="fc" id="L93">        face = newFace;</span>
+<span class="fc" id="L94">        draw();</span>
+
+<span class="fc bfc" id="L96" title="All 4 branches covered.">        if (newFace == Face.WON || newFace == Face.LOST) {</span>
+<span class="fc" id="L97">            pop();</span>
+        }
+<span class="fc" id="L99">    }</span>
+
+    /** Plays a short scaling animation to emphasize the game result.
+     */
+    private void pop() {
+<span class="fc" id="L104">        ScaleTransition transition =</span>
+<span class="fc" id="L105">                new ScaleTransition(Duration.millis(140), this);</span>
+
+<span class="fc" id="L107">        transition.setFromX(0.8);</span>
+<span class="fc" id="L108">        transition.setFromY(0.8);</span>
+<span class="fc" id="L109">        transition.setToX(1);</span>
+<span class="fc" id="L110">        transition.setToY(1);</span>
+<span class="fc" id="L111">        transition.setInterpolator(Interpolator.EASE_OUT);</span>
+<span class="fc" id="L112">        transition.play();</span>
+<span class="fc" id="L113">    }</span>
+
+    /** Clears and redraws the entire button according to the current game state.
+     */
+    private void draw() {
+<span class="fc" id="L118">        GraphicsContext gc = getGraphicsContext2D();</span>
+
+<span class="fc" id="L120">        gc.clearRect(0, 0, getWidth(), getHeight());</span>
+
+<span class="fc" id="L122">        gc.save();</span>
+<span class="fc" id="L123">        gc.scale(getWidth() / 100.0, getHeight() / 100.0);</span>
+
+<span class="fc" id="L125">        gc.setLineCap(StrokeLineCap.ROUND);</span>
+<span class="fc" id="L126">        gc.setLineJoin(StrokeLineJoin.ROUND);</span>
+
+<span class="fc" id="L128">        drawHead(gc);</span>
+
+<span class="pc bpc" id="L130" title="1 of 4 branches missed.">        switch (face) {</span>
+<span class="fc" id="L131">            case PLAYING -&gt; drawPlaying(gc);</span>
+<span class="fc" id="L132">            case LOST -&gt; drawLost(gc);</span>
+<span class="fc" id="L133">            case WON -&gt; drawWon(gc);</span>
+<span class="nc" id="L134">            default -&gt; throw new IllegalStateException(</span>
+                    &quot;Unknown face state: &quot; + face
+            );
+        }
+
+<span class="fc" id="L139">        gc.restore();</span>
+<span class="fc" id="L140">    }</span>
+
+    /**
+     * Draws the circular head with a gradient fill, outline,
+     * and a subtle highlight.
+     *
+     * @param gc the graphics context used for drawing
+     */
+    private void drawHead(GraphicsContext gc) {
+<span class="fc" id="L149">        gc.setFill(HEAD);</span>
+<span class="fc" id="L150">        gc.fillOval(4, 4, 92, 92);</span>
+
+<span class="fc" id="L152">        gc.setStroke(Color.web(&quot;#D98A0B&quot;));</span>
+<span class="fc" id="L153">        gc.setLineWidth(2);</span>
+<span class="fc" id="L154">        gc.strokeOval(5, 5, 90, 90);</span>
+
+<span class="fc" id="L156">        gc.setFill(Color.color(1, 1, 1, 0.28));</span>
+<span class="fc" id="L157">        gc.fillOval(22, 8, 56, 26);</span>
+<span class="fc" id="L158">    }</span>
+
+    /** Draws a smiling facial expression representing an active game.
+     * @param gc the graphics context used for drawing.*/
+    private void drawPlaying(GraphicsContext gc) {
+<span class="fc" id="L163">        eye(gc, 35, 41, 4.5, 6.5);</span>
+<span class="fc" id="L164">        eye(gc, 65, 41, 4.5, 6.5);</span>
+
+<span class="fc" id="L166">        gc.setStroke(INK);</span>
+<span class="fc" id="L167">        gc.setLineWidth(5);</span>
+
+<span class="fc" id="L169">        gc.beginPath();</span>
+<span class="fc" id="L170">        gc.moveTo(32, 63);</span>
+<span class="fc" id="L171">        gc.quadraticCurveTo(50, 76, 68, 63);</span>
+<span class="fc" id="L172">        gc.stroke();</span>
+<span class="fc" id="L173">    }</span>
+
+    /** Draws a sad facial expression representing a lost game.
+     * @param gc the graphics context used for drawing.*/
+    private void drawLost(GraphicsContext gc) {
+<span class="fc" id="L178">        brows(gc);</span>
+
+<span class="fc" id="L180">        gc.setStroke(INK);</span>
+<span class="fc" id="L181">        gc.setLineWidth(4.5);</span>
+
+<span class="fc" id="L183">        cross(gc, 35, 43, 7);</span>
+<span class="fc" id="L184">        cross(gc, 65, 43, 7);</span>
+
+<span class="fc" id="L186">        openMouth(gc);</span>
+<span class="fc" id="L187">    }</span>
+
+    /** Draws the eyebrows used in the losing facial expression.
+     * @param gc the graphics context used for drawing.*/
+    private static void brows(GraphicsContext gc) {
+<span class="fc" id="L192">        gc.setStroke(INK);</span>
+<span class="fc" id="L193">        gc.setLineWidth(4);</span>
+
+<span class="fc" id="L195">        gc.beginPath();</span>
+<span class="fc" id="L196">        gc.moveTo(25, 28);</span>
+<span class="fc" id="L197">        gc.quadraticCurveTo(33, 19, 42, 25);</span>
+<span class="fc" id="L198">        gc.stroke();</span>
+
+<span class="fc" id="L200">        gc.beginPath();</span>
+<span class="fc" id="L201">        gc.moveTo(58, 25);</span>
+<span class="fc" id="L202">        gc.quadraticCurveTo(67, 19, 75, 28);</span>
+<span class="fc" id="L203">        gc.stroke();</span>
+<span class="fc" id="L204">    }</span>
+
+    /** Draws an open oval-shaped mouth representing sadness.
+     * @param gc the graphics context used for drawing.*/
+    private static void openMouth(GraphicsContext gc) {
+<span class="fc" id="L209">        gc.setFill(INK);</span>
+<span class="fc" id="L210">        gc.fillOval(42, 60, 16, 24);</span>
+<span class="fc" id="L211">    }</span>
+
+    /** Draws a happy facial expression with star-shaped eyes
+     * and a smiling mouth representing a won game.
+     * @param gc the graphics context used for drawing.*/
+    private void drawWon(GraphicsContext gc) {
+<span class="fc" id="L217">        star(gc, 34, 40, 14, 6);</span>
+<span class="fc" id="L218">        star(gc, 66, 40, 14, 6);</span>
+
+<span class="fc" id="L220">        gc.beginPath();</span>
+<span class="fc" id="L221">        gc.moveTo(26, 58);</span>
+<span class="fc" id="L222">        gc.lineTo(74, 58);</span>
+<span class="fc" id="L223">        gc.quadraticCurveTo(74, 86, 50, 86);</span>
+<span class="fc" id="L224">        gc.quadraticCurveTo(26, 86, 26, 58);</span>
+<span class="fc" id="L225">        gc.closePath();</span>
+
+<span class="fc" id="L227">        gc.setFill(INK);</span>
+<span class="fc" id="L228">        gc.fill();</span>
+
+<span class="fc" id="L230">        gc.save();</span>
+<span class="fc" id="L231">        gc.clip();</span>
+
+<span class="fc" id="L233">        gc.setFill(Color.WHITE);</span>
+<span class="fc" id="L234">        gc.fillPolygon(</span>
+                new double[]{26, 74, 72, 28},
+                new double[]{58, 58, 66, 66},
+                4
+        );
+
+<span class="fc" id="L240">        gc.setFill(Color.web(&quot;#FF6B7A&quot;));</span>
+<span class="fc" id="L241">        gc.fillOval(37, 76, 26, 16);</span>
+
+<span class="fc" id="L243">        gc.restore();</span>
+<span class="fc" id="L244">    }</span>
+
+    /** Draws an oval-shaped eye at the specified coordinates.
+     *
+     * @param gc the graphics context used for drawing
+     * @param cx the horizontal coordinate of the eye center
+     * @param cy the vertical coordinate of the eye center
+     * @param rx the horizontal radius of the eye
+     * @param ry the vertical radius of the eye.*/
+    private static void eye(
+            GraphicsContext gc,
+            double cx,
+            double cy,
+            double rx,
+            double ry
+    ) {
+<span class="fc" id="L260">        gc.setFill(INK);</span>
+<span class="fc" id="L261">        gc.fillOval(cx - rx, cy - ry, rx * 2, ry * 2);</span>
+<span class="fc" id="L262">    }</span>
+
+    /** Draws a cross-shaped eye centered at the specified coordinates.
+     *
+     * @param gc the graphics context used for drawing
+     * @param cx the horizontal coordinate of the cross center
+     * @param cy the vertical coordinate of the cross center
+     * @param r the length of each half of the cross.*/
+    private static void cross(
+            GraphicsContext gc,
+            double cx,
+            double cy,
+            double r
+    ) {
+<span class="fc" id="L276">        gc.beginPath();</span>
+<span class="fc" id="L277">        gc.moveTo(cx - r, cy - r);</span>
+<span class="fc" id="L278">        gc.lineTo(cx + r, cy + r);</span>
+<span class="fc" id="L279">        gc.moveTo(cx + r, cy - r);</span>
+<span class="fc" id="L280">        gc.lineTo(cx - r, cy + r);</span>
+<span class="fc" id="L281">        gc.stroke();</span>
+<span class="fc" id="L282">    }</span>
+
+    /** Draws a five-pointed star using alternating outer and inner vertices.
+     *
+     * @param gc the graphics context used for drawing
+     * @param cx the horizontal coordinate of the star center
+     * @param cy the vertical coordinate of the star center
+     * @param outer the radius of the outer vertices
+     * @param inner the radius of the inner vertices.*/
+    private static void star(
+            GraphicsContext gc,
+            double cx,
+            double cy,
+            double outer,
+            double inner
+    ) {
+<span class="fc" id="L298">        double[] xs = new double[10];</span>
+<span class="fc" id="L299">        double[] ys = new double[10];</span>
+
+<span class="fc bfc" id="L301" title="All 2 branches covered.">        for (int i = 0; i &lt; 10; i++) {</span>
+<span class="fc" id="L302">            double angle = -Math.PI / 2 + i * Math.PI / 5;</span>
+<span class="fc bfc" id="L303" title="All 2 branches covered.">            double radius = (i % 2 == 0) ? outer : inner;</span>
+
+<span class="fc" id="L305">            xs[i] = cx + radius * Math.cos(angle);</span>
+<span class="fc" id="L306">            ys[i] = cy + radius * Math.sin(angle);</span>
+        }
+
+<span class="fc" id="L309">        gc.setFill(Color.web(&quot;#FF8F00&quot;));</span>
+<span class="fc" id="L310">        gc.fillPolygon(xs, ys, 10);</span>
+
+<span class="fc" id="L312">        gc.setStroke(Color.web(&quot;#B85C00&quot;));</span>
+<span class="fc" id="L313">        gc.setLineWidth(2);</span>
+<span class="fc" id="L314">        gc.strokePolygon(xs, ys, 10);</span>
+<span class="fc" id="L315">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

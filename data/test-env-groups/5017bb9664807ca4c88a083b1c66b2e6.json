@@ -1,0 +1,1 @@
+{"id":"5017bb9664807ca4c88a083b1c66b2e6","fullName":"session.GameSessionTest.restartNotifiesPauseAvailabilityChanged","name":"Should notify that pause is unavailable after restart","status":"passed","testResultsByEnv":{"default":"51af367fdd2cafb859868ddb0c1a673b"}}

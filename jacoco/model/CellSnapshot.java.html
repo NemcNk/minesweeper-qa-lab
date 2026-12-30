@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CellSnapshot.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">model</a> &gt; <span class="el_source">CellSnapshot.java</span></div><h1>CellSnapshot.java</h1><pre class="source lang-java linenums">package model;
+
+/** Represents an immutable snapshot of a cell at a specific point in time.
+ * The snapshot stores the cell content and state and can be compared
+ * with other snapshots.*/
+public final class CellSnapshot {
+
+    /** The content stored in this snapshot.*/
+    private final CellContent content;
+
+    /** The state of the cell stored in this snapshot.*/
+    private final CellState state;
+
+    /** Creates a snapshot of a cell with the specified content and state.
+     *
+     * @param content the content of the cell
+     * @param state the current state of the cell
+     * @throws IllegalArgumentException if content or state is null
+     */
+    public CellSnapshot(
+            CellContent content,
+            CellState state
+<span class="fc" id="L23">    ) {</span>
+<span class="fc bfc" id="L24" title="All 4 branches covered.">        if (content == null || state == null) {</span>
+<span class="fc" id="L25">            throw new IllegalArgumentException(</span>
+                    &quot;Cell data cannot be null&quot;
+            );
+        }
+
+<span class="fc" id="L30">        this.content = content;</span>
+<span class="fc" id="L31">        this.state = state;</span>
+<span class="fc" id="L32">    }</span>
+
+    /** Returns the content stored in this snapshot.
+     *
+     * @return the cell content.*/
+    public CellContent getContent() {
+<span class="fc" id="L38">        return content;</span>
+    }
+
+    /** Returns the state stored in this snapshot.
+     *
+     * @return the cell state.*/
+    public CellState getState() {
+<span class="fc" id="L45">        return state;</span>
+    }
+
+    /** Compares this snapshot with the specified object.
+     * Two snapshots are considered equal if they contain
+     * the same cell content and state.
+     *
+     * @param object the object to compare with this snapshot
+     * @return true if the specified object is an equal snapshot,
+     *         false otherwise.*/
+    @Override
+    public boolean equals(Object object) {
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (this == object) {</span>
+<span class="fc" id="L58">            return true;</span>
+        }
+
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (!(object instanceof CellSnapshot cell)) {</span>
+<span class="fc" id="L62">            return false;</span>
+        }
+
+<span class="fc bfc" id="L65" title="All 4 branches covered.">        return content == cell.content</span>
+                &amp;&amp; state == cell.state;
+    }
+
+    /** Calculates the hash code using the cell content and state.
+     *
+     * @return the hash code of this snapshot.*/
+    @Override
+    public int hashCode() {
+<span class="fc" id="L74">        return java.util.Objects.hash(content, state);</span>
+    }
+}
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

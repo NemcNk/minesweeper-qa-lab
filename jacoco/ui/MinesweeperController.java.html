@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MinesweeperController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">MinesweeperController.java</span></div><h1>MinesweeperController.java</h1><pre class="source lang-java linenums">package ui;
+
+import java.util.Objects;
+
+import javafx.application.Platform;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
+
+import model.Difficulty;
+import session.GameSession;
+import session.RandomGameFactory;
+import stats.StatsRepository;
+
+/** Controls navigation between the main menu, game screen,
+ * and statistics screen.*/
+public final class MinesweeperController {
+
+    /** Root container used to display application screens. */
+<span class="fc" id="L20">    private final StackPane root = new StackPane();</span>
+
+    /** Main application window. */
+    private final Stage stage;
+
+    /** Repository used to access game statistics. */
+    private final StatsRepository stats;
+
+    /** Source of the screen area the window must fit into. */
+    private final ScreenArea screen;
+
+    /** Creates a controller that sizes windows to the primary screen.
+     * @param stage the main application window
+     * @param stats the repository for game statistics.*/
+    public MinesweeperController(Stage stage, StatsRepository stats) {
+<span class="fc" id="L35">        this(stage, stats, new FxScreenArea());</span>
+<span class="fc" id="L36">    }</span>
+
+    /** Creates a controller for the Minesweeper application.
+     * @param stage the main application window
+     * @param stats the repository for game statistics
+     * @param screen the source of the usable screen area.*/
+    public MinesweeperController(
+            Stage stage,
+            StatsRepository stats,
+            ScreenArea screen
+<span class="fc" id="L46">    ) {</span>
+<span class="fc" id="L47">        this.stage = Objects.requireNonNull(stage);</span>
+<span class="fc" id="L48">        this.stats = Objects.requireNonNull(stats);</span>
+<span class="fc" id="L49">        this.screen = Objects.requireNonNull(screen);</span>
+<span class="fc" id="L50">    }</span>
+
+    /** Creates and returns the main application content.
+     * @return the root container.*/
+    public StackPane createContent() {
+<span class="fc" id="L55">        showMenu();</span>
+
+<span class="fc" id="L57">        return root;</span>
+    }
+
+    /** Returns the root container used to display application screens.
+     *
+     * @return the root container.
+     */
+    StackPane getRoot() {
+<span class="fc" id="L65">        return root;</span>
+    }
+
+    /** Displays the main menu.*/
+    private void showMenu() {
+<span class="fc" id="L70">        MainMenuView menu = new MainMenuView(</span>
+                this::startGame,
+                this::showStatistics
+        );
+
+<span class="fc" id="L75">        root.getChildren().setAll(menu);</span>
+
+<span class="fc" id="L77">        resizeWindow(420, 850);</span>
+<span class="fc" id="L78">    }</span>
+
+    /** Starts a new game with the selected difficulty.
+     * @param difficulty the selected game difficulty.*/
+    private void startGame(Difficulty difficulty) {
+        // The controller wires the session: random bombs, the real
+        // statistics repository and a JavaFX clock.
+<span class="fc" id="L85">        GameSession session = new GameSession(</span>
+                difficulty,
+                new RandomGameFactory(),
+                stats,
+                new FxTicker()
+        );
+
+<span class="fc" id="L92">        GameScreen gameScreen = new GameScreen(</span>
+                difficulty,
+                session,
+                this::showMenu
+        );
+
+<span class="fc" id="L98">        root.getChildren().setAll(gameScreen);</span>
+
+        // Wait until the game screen has been rendered
+        // before calculating its actual dimensions.
+<span class="fc" id="L102">        Platform.runLater(() -&gt; {</span>
+<span class="fc" id="L103">            double width = gameScreen.getContentWidth();</span>
+<span class="fc" id="L104">            double height = gameScreen.getContentHeight();</span>
+
+<span class="fc" id="L106">            resizeWindow(width + 40, height + 60);</span>
+<span class="fc" id="L107">        });</span>
+<span class="fc" id="L108">    }</span>
+
+    /** Displays the game statistics screen.*/
+    private void showStatistics() {
+<span class="fc" id="L112">        StatisticsView statistics = new StatisticsView(</span>
+                stats,
+                this::showMenu
+        );
+
+<span class="fc" id="L117">        root.getChildren().setAll(statistics);</span>
+
+<span class="fc" id="L119">        resizeWindow(520, 420);</span>
+<span class="fc" id="L120">    }</span>
+
+    /** Resizes the application window so that it fits the screen,
+     * and centers it.
+     *
+     * @param width the desired window width
+     * @param height the desired window height.*/
+    private void resizeWindow(double width, double height) {
+<span class="fc" id="L128">        Rectangle2D area = screen.visibleBounds();</span>
+
+<span class="fc" id="L130">        stage.setWidth(Math.min(width, area.getWidth()));</span>
+<span class="fc" id="L131">        stage.setHeight(Math.min(height, area.getHeight()));</span>
+
+<span class="fc" id="L133">        stage.centerOnScreen();</span>
+<span class="fc" id="L134">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

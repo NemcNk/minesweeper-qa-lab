@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainMenuView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Minesweeper Application</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">MainMenuView.java</span></div><h1>MainMenuView.java</h1><pre class="source lang-java linenums">package ui;
+
+import java.util.function.Consumer;
+
+import java.io.InputStream;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
+import javafx.scene.image.Image;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
+
+import model.Difficulty;
+
+/** Main menu view for the Minesweeper application.*/
+public final class MainMenuView extends VBox {
+
+    /** Defines the fixed height of action buttons in the main menu. */
+    private static final double ACTION_BUTTON_HEIGHT = 46;
+
+    /** Stores the currently selected game difficulty. */
+<span class="fc" id="L25">    private Difficulty selectedDifficulty = null;</span>
+
+    /** Loads the application icon from the supplied input stream.
+     *
+     * @param iconStream stream containing the icon image
+     * @return loaded application icon
+     * @throws IllegalStateException if the icon resource is missing
+     */
+    static Image loadIcon(InputStream iconStream) {
+
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (iconStream == null) {</span>
+<span class="fc" id="L36">            throw new IllegalStateException(</span>
+                    &quot;iconModern.png not found&quot;
+            );
+        }
+
+<span class="fc" id="L41">        return new Image(iconStream);</span>
+    }
+
+    /** Creates the main menu with difficulty selection and action buttons.
+     *
+     * @param onPlay callback executed when a game starts
+     * @param onViewStatistics callback executed when statistics are requested
+     */
+    public MainMenuView(
+            Consumer&lt;Difficulty&gt; onPlay,
+            Runnable onViewStatistics
+<span class="fc" id="L52">    ) {</span>
+        // Configure the main menu layout and dimensions.
+<span class="fc" id="L54">        setAlignment(Pos.CENTER);</span>
+<span class="fc" id="L55">        setSpacing(18);</span>
+
+<span class="fc" id="L57">        setMinWidth(360);</span>
+<span class="fc" id="L58">        setPrefWidth(380);</span>
+<span class="fc" id="L59">        setMaxWidth(380);</span>
+
+<span class="fc" id="L61">        getStyleClass().add(&quot;menu-root&quot;);</span>
+
+        // Load the application icon from the resources directory.
+<span class="fc" id="L64">        Image image = loadIcon(</span>
+<span class="fc" id="L65">                getClass().getResourceAsStream(&quot;/images/iconModern.png&quot;)</span>
+        );
+
+        // Create the animated bomb icon displayed above the menu title.
+<span class="fc" id="L69">        MineIconAnimation iconContainer = new MineIconAnimation(image);</span>
+<span class="fc" id="L70">        iconContainer.getStyleClass().add(&quot;menu-icon&quot;);</span>
+
+        // Create and configure the application title.
+<span class="fc" id="L73">        Label title = new Label(&quot;Minesweeper&quot;);</span>
+
+<span class="fc" id="L75">        title.getStyleClass().add(&quot;menu-title&quot;);</span>
+<span class="fc" id="L76">        title.setId(UiIds.MENU_TITLE);</span>
+<span class="fc" id="L77">        title.setMinWidth(USE_PREF_SIZE);</span>
+<span class="fc" id="L78">        title.setMaxWidth(Double.MAX_VALUE);</span>
+<span class="fc" id="L79">        title.setAlignment(Pos.CENTER);</span>
+<span class="fc" id="L80">        title.setTextOverrun(OverrunStyle.CLIP);</span>
+
+        // Create a container for the available difficulty options.
+<span class="fc" id="L83">        VBox difficultyButtons = new VBox(12);</span>
+
+        // Generate one selection button for each available difficulty.
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        for (Difficulty difficulty : Difficulty.values()) {</span>
+<span class="fc" id="L87">            final Difficulty currentDifficulty = difficulty;</span>
+
+<span class="fc" id="L89">            Label name = new Label(currentDifficulty.getTitle());</span>
+<span class="fc" id="L90">            Label details = new Label(</span>
+<span class="fc" id="L91">                    currentDifficulty.getSize()</span>
+                            + &quot;×&quot;
+<span class="fc" id="L93">                            + currentDifficulty.getSize()</span>
+                            + &quot; · &quot;
+<span class="fc" id="L95">                            + currentDifficulty.getTimeMinutes()</span>
+                            + &quot; min&quot;
+            );
+
+            // Align the difficulty name and its configuration details.
+<span class="fc" id="L100">            name.setPrefWidth(100);</span>
+<span class="fc" id="L101">            name.setMinWidth(100);</span>
+<span class="fc" id="L102">            name.setAlignment(Pos.CENTER_LEFT);</span>
+
+<span class="fc" id="L104">            details.setMaxWidth(Double.MAX_VALUE);</span>
+<span class="fc" id="L105">            details.setAlignment(Pos.CENTER_RIGHT);</span>
+
+<span class="fc" id="L107">            HBox content = new HBox(8, name, details);</span>
+
+<span class="fc" id="L109">            content.setAlignment(Pos.CENTER_LEFT);</span>
+<span class="fc" id="L110">            content.setMaxWidth(Double.MAX_VALUE);</span>
+
+<span class="fc" id="L112">            HBox.setHgrow(details, Priority.ALWAYS);</span>
+
+            // Create and configure the difficulty selection button.
+<span class="fc" id="L115">            Button button = new Button();</span>
+<span class="fc" id="L116">            button.setGraphic(content);</span>
+<span class="fc" id="L117">            button.getStyleClass().add(&quot;difficulty-button&quot;);</span>
+<span class="fc" id="L118">            button.setId(UiIds.difficultyButton(currentDifficulty));</span>
+<span class="fc" id="L119">            button.setMaxWidth(Double.MAX_VALUE);</span>
+
+            // Update the selected difficulty and button appearance.
+<span class="fc" id="L122">            button.setOnAction(event -&gt; {</span>
+<span class="fc" id="L123">                selectedDifficulty = currentDifficulty;</span>
+
+<span class="fc" id="L125">                difficultyButtons.getChildren().forEach(node -&gt;</span>
+<span class="fc" id="L126">                        node.getStyleClass().remove(&quot;selected&quot;)</span>
+                );
+
+<span class="fc" id="L129">                button.getStyleClass().add(&quot;selected&quot;);</span>
+<span class="fc" id="L130">            });</span>
+
+<span class="fc" id="L132">            difficultyButtons.getChildren().add(button);</span>
+        }
+
+        // Create and configure the button used to start a new game.
+<span class="fc" id="L136">        Button playButton = new Button(&quot;▷   Play Game&quot;);</span>
+
+<span class="fc" id="L138">        playButton.getStyleClass().add(&quot;play-button&quot;);</span>
+<span class="fc" id="L139">        playButton.setId(UiIds.PLAY_BUTTON);</span>
+<span class="fc" id="L140">        playButton.setMaxWidth(Double.MAX_VALUE);</span>
+<span class="fc" id="L141">        applyCompactSize(playButton);</span>
+
+        // Create and configure the button for opening game statistics.
+<span class="fc" id="L144">        Button statsButton = new Button(&quot;View Statistics&quot;);</span>
+
+<span class="fc" id="L146">        statsButton.getStyleClass().add(&quot;stats-link-button&quot;);</span>
+<span class="fc" id="L147">        statsButton.setId(UiIds.STATISTICS_BUTTON);</span>
+<span class="fc" id="L148">        statsButton.setMaxWidth(Double.MAX_VALUE);</span>
+
+        // Build a small bar chart icon for the statistics button.
+<span class="fc" id="L151">        HBox chartIcon = new HBox(</span>
+                3,
+<span class="fc" id="L153">                bar(7),</span>
+<span class="fc" id="L154">                bar(13),</span>
+<span class="fc" id="L155">                bar(10)</span>
+        );
+
+<span class="fc" id="L158">        chartIcon.setAlignment(Pos.BOTTOM_CENTER);</span>
+
+<span class="fc" id="L160">        statsButton.setGraphic(chartIcon);</span>
+<span class="fc" id="L161">        statsButton.setGraphicTextGap(10);</span>
+
+        // Start the selected game after the icon explosion animation.
+        // Both action buttons are disabled while the animation is running.
+<span class="fc" id="L165">        playButton.setOnAction(event -&gt; {</span>
+
+<span class="fc bfc" id="L167" title="All 2 branches covered.">            if (selectedDifficulty == null) {</span>
+<span class="fc" id="L168">                return;</span>
+            }
+
+<span class="fc" id="L171">            Difficulty chosen = selectedDifficulty;</span>
+
+<span class="fc" id="L173">            playButton.setDisable(true);</span>
+<span class="fc" id="L174">            statsButton.setDisable(true);</span>
+
+<span class="fc" id="L176">            iconContainer.explodeThen(() -&gt; onPlay.accept(chosen));</span>
+<span class="fc" id="L177">        });</span>
+
+        // Open the statistics view when the button is clicked.
+<span class="fc" id="L180">        statsButton.setOnAction(event -&gt; onViewStatistics.run());</span>
+
+        // Add all menu components in their intended display order.
+<span class="fc" id="L183">        getChildren().addAll(</span>
+                iconContainer,
+                title,
+                difficultyButtons,
+                playButton,
+                statsButton
+        );
+<span class="fc" id="L190">    }</span>
+
+    /** Applies a unified compact height and appearance to an action button.
+     * @param button button to resize.*/
+    private void applyCompactSize(Button button) {
+<span class="fc" id="L195">        button.setMinHeight(ACTION_BUTTON_HEIGHT);</span>
+<span class="fc" id="L196">        button.setPrefHeight(ACTION_BUTTON_HEIGHT);</span>
+<span class="fc" id="L197">        button.setMaxHeight(ACTION_BUTTON_HEIGHT);</span>
+
+<span class="fc" id="L199">        button.getStyleClass().add(&quot;compact&quot;);</span>
+<span class="fc" id="L200">    }</span>
+
+    /** Creates a vertical bar for the statistics chart icon.
+     *
+     * @param height height of the bar
+     * @return configured rectangle representing a chart bar
+     */
+    private Rectangle bar(double height) {
+<span class="fc" id="L208">        Rectangle rectangle = new Rectangle(4, height);</span>
+
+<span class="fc" id="L210">        rectangle.getStyleClass().add(&quot;stats-bar&quot;);</span>
+<span class="fc" id="L211">        rectangle.setArcWidth(2);</span>
+<span class="fc" id="L212">        rectangle.setArcHeight(2);</span>
+
+<span class="fc" id="L214">        return rectangle;</span>
+    }
+}
+
+
+
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
